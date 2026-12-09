@@ -85,6 +85,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #2f7cf6;outline-offse
 .card{width:min(540px,100%);max-height:calc(100svh - 32px);overflow:auto;background:#fff;border-radius:20px;padding:clamp(18px,4vw,28px);box-shadow:0 24px 60px rgba(10,30,20,.3)}
 .card.wide{width:min(940px,100%)}
 h1{font:800 clamp(38px,7vw,52px)/1.05 Sora,sans-serif;letter-spacing:-.03em;margin:0 0 8px}
+.beta{display:inline-block;vertical-align:middle;position:relative;top:-.18em;margin-left:.2em;padding:5px 10px;border-radius:999px;background:var(--acc);color:var(--ink);font:800 13px/1 Sora,sans-serif;letter-spacing:.08em;text-transform:uppercase}
 h2{font:800 28px/1.1 Sora,sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-wrap:balance}
 .card p{color:var(--mute);margin:0 0 16px;max-width:60ch}
 .pl{display:flex;gap:8px;align-items:center;margin-bottom:8px}
@@ -161,7 +162,7 @@ th:first-child,td:first-child{text-align:left;padding-left:0;position:sticky;lef
 <div id="toast" role="status" aria-live="polite"></div>
 
 <div class="modal" id="mStart"><div class="card">
-  <h1>Hoyo 19</h1>
+  <h1>Hoyo 19 <span class="beta" title="Versión beta: el juego sigue en desarrollo">Beta</span></h1>
   <p>Golf en primera persona con reglas de verdad. Ves el campo desde los ojos de tu golfista, que se queda quieto mirando la bola. <span class="kb">Las flechas ← → cambian la dirección y mantener Shift levanta la cabeza para ver el hoyo. El ratón es el palo: mantén pulsado para agarrarlo, llévalo a la derecha (backswing) y vuelve a la izquierda para golpear.</span><span class="tch">Los botones ◀ ▶ cambian la dirección y «Mirar al hoyo» levanta la cabeza. Tu dedo es el palo: desliza a la derecha (backswing) y vuelve a la izquierda para golpear.</span> Backswing y velocidad dan la distancia (si bajas lento, sale baja y corta); si no vuelves por la misma línea le pegas mal: pesado, fino, slice o hook. En el green, la línea negra muestra la caída. De 1 a 4 jugadores por turnos; juega primero quien está más lejos del hoyo.</p>
   <div class="lbl">Jugadores</div>
   <div id="plist"></div>

@@ -1,10 +1,14 @@
-# Hoyo 19
+# Hoyo 19 · beta
+
+> **Versión beta.** El juego sigue en desarrollo: puede tener errores, y la jugabilidad y el aspecto pueden cambiar entre versiones.
+
+**Jugar en línea:** https://yesid-cib.github.io/hoyo19/
 
 Golf en primera persona en 3D que se juega en el navegador. Ves el campo desde los ojos de tu golfista y el ratón (o el dedo) es el palo.
 
 ## Cómo jugar
 
-Abre `index.html` en un navegador moderno (Chrome, Edge, Firefox o Safari). Hace falta conexión a internet para cargar Three.js y las fuentes.
+Juega en https://yesid-cib.github.io/hoyo19/ o abre `index.html` en un navegador moderno (Chrome, Edge, Firefox o Safari). Hace falta conexión a internet para cargar Three.js y las fuentes.
 
 | Acción | Ordenador | Móvil |
 |---|---|---|
