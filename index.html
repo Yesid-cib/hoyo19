@@ -74,7 +74,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #2f7cf6;outline-offse
 .tcb.look{font:600 14px Inter,sans-serif}
 .tcb:active,.tcb.on{background:var(--ink);color:#fff}
 .tch{display:none}
-#hint{align-self:center;font-size:13px;color:var(--mute);background:var(--panel);border-radius:999px;padding:4px 12px;text-align:center;box-shadow:0 4px 14px rgba(10,30,20,.1)}
+#hint,#hintG{align-self:center;font-size:13px;color:var(--mute);background:var(--panel);border-radius:999px;padding:4px 12px;text-align:center;box-shadow:0 4px 14px rgba(10,30,20,.1)}
 #lbl{position:fixed;left:0;top:0;font:800 15px Sora,sans-serif;color:var(--ink);background:#fff;padding:3px 9px;border-radius:8px;pointer-events:none;white-space:nowrap;display:none;box-shadow:0 4px 12px rgba(0,0,0,.18)}
 #lbl::after{content:"";position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:#fff}
 #toast{position:fixed;left:50%;top:38%;transform:translate(-50%,-50%) scale(.92);background:#fff;color:var(--ink);padding:12px 18px;border-radius:14px;font:800 18px/1.25 Sora,sans-serif;opacity:0;transition:.25s;pointer-events:none;text-align:center;max-width:86vw;z-index:4;box-shadow:0 10px 30px rgba(10,30,20,.2)}
@@ -105,6 +105,11 @@ h2{font:800 28px/1.1 Sora,sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-
 .zl small{color:var(--mute);font-size:13px}
 .zl button[aria-pressed=true]{border:2px solid var(--ink);background:#eef4f0;padding:10px 13px}
 .wfull{width:100%;margin-top:6px}
+[hidden]{display:none!important}
+#hTags{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+.tg{font:700 11px/1 Inter,sans-serif;padding:4px 7px;border-radius:999px;background:#e8eeea;color:var(--ink);white-space:nowrap}
+.d0{background:#cdeed6}.d1{background:#ffeaa8}.d2{background:#ffc9c0}
+#rowN .seg button{height:38px}#rowN .seg{margin-bottom:8px}
 .acts{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
 .acts .hit{flex:1}
 .sec{pointer-events:auto;height:52px;padding:0 18px;border-radius:14px;border:1px solid #cdd7d1;background:#fff;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
@@ -125,7 +130,7 @@ th:first-child,td:first-child{text-align:left;padding-left:0;position:sticky;lef
 @media(max-width:600px){.info{max-width:none;flex:1}.hn b{font-size:19px}.btn{height:42px;padding:0 10px}.wind{height:42px}.wind b{font-size:16px}.club{width:62px}.club img{width:56px;height:24px}.pwr{gap:8px;padding:0 10px}#carry{display:none}.hit{padding:0 16px}#stats{gap:2px 12px;padding:6px 10px}#stats b{font-size:17px}#stats .big b{font-size:21px}}
 @media(min-width:1000px){#mStart{justify-items:end;padding-right:max(40px,5vw);background:linear-gradient(90deg,rgba(14,32,22,0) 35%,rgba(14,32,22,.2))}}
 @media(pointer:coarse){.kb{display:none}.tch{display:inline}.tc{display:flex}}
-@media(max-height:560px){#hint{display:none}.club img{display:none}}
+@media(max-height:560px){#hint,#hintG{display:none}.club img{display:none}}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
 </head>
@@ -139,6 +144,7 @@ th:first-child,td:first-child{text-align:left;padding-left:0;position:sticky;lef
   <div class="panel info">
     <div class="hn"><b id="hNum">Hoyo 1</b><span id="hPar">Par 4</span></div>
     <div class="turn"><i class="dot" id="tDot"></i><b id="tName">Ana</b><span id="tInfo"></span></div>
+    <div id="hTags"></div>
     <div id="pl"></div>
   </div>
   <div class="side">
@@ -147,6 +153,7 @@ th:first-child,td:first-child{text-align:left;padding-left:0;position:sticky;lef
       <div><b id="wK">0 km/h</b><small id="wRel">calma</small></div>
     </div>
     <button class="panel btn" id="bView" title="Cambiar vista (V)">Vista: hoyo</button>
+    <button class="panel btn" id="bGreen" title="Vista del green (G)">Ver green</button>
     <button class="panel btn" id="bCard">Tarjeta</button>
   </div>
 </div>
@@ -157,26 +164,31 @@ th:first-child,td:first-child{text-align:left;padding-left:0;position:sticky;lef
     <div class="panel pwr"><span>Backswing</span><div class="bar"><i id="pw"></i><i id="pwTk" title="Backswing objetivo"></i></div><b id="pwT">0%</b><span id="carry"></span></div>
   </div>
   <div id="clubs" role="toolbar" aria-label="Palos"></div>
-  <div id="hint"><span class="kb"><b>Shift</b> mira al hoyo · <b>← →</b> dirección · agarra el palo con el ratón: <b>derecha</b> para el backswing y vuelve rápido a la <b>izquierda</b> por la misma línea · <b>V</b> vista</span><span class="tch"><b>◀ ▶</b> dirección · desliza a la <b>derecha</b> y vuelve rápido por la misma línea</span></div>
+  <div id="hint"><span class="kb"><b>Shift</b> mira al hoyo (suéltalo antes de golpear) · <b>← →</b> dirección · agarra el palo con el ratón: <b>derecha</b> para el backswing y vuelve rápido a la <b>izquierda</b> por la misma línea · <b>V</b> vista · <b>G</b> ver green</span><span class="tch"><b>◀ ▶</b> dirección · desliza a la <b>derecha</b> y vuelve rápido por la misma línea</span></div>
+  <div id="hintG" hidden><b>Vista del green</b> · las flechas apuntan cuesta abajo (más largas y naranjas, más caída) · cuadrícula de 1 yd</div>
 </div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <div class="modal" id="mStart"><div class="card">
   <h1>Hoyo 19 <span class="beta" title="Versión beta: el juego sigue en desarrollo">Beta</span></h1>
-  <p>Golf en primera persona con reglas de verdad. Ves el campo desde los ojos de tu golfista, que se queda quieto mirando la bola. <span class="kb">Las flechas ← → cambian la dirección y mantener Shift levanta la cabeza para ver el hoyo. El ratón es el palo: mantén pulsado para agarrarlo, llévalo a la derecha (backswing) y vuelve a la izquierda para golpear.</span><span class="tch">Los botones ◀ ▶ cambian la dirección y «Mirar al hoyo» levanta la cabeza. Tu dedo es el palo: desliza a la derecha (backswing) y vuelve a la izquierda para golpear.</span> Backswing y velocidad dan la distancia (si bajas lento, sale baja y corta); si no vuelves por la misma línea le pegas mal: pesado, fino, slice o hook. En el green, la línea negra muestra la caída. De 1 a 4 jugadores por turnos; juega primero quien está más lejos del hoyo.</p>
+  <p>Golf en primera persona con reglas de verdad. Ves el campo desde los ojos de tu golfista, que se queda quieto mirando la bola. <span class="kb">Las flechas ← → cambian la dirección y mantener Shift levanta la cabeza para ver el hoyo. El ratón es el palo: mantén pulsado para agarrarlo, llévalo a la derecha (backswing) y vuelve a la izquierda para golpear.</span><span class="tch">Los botones ◀ ▶ cambian la dirección y «Mirar al hoyo» levanta la cabeza. Tu dedo es el palo: desliza a la derecha (backswing) y vuelve a la izquierda para golpear.</span> Backswing y velocidad dan la distancia (si bajas lento, sale baja y corta); si no vuelves por la misma línea le pegas mal: pesado, fino, slice o hook. Con la cabeza arriba (mirando el hoyo) no se golpea bien. En el green, la vista del green (G) muestra la cuadrícula y la caída. Hoyos de distinta forma y nivel, con clima variable. De 1 a 4 jugadores por turnos.</p>
   <div class="lbl">Jugadores</div>
   <div id="plist"></div>
   <button class="ghost" id="addP">+ Añadir jugador</button>
   <div class="lbl">Campo</div>
   <div class="seg" id="segC"><button data-v="dia">Del día</button><button data-v="new">Nuevo</button><button data-v="prac">Práctica</button></div>
   <div id="rowN"><div class="lbl">Recorrido</div>
-  <div class="seg" id="segN"><button data-v="9">9 hoyos</button><button data-v="18">18 hoyos</button></div></div>
+  <div class="seg" id="segN"><button data-v="9">9 hoyos</button><button data-v="18">18 hoyos</button></div>
+  <div class="lbl">Dificultad de los hoyos</div>
+  <div class="seg" id="segD"><button data-v="mix">Variada</button><button data-v="0">Fácil</button><button data-v="1">Medio</button><button data-v="2">Difícil</button></div>
+  <div class="lbl">Clima</div>
+  <div class="seg" id="segW"><button data-v="var">Variado</button><button data-v="sol">Despejado</button></div></div>
   <p id="pracNote" hidden>Cancha de tiro con dianas de 50 a 250 yd y green de práctica para putt, approach y búnker. Sin tarjeta: cambia de zona cuando quieras.</p>
   <button class="hit wfull" id="go">Salir al tee</button>
 </div></div>
 <div class="modal" id="mEnd"><div class="card" id="endBox"></div></div>
 <div class="modal" id="mCard"><div class="card wide"><h2>Tarjeta</h2><div class="scroll" id="cardT"></div><button class="hit wfull" id="cClose">Volver al juego</button></div></div>
-<div class="modal" id="mZone"><div class="card"><h2>Campo de práctica</h2><p>¿Qué quieres practicar?</p><div class="zl" id="zList"></div><div class="acts"><button class="sec" id="zMenu">Menú principal</button><button class="hit" id="zClose">Seguir</button></div></div></div>
+<div class="modal" id="mZone"><div class="card"><h2>Campo de práctica</h2><p>¿Qué quieres practicar?</p><div class="zl" id="zList"></div><div class="acts"><button class="sec" id="zWx">Clima</button><button class="sec" id="zMenu">Menú principal</button><button class="hit" id="zClose">Seguir</button></div></div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
@@ -225,46 +237,97 @@ function spline(P){const o=[];for(let i=0;i<P.length-1;i++){const a=P[i-1]||P[i]
 function arc(pts){const cs=[0];for(let j=1;j<pts.length;j++)cs.push(cs[j-1]+Math.hypot(pts[j].x-pts[j-1].x,pts[j].y-pts[j-1].y));return cs}
 function at(h,s){s=clamp(s,0,h.total);let i=1;while(i<h.cs.length-1&&h.cs[i]<s)i++;const a=h.pts[i-1],b=h.pts[i],L=h.cs[i]-h.cs[i-1]||1,t=(s-h.cs[i-1])/L,dx=(b.x-a.x)/L,dy=(b.y-a.y)/L;return{x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,nx:-dy,ny:dx}}
 function near(pts,cs,x,y){let bd=1e9,bs=0;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],ex=b.x-a.x,ey=b.y-a.y,L2=ex*ex+ey*ey||1,t=clamp(((x-a.x)*ex+(y-a.y)*ey)/L2,0,1),d=Math.hypot(x-a.x-ex*t,y-a.y-ey*t);if(d<bd){bd=d;bs=cs?cs[i-1]+t*(cs[i]-cs[i-1]):0}}return{d:bd,s:bs}}
-function genHole(seed,i){
- const r=R(seed+i*7919+13),par=PARS[i%18];
- const len=par===3?135+r()*75:par===4?335+r()*100:470+r()*80;
- const b1=(r()-.5)*(par===3?24:90),b2=(r()-.5)*(par===3?30:110);
- const P=par===3?[{x:0,y:0},{x:len*.5,y:b1*.4},{x:len,y:b2*.5}]:[{x:0,y:0},{x:len*.3,y:b1*.25},{x:len*.6,y:b1},{x:len*.84,y:(b1+b2)/2},{x:len,y:b2}];
- const pts=spline(P),cs=arc(pts),total=cs[cs.length-1],end=pts[pts.length-1];
- const h={i,seed:seed+i*31,par,pts,cs,total,bunkers:[],water:[],trees:[]};
- h.g={x:end.x,y:end.y,r:12+r()*5};
+/* ---------- difficulty, hole shapes and weather ---------- */
+const DIFN=['Fácil','Medio','Difícil'];
+/* by level: fairway width, rough half-width, where the fairway starts, green radius, contour factor, tilt, greenside and fairway bunkers,
+   chance of water, tree density, trees inside the rough, hills, length factor, green speed (below 1 is faster), chance of a tiered green */
+const DP=[
+ {fw:38,half:68,fs:80,gr:17,gk:.5,sm:.04,gb:[1,2],fb:[0,1],wt:.12,td:.7,ins:.1,amp:.7,len:.93,gsp:1.12,tc:.08},
+ {fw:31,half:60,fs:105,gr:14.5,gk:1,sm:.07,gb:[2,3],fb:[1,2],wt:.35,td:1,ins:.26,amp:1,len:1,gsp:1,tc:.3},
+ {fw:25,half:52,fs:125,gr:12.5,gk:1.7,sm:.1,gb:[3,5],fb:[2,3],wt:.6,td:1.3,ins:.4,amp:1.45,len:1.07,gsp:.88,tc:.55}];
+/* shapes by par, each with its weight at Fácil, Medio and Difícil */
+const SHW={3:[['Recto',[5,2,1]],['Lago al frente',[2,3,3]],['Green isla',[0,1,3]],['Búnkers',[2,3,2]]],
+ 4:[['Recto',[5,2,0]],['Dogleg',[2,4,2]],['Con lago',[2,3,2]],['En S',[0,2,3]],['Dogleg cerrado',[0,2,4]],['Agua cruzando',[0,1,3]]],
+ 5:[['Recto',[4,1,0]],['Dogleg',[3,3,2]],['Con lago',[2,3,2]],['Curva',[2,3,3]],['En S',[0,2,3]],['Agua cruzando',[0,1,3]]]};
+function pickShape(r,par,t){const L=SHW[par];let tot=0;for(const q of L)tot+=q[1][t];let x=r()*tot;for(const q of L){x-=q[1][t];if(x<0&&q[1][t]>0)return q[0]}return L[0][0]}
+/* every block of three holes holds one of each level, in a different order */
+function mixTier(seed,i){const r=R(seed+Math.floor(i/3)*131+7),a=[0,1,2];for(let k=2;k>0;k--){const j=Math.floor(r()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a[i%3]}
+/* weather: sky, fog, light, clouds, rain, wind range, and how it changes the ball (fr: rolling friction off the green, gf: green friction, re: bounce) */
+const WX={
+ sol:{n:'Despejado',sky:[0x3f8fe0,0x9fcdf5,0xdcefff],fog:[0xdcefff,170,950],hemi:[0xffffff,.6],sun:[0xfff1d2,.62],sp:[-80,170,-60],cl:[10,0xffffff,0x8899aa],rain:0,wind:[0,12],fr:1,gf:1,re:1,gm:0xffffff,fg:0x3c7a37,w:30},
+ nub:{n:'Nublado',sky:[0x7d93a8,0xaab8c4,0xcdd5db],fog:[0xc9d1d8,140,800],hemi:[0xf2f5f8,.74],sun:[0xe8eef5,.26],sp:[-80,170,-60],cl:[34,0xd5dbe0,0x7a8590],rain:0,wind:[2,14],fr:1,gf:1,re:1,gm:0xeef2ee,fg:0x3a7436,w:20},
+ vie:{n:'Ventoso',sky:[0x4a97e2,0xa7d2f6,0xdcefff],fog:[0xdcefff,170,950],hemi:[0xffffff,.6],sun:[0xfff1d2,.6],sp:[-80,170,-60],cl:[22,0xffffff,0x8899aa],rain:0,wind:[20,36],fr:1,gf:1,re:1,gm:0xffffff,fg:0x3c7a37,w:12},
+ llu:{n:'Lluvia',sky:[0x5d7184,0x8b9aa7,0xb7c1c9],fog:[0xaab5be,60,520],hemi:[0xdde6ee,.66],sun:[0xcfd8e0,.16],sp:[-80,170,-60],cl:[40,0x9aa3ab,0x5a636b],rain:1,wind:[6,18],fr:1.25,gf:1.12,re:.8,gm:0xaab6aa,fg:0x2f6430,w:14},
+ tor:{n:'Tormenta',sky:[0x2c3846,0x4a5866,0x6a7682],fog:[0x5d6873,40,380],hemi:[0xb8c4d0,.52],sun:[0x9aa6b3,.1],sp:[-80,170,-60],cl:[40,0x6a727a,0x3a4047],rain:2,storm:1,wind:[18,34],fr:1.35,gf:1.18,re:.7,gm:0x94a194,fg:0x24512a,w:6},
+ nie:{n:'Niebla',sky:[0xb9c4cb,0xc9d2d8,0xd6dde2],fog:[0xd2d9de,14,300],hemi:[0xf0f4f7,.7],sun:[0xffffff,.2],sp:[-80,170,-60],cl:[4,0xffffff,0xaaaaaa],rain:0,wind:[0,5],fr:1.05,gf:1.04,re:.95,gm:0xe2eae2,fg:0x4a7a45,w:8},
+ ata:{n:'Atardecer',sky:[0x3b4a8c,0xe08a5a,0xffd09a],fog:[0xf2c9a0,160,900],hemi:[0xffd9b8,.5],sun:[0xffa860,.7],sp:[-170,45,-40],cl:[14,0xffb98a,0xa0503a],rain:0,wind:[0,10],fr:1,gf:1,re:1,gm:0xffe6cf,fg:0x3c6a33,w:10}};
+const WXK=Object.keys(WX),WXT=WXK.reduce((a,k)=>a+WX[k].w,0);
+/* the weather of hole i: a seeded run where it often stays as it was */
+function wxFor(seed,i,m){if(m==='sol')return'sol';const r=R(seed+991);let k=null;
+ for(let j=0;j<=i;j++){const keep=k&&r()<.42;let x=r()*WXT;if(keep)continue;for(const q of WXK){x-=WX[q].w;if(x<0){k=q;break}}if(!k)k='sol'}return k}
+function setWx(h,k,sd){const w=WX[k],r=R(sd||h.seed+77);h.wk=k;h.wx=w;h.wind=h.wind||{a:r()*6.283,k:0};h.wind.k=Math.round(w.wind[0]+r()*(w.wind[1]-w.wind[0]));h.gsp=(h.gsp0||1)*w.gf}
+/* water is an ellipse that can be turned: a is the direction of its rx axis */
+const mkW=(x,y,rx,ry,a)=>({x,y,rx,ry,a,c:Math.cos(a),s:Math.sin(a)});
+function wIn(w,x,y,p){const dx=x-w.x,dy=y-w.y,c=w.c==null?1:w.c,sn=w.s||0,u=(dx*c+dy*sn)/(w.rx+p),v=(-dx*sn+dy*c)/(w.ry+p);return u*u+v*v}
+function wPt(w,t,m){const lx=Math.cos(t)*w.rx*m,ly=Math.sin(t)*w.ry*m,c=w.c==null?1:w.c,sn=w.s||0;return{x:w.x+lx*c-ly*sn,y:w.y+lx*sn+ly*c}}
+/* a centreline from a heading that turns smoothly: turns are [centre yd, width yd, degrees] */
+function centerline(L,tn){const o=[{x:0,y:0}],stp=7;let x=0,y=0,s=0;
+ while(s<L){const m=s+stp/2;let a=0;for(const t of tn)a+=t[2]*sstep(t[0]-t[1]/2,t[0]+t[1]/2,m);a*=Math.PI/180;x+=Math.cos(a)*stp;y+=Math.sin(a)*stp;s+=stp;o.push({x,y})}return o}
+function genHole(seed,i,diff,wxm){
+ const r=R(seed+i*7919+13),par=PARS[i%18],tier=diff==null||diff==='mix'?mixTier(seed,i):+diff,D=DP[tier];
+ const len=(par===3?135+r()*75:par===4?335+r()*100:470+r()*80)*D.len,shape=pickShape(r,par,tier),sg=r()<.5?-1:1;
+ const cc=Math.min(205+r()*80,len*.62);
+ const tn=shape==='Dogleg'?[[cc,50,sg*(26+r()*10)]]:shape==='Dogleg cerrado'?[[cc,36,sg*(46+r()*12)]]:shape==='En S'?[[len*.3,60,sg*(22+r()*6)],[len*.66,60,-sg*(22+r()*8)]]:shape==='Curva'?[[len*.5,len*.7,sg*(30+r()*14)]]:[[len*.5,len*.6,sg*(3+r()*8)]];
+ const pts=centerline(len,tn),cs=arc(pts),total=cs[cs.length-1],end=pts[pts.length-1];
+ const h={i,seed:seed+i*31,par,pts,cs,total,bunkers:[],water:[],trees:[],lv:tier,shape,amp:D.amp,gk:D.gk,tc:D.tc,gsp0:D.gsp};
+ h.g={x:end.x,y:end.y,r:D.gr+r()*4};
  const pa=r()*6.283,pr=r()*h.g.r*.55;h.pin={x:h.g.x+Math.cos(pa)*pr,y:h.g.y+Math.sin(pa)*pr};
- const sa=r()*6.283,sm=.07+r()*.13;h.slope={x:Math.cos(sa)*sm,y:Math.sin(sa)*sm};
- h.fw=28+r()*12;h.fwStart=par===3?total-32:95+r()*35;h.half=50+r()*14;
- h.wind={a:r()*6.283,k:Math.round(r()*20)};
+ const sa=r()*6.283,sm=D.sm+r()*.08;h.slope={x:Math.cos(sa)*sm,y:Math.sin(sa)*sm};
+ h.fw=D.fw+r()*8;h.fwStart=par===3?total-32:D.fs+r()*30;h.half=D.half+r()*10;
+ h.wind={a:r()*6.283,k:0};
  h.ph=[r()*9,r()*9,r()*9];
+ setWx(h,wxFor(seed,i,wxm),seed+i*53);
  h.fp=pts.filter((p,j)=>cs[j]>=h.fwStart&&cs[j]<=total-h.g.r*.3);
- const q0=at(h,total-28),inA=Math.atan2(h.g.y-q0.y,h.g.x-q0.x),nb=1+Math.floor(r()*3);
- for(let k=0;k<nb;k++){const a=k===2?inA+Math.PI+(r()-.5)*.8:inA+(k?1:-1)*(.9+r()*1.4),br=4.5+r()*3,d=h.g.r+br*.75+1.5;h.bunkers.push({x:h.g.x+Math.cos(a)*d,y:h.g.y+Math.sin(a)*d,r:br})}
- if(par>3){const nf=Math.floor(r()*3);for(let k=0;k<nf;k++){const q=at(h,Math.min(215+r()*55,total-70)),sd=r()<.5?-1:1,off=(h.fw/2+r()*4)*sd;h.bunkers.push({x:q.x+q.nx*off,y:q.y+q.ny*off,r:5.5+r()*3})}}
- if(r()<.5){if(par===3&&r()<.65){const q=at(h,total-h.g.r-17);h.water.push({x:q.x,y:q.y,rx:8+r()*4,ry:h.half*.95})}
-  else{const q=at(h,total*(.35+r()*.3)),sd=r()<.5?-1:1,off=(h.fw/2+12+r()*10)*sd,w={x:q.x+q.nx*off,y:q.y+q.ny*off,rx:22+r()*18,ry:10+r()*7};if(Math.hypot(w.x-h.g.x,w.y-h.g.y)>h.g.r+w.rx+8&&Math.hypot(w.x,w.y)>w.rx+20)h.water.push(w)}}
- for(const w of h.water){let lv=baseH(h,w.x,w.y);for(let k=0;k<12;k++){const a=k/12*6.283;lv=Math.min(lv,baseH(h,w.x+Math.cos(a)*w.rx*1.05,w.y+Math.sin(a)*w.ry*1.05))}w.lv=lv-.4}
- const n=Math.round(total/4);
- for(let k=0;k<n;k++){const s=-35+r()*(total+90),q=at(h,s),ext=s<0?s:s>total?s-total:0,sd=r()<.5?-1:1,inside=r()<.28,d=inside?h.fw/2+8+r()*Math.max(2,h.half-h.fw/2-10):h.half+4+r()*75,tr=3.5+r()*4.5,c=r()<.7?0:2,v=r();
-  const x=q.x+q.ny*ext+q.nx*d*sd,y=q.y-q.nx*ext+q.ny*d*sd;
-  if(Math.hypot(x-h.g.x,y-h.g.y)<h.g.r+tr+7||Math.hypot(x,y)<16)continue;
-  if(h.water.some(w=>((x-w.x)/(w.rx+tr))**2+((y-w.y)/(w.ry+tr))**2<1))continue;
-  if(h.bunkers.some(b=>Math.hypot(x-b.x,y-b.y)<b.r+tr+1))continue;
-  if(near(h.fp,null,x,y).d<h.fw/2+tr)continue;
-  h.trees.push({x,y,r:tr,h:10+tr*2.4,c,v})}
- let mn=1e9,mx=-1e9;pts.forEach(p=>{mn=Math.min(mn,p.y);mx=Math.max(mx,p.y)});
- h.box={minx:-70,maxx:total+100,miny:mn-h.half-90,maxy:mx+h.half+90};
+ const hd=s=>{const q=at(h,s);return Math.atan2(-q.nx,q.ny)};
+ /* a lake beside the fairway: it must stay off the line of play, the tee and the green */
+ const okW=w=>{if(Math.hypot(w.x,w.y)<w.rx+20)return false;for(let k=0;k<=8;k++){const p=k<8?wPt(w,k/8*6.283,1):{x:w.x,y:w.y};if(near(pts,null,p.x,p.y).d<h.fw/2+3||Math.hypot(p.x-h.g.x,p.y-h.g.y)<h.g.r+7)return false}return true};
+ const addLake=()=>{const s=total*(.3+r()*.35),q=at(h,s),sd0=r()<.5?-1:1,a=hd(s),rx=22+r()*18,ry=10+r()*7;
+  for(const sd of[sd0,-sd0]){const off=(h.fw/2+ry+4+r()*10)*sd,w=mkW(q.x+q.nx*off,q.y+q.ny*off,rx,ry,a);if(okW(w)){h.water.push(w);return}}};
+ const G=h.g,gq=at(h,total),ga=hd(total-1);
+ if(shape==='Lago al frente'){const s=total-G.r-14,q=at(h,s);h.water.push(mkW(q.x,q.y,8+r()*3,h.fw*.8+10,hd(s)))}
+ else if(shape==='Green isla'){const s=total-G.r-11,q=at(h,s);h.water.push(mkW(q.x,q.y,8,G.r+10,hd(s)));
+  for(const sd of[-1,1])h.water.push(mkW(G.x+gq.nx*sd*(G.r+10),G.y+gq.ny*sd*(G.r+10),G.r+5,8,ga))}
+ else if(shape==='Agua cruzando'){const s=clamp(total*.55,190,total-110),q=at(h,s);h.water.push(mkW(q.x,q.y,9+r()*5,h.half*1.02,hd(s)))}
+ else if(shape==='Con lago'||r()<D.wt*.5)addLake();
+ for(const w of h.water){let lv=baseH(h,w.x,w.y);for(let k=0;k<12;k++){const p=wPt(w,k/12*6.283,1.05);lv=Math.min(lv,baseH(h,p.x,p.y))}w.lv=lv-.4}
+ const bOK=(x,y,br)=>!h.water.some(w=>wIn(w,x,y,br+1)<1);
+ const q0=at(h,total-28),inA=Math.atan2(G.y-q0.y,G.x-q0.x),nb=D.gb[0]+Math.floor(r()*(D.gb[1]-D.gb[0]+1))+(shape==='Búnkers'?2:0);
+ for(let k=0;k<nb;k++){const a=k===0?inA-(.9+r()*1.4):k===1?inA+(.9+r()*1.4):k===2?inA+Math.PI+(r()-.5)*.8:inA+(r()<.5?-1:1)*(1.8+r()*.9),br=4.5+r()*3,d=G.r+br*.75+1.5,x=G.x+Math.cos(a)*d,y=G.y+Math.sin(a)*d;
+  if(bOK(x,y,br)&&!h.bunkers.some(b=>Math.hypot(x-b.x,y-b.y)<b.r+br))h.bunkers.push({x,y,r:br})}
+ const dog=shape==='Dogleg'||shape==='Dogleg cerrado',ts=dog?Math.sign(tn[0][2]):0;
+ if(par>3){const nf=D.fb[0]+Math.floor(r()*(D.fb[1]-D.fb[0]+1));
+  for(let k=0;k<nf;k++){const corner=dog&&r()<.7,s=corner?cc+(r()-.3)*30:Math.min(215+r()*55,total-70),q=at(h,s),sd=corner?(r()<.7?-ts:ts):(r()<.5?-1:1),off=(h.fw/2+r()*4+(corner?2:0))*sd,br=5.5+r()*3,x=q.x+q.nx*off,y=q.y+q.ny*off;
+   if(bOK(x,y,br))h.bunkers.push({x,y,r:br})}}
+ const plant=(x,y,tr)=>{if(Math.hypot(x-G.x,y-G.y)<G.r+tr+7||Math.hypot(x,y)<16)return;
+  if(h.water.some(w=>wIn(w,x,y,tr)<1)||h.bunkers.some(b=>Math.hypot(x-b.x,y-b.y)<b.r+tr+1)||near(h.fp,null,x,y).d<h.fw/2+tr)return;
+  h.trees.push({x,y,r:tr,h:10+tr*2.4,c:r()<.7?0:2,v:r()})};
+ const n=Math.round(total/4*D.td);
+ for(let k=0;k<n;k++){const s=-35+r()*(total+90),q=at(h,s),ext=s<0?s:s>total?s-total:0,sd=r()<.5?-1:1,inside=r()<D.ins,d=inside?h.fw/2+8+r()*Math.max(2,h.half-h.fw/2-10):h.half+4+r()*75,tr=3.5+r()*4.5;
+  plant(q.x+q.ny*ext+q.nx*d*sd,q.y-q.nx*ext+q.ny*d*sd,tr)}
+ /* a dogleg is closed off on its inside corner */
+ if(dog)for(let k=0;k<8+tier*5;k++){const q=at(h,cc+(r()-.5)*70),d=h.fw/2+5+r()*18,tr=3.5+r()*4.5;plant(q.x+q.nx*d*ts,q.y+q.ny*d*ts,tr)}
+ let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;pts.forEach(p=>{mnx=Math.min(mnx,p.x);mxx=Math.max(mxx,p.x);mny=Math.min(mny,p.y);mxy=Math.max(mxy,p.y)});
+ h.box={minx:Math.min(-70,mnx-h.half-40),maxx:mxx+h.half+60,miny:mny-h.half-90,maxy:mxy+h.half+90};
  greenGen(h,seed+i*7919+5);
  return h}
 /* the green's contours: a tilt, a few soft mounds and hollows, sometimes a tier; the cup goes on a fairly flat spot */
 function greenGen(h,sd){
  const r=R(sd),G=h.g;h.gc=[];h.tier=null;
- for(let k=2+Math.floor(r()*3);k>0;k--){const a=r()*6.283,d=Math.sqrt(r())*G.r*.85,s=3+r()*4.5;h.gc.push({x:G.x+Math.cos(a)*d,y:G.y+Math.sin(a)*d,s2:2*s*s,A:(r()<.5?-1:1)*s*(.02+r()*.045)})}
- if(r()<.4){const a=r()*6.283;h.tier={nx:Math.cos(a),ny:Math.sin(a),o:(r()-.5)*G.r*.6,A:.18+r()*.17,w:2.5+r()*1.5}}
+ for(let k=2+Math.floor(r()*3);k>0;k--){const a=r()*6.283,d=Math.sqrt(r())*G.r*.85,s=3+r()*4.5;h.gc.push({x:G.x+Math.cos(a)*d,y:G.y+Math.sin(a)*d,s2:2*s*s,A:(r()<.5?-1:1)*s*(.02+r()*.045)*(h.gk||1)})}
+ if(r()<(h.tc==null?.4:h.tc)){const a=r()*6.283;h.tier={nx:Math.cos(a),ny:Math.sin(a),o:(r()-.5)*G.r*.6,A:(.18+r()*.17)*Math.min(1.3,h.gk||1),w:2.5+r()*1.5}}
  const m=(x,y)=>{const g=greenS(h,x,y);return Math.hypot(g[0],g[1])};
  let best=h.pin,bm=m(best.x,best.y);
- for(let k=0;k<16&&bm>.02;k++){const a=r()*6.283,d=r()*G.r*.6,q={x:G.x+Math.cos(a)*d,y:G.y+Math.sin(a)*d},v=m(q.x,q.y);if(v<bm){bm=v;best=q}}
+ for(let k=0;k<16&&bm>.02*(h.gk||1);k++){const a=r()*6.283,d=r()*G.r*.6,q={x:G.x+Math.cos(a)*d,y:G.y+Math.sin(a)*d},v=m(q.x,q.y);if(v<bm){bm=v;best=q}}
  h.pin=best}
 function greenD(h,x,y){const G=h.g,t=h.tier;let z=-(h.slope.x*(x-G.x)+h.slope.y*(y-G.y))*.12;
  for(const b of h.gc)z+=b.A*Math.exp(-((x-b.x)**2+(y-b.y)**2)/b.s2);
@@ -273,7 +336,7 @@ function greenD(h,x,y){const G=h.g,t=h.tier;let z=-(h.slope.x*(x-G.x)+h.slope.y*
 function greenS(h,x,y){const e=.05;return[(greenD(h,x+e,y)-greenD(h,x-e,y))/(2*e),(greenD(h,x,y+e)-greenD(h,x,y-e))/(2*e)]}
 function surf(h,x,y){
  if(h.range)return rangeSurf(h,x,y);
- for(const w of h.water)if(((x-w.x)/w.rx)**2+((y-w.y)/w.ry)**2<1)return'water';
+ for(const w of h.water)if(wIn(w,x,y,0)<1)return'water';
  for(const b of h.bunkers)if((x-b.x)**2+(y-b.y)**2<b.r*b.r)return'sand';
  const dg=Math.hypot(x-h.g.x,y-h.g.y);if(dg<h.g.r)return'green';if(dg<h.g.r+2.5)return'fringe';
  if(Math.abs(x)<6&&Math.abs(y)<5)return'tee';
@@ -284,7 +347,7 @@ function surf(h,x,y){
 const TGC=['#ff4b3e','#ff9a1f','#ffd23f','#ffffff','#2f7cf6','#9b5cf6','#ff5fa2','#3ec6ff','#122019'];
 function genRange(seed){
  const r=R(424242),len=330,pts=spline([{x:-20,y:0},{x:len+30,y:0}]),cs=arc(pts),total=cs[cs.length-1];
- const h={i:0,seed:91,par:0,range:1,pts,cs,total,len,bunkers:[],water:[],trees:[],tg:[],fw:110,half:82,teeX:4.5,teeW:14,fwStart:4.5,gRough:32};
+ const h={i:0,seed:91,par:0,range:1,lv:1,gk:1,tc:.4,shape:'Práctica',pts,cs,total,len,bunkers:[],water:[],trees:[],tg:[],fw:110,half:82,teeX:4.5,teeW:14,fwStart:4.5,gRough:32};
  h.fp=[{x:h.fwStart,y:0},{x:len,y:0}];h.ph=[r()*9,r()*9,r()*9];
  const w=R(seed+3);h.wind={a:w()*6.283,k:Math.round(w()*10)};
  /* targets every 25 yd, staggered left and right; d is the straight distance from the middle of the tee line */
@@ -301,7 +364,7 @@ function genRange(seed){
  for(let k=0;k<30;k++)add(-24-r()*96,-24+r()*100);
  greenGen(h,4243);
  return h}
-function pracHole(){const h=genRange(S.seed),q=S.practice.pin;if(q)h.pin={x:q.x,y:q.y};return h}
+function pracHole(){const h=genRange(S.seed),q=S.practice.pin;if(q)h.pin={x:q.x,y:q.y};h.gsp0=1;setWx(h,S.practice.wk||'sol',S.seed);return h}
 function rangeSurf(h,x,y){
  for(const b of h.bunkers)if((x-b.x)**2+(y-b.y)**2<b.r*b.r)return'sand';
  const G=h.g,dg=Math.hypot(x-G.x,y-G.y);
@@ -324,7 +387,7 @@ function rangeH(h,x,y){
  for(const b of h.bunkers){const d=Math.hypot(x-b.x,y-b.y);z-=.55*(1-sstep(b.r*.55,b.r+.6,d))}
  return z}
 /* terrain: gentle rolls, mounds framing the hole, flat tee, tilted green, sunken sand and ponds */
-function baseH(h,x,y){const p=h.ph;return 1.3*Math.sin(x*.021+p[0])*Math.cos(y*.033+p[1])+.7*Math.sin((x+y)*.045+p[2])}
+function baseH(h,x,y){const p=h.ph;return(h.amp||1)*(1.3*Math.sin(x*.021+p[0])*Math.cos(y*.033+p[1])+.7*Math.sin((x+y)*.045+p[2]))}
 function rawH(h,x,y){
  if(h.range)return rangeH(h,x,y);
  let z=baseH(h,x,y)+sstep(h.half-8,h.half+45,near(h.pts,null,x,y).d)*8;
@@ -332,16 +395,16 @@ function rawH(h,x,y){
  const G=h.g,dg=Math.hypot(x-G.x,y-G.y),wG=1-sstep(G.r+1,G.r+10,dg);
  if(wG>0)z=z*(1-wG)+(baseH(h,G.x,G.y)+.3+greenD(h,x,y))*wG;
  for(const b of h.bunkers){const d=Math.hypot(x-b.x,y-b.y);z-=.55*(1-sstep(b.r*.55,b.r+.6,d))}
- for(const w of h.water){const e=Math.sqrt(((x-w.x)/w.rx)**2+((y-w.y)/w.ry)**2),t=1-sstep(.75,1.05,e);z=z*(1-t)+(w.lv-.6)*t}
+ for(const w of h.water){const e=Math.sqrt(wIn(w,x,y,0)),t=1-sstep(.75,1.05,e);z=z*(1-t)+(w.lv-.6)*t}
  return z}
 
 /* ---------- state ---------- */
-let S=null,holes=[],fx=null,grip=null,ovG=null,ovT=0,ovOn=false,lastBs=0,putMemo=null,last=0,view='ojos',statT=0,turnHold=0;
+let S=null,holes=[],fx=null,grip=null,ovG=null,ovT=0,ovOn=false,lastBs=0,gview=false,last=0,view='ojos',statT=0,turnHold=0;
 const held={l:0,r:0,shift:false,look:false};
 const sw={st:'idle',a:0,r:0,t:0,from:0,top:0,aim:0,pow:0,club:0};
-let setup={names:['Ana','Leo'],mode:'dia',n:9};
+let setup={names:['Ana','Leo'],mode:'dia',n:9,diff:'mix',wx:'var'};
 const VN={ojos:'ojos',aerea:'aérea'};
-const getHole=i=>holes[i]||(holes[i]=S.practice?pracHole():genHole(S.seed,i));
+const getHole=i=>holes[i]||(holes[i]=S.practice?pracHole():genHole(S.seed,i,S.diff,S.wxm));
 const hole=()=>getHole(S.hi);
 const cur=()=>S.players[S.cur];
 const dPin=p=>{const h=hole();return Math.hypot(p.x-h.pin.x,p.y-h.pin.y)};
@@ -352,13 +415,13 @@ function scoreName(k,par){if(k===1)return'¡Hoyo en uno!';const d=k-par;return d
 const fmtPar=v=>v===0?'±0':v>0?'+'+v:'−'+(-v);
 function totals(p){let t=0,tp=0;p.scores.forEach((s,i)=>{if(s!=null){t+=s;tp+=s-getHole(i).par}});return{t,tp}}
 
-function makeGame(names,seedStr,n){
- S={seedStr,seed:hashStr(seedStr),n,hi:0,players:names.map((nm,i)=>({name:nm,color:PCOL[i],scores:[],x:0,y:0,z:0,lx:0,ly:0,k:0,done:false})),honor:names.map((_,i)=>i),cur:0,club:0,aimA:0,aimP:.8,phase:'aim',shot:null};
+function makeGame(names,seedStr,n,diff,wxm){
+ S={seedStr,seed:hashStr(seedStr),n,diff:diff||'mix',wxm:wxm||'var',hi:0,players:names.map((nm,i)=>({name:nm,color:PCOL[i],scores:[],x:0,y:0,z:0,lx:0,ly:0,k:0,done:false})),honor:names.map((_,i)=>i),cur:0,club:0,aimA:0,aimP:.8,phase:'aim',shot:null};
  holes=[];startHole(0)}
 function startHole(i){
  S.hi=i;const n=S.players.length;
  S.players.forEach((p,j)=>{p.x=0;p.y=(j-(n-1)/2)*2;p.z=0;p.k=0;p.done=false;p.lx=p.x;p.ly=p.y});
- fx=null;S.shot=null;buildHole();camSnap=true;nextTurn()}
+ fx=null;S.shot=null;gview=false;buildHole();camSnap=true;nextTurn()}
 function nextTurn(){
  if(S.practice)return pracTurn();
  const act=S.players.map((_,i)=>i).filter(i=>!S.players[i].done);
@@ -427,7 +490,7 @@ function setClub(i,user){
   const lm=lieMul(c,lie),want=c.max*lm*.92;let t=h.tg[0];for(const q of h.tg)if(Math.abs(q.d-want)<Math.abs(t.d-want))t=q;
   S.aimA=Math.atan2(t.y-p.y,t.x-p.x);S.aimP=clamp(Math.hypot(t.x-p.x,t.y-p.y)/(c.max*lm),.1,1);hud();return}
  let tx=h.pin.x,ty=h.pin.y;
- if(c.putt)S.aimP=puttAim(h,p,Math.atan2(h.pin.y-p.y,h.pin.x-p.x),d);
+ if(c.putt)S.aimP=clamp((d+.45)/c.max,.04,1);
  else{const lm=lieMul(c,lie),reach=c.max*lm*.92;
   if(d>reach+c.max*c.roll*.6){const q=at(h,near(h.pts,h.cs,p.x,p.y).s+reach);tx=q.x;ty=q.y;S.aimP=.92}
   else S.aimP=clamp((d-c.max*c.roll*.6)/(c.max*lm),.1,1)}
@@ -442,7 +505,7 @@ function gripStart(e){
  const h=hole(),p=cur(),c=CLUBS[S.club],R0=clamp(W*.24,150,340)*(c.putt?.62:1),R=Math.max(60,Math.min(R0,(W-e.clientX-10)/1.08));
  grip={id:e.pointerId,x0:e.clientX,y0:e.clientY,R,mb:c.putt?5:.05*R,max:0,maxI:0,cur:0,down:false,topI:-1,warn:false,pts:[[e.timeStamp,e.clientX,e.clientY]],club:S.club,tgt:Math.min(1,S.aimP),
   tgtT:prevDist()+' yd'};
- ovG=null;try{cv.setPointerCapture(e.pointerId)}catch(_){}hudPow()}
+ ovG=null;try{cv.setPointerCapture(e.pointerId)}catch(_){}if(lookUp())toast('Mirando al hoyo no se golpea bien: suelta Shift');hudPow()}
 function gripMove(e){
  if(!grip||e.pointerId!==grip.id)return;
  const ce=e.getCoalescedEvents?e.getCoalescedEvents():[];
@@ -475,9 +538,11 @@ function impact(g,yI,tI){
  const L=Math.min(.4*R,.6*g.max),xs=g.x0+L,Ld=Math.max(L,.22*R);
  const yB=yAt(Q,0,g.topI,xs,false)??g.y0,yD=yAt(Q,g.topI,n,xs,true)??yI;
  const e=Math.atan2(yI-yD,Ld)+Math.atan2(yB-g.y0,Ld);
- grip=null;ovG=g;ovT=1.8;lastBs=bs;g.v=vn;g.e=e;
+ const head=lookUp();let hh=(yI-g.y0)/R,ee=e;
+ if(head){hh+=(rnd()<.5?-1:1)*(.14+rnd()*.16);ee+=(rnd()<.5?-1:1)*(c.putt?.3:.2)*(.6+.4*rnd())}
+ grip=null;ovG=g;ovT=1.8;lastBs=bs;g.v=vn;g.e=ee;
  Object.assign(sw,{st:'follow',t:0,r:0,a:0,from:0,top:topMax(c)*bs,aim:S.aimA,pow:P,club:g.club});
- g.res={yI,col:launch({h:(yI-g.y0)/R,e,bs,vel:f,over:1+Math.max(0,bs-1)*3+Math.min(.6,Math.max(0,vn-1.4)*.8)})}}
+ g.res={yI,col:launch({h:hh,e:ee,head,bs,vel:f,over:1+Math.max(0,bs-1)*3+Math.min(.6,Math.max(0,vn-1.4)*.8)})}}
 function swingUpdate(dt){
  if(S.phase==='aim'||S.phase==='start'){const tg=grip?topMax(CLUBS[S.club])*clamp(grip.cur/grip.R,0,1.15):0;sw.a+=(tg-sw.a)*(1-Math.exp(-dt*(grip?28:10)));return}
  if(sw.st==='idle'||sw.st==='rest')return;
@@ -540,7 +605,7 @@ const nearTrees=(h,p)=>h.trees.filter(t=>Math.hypot(t.x-p.x,t.y-p.y)<t.r+3);
 function simShot(h,o){
  const pin=h.pin,s={x:o.x,y:o.y,z:hAt(o.x,o.y)+(o.z||0),vx:o.vx,vy:o.vy,vz:o.vz||0},z0=s.z-(o.z||0),pts=[[0,s.x,s.y,o.z||0]],ev=[],wx=o.wind?o.wind.x:0,wy=o.wind?o.wind.y:0;
  let t=0,tp=0,px=s.x,py=s.y,cl=o.cl||0,sd=o.sd||0,spin=o.spin||0,air=s.vz>0,first=air,lip=!!o.prev,hit=null,apex=0,end=null,it=0,sf;
- const dry={x:s.x,y:s.y};
+ const dry={x:s.x,y:s.y},fm=h.wx?h.wx.fr:1,rm=h.wx?h.wx.re:1,gs=h.gsp||1;
  const push=f=>{if(f||(o.prev?(s.x-px)**2+(s.y-py)**2>=(air?1.4:.0144):t-tp>=.033)){pts.push([t,s.x,s.y,Math.max(0,s.z-hAt(s.x,s.y))]);tp=t;px=s.x;py=s.y}};
  const E=(type,x)=>ev.push(Object.assign({t,type,x:s.x,y:s.y},x));
  const fin=type=>{push(1);end={type,x:type==='cup'?pin.x:s.x,y:type==='cup'?pin.y:s.y,sf}};
@@ -566,7 +631,7 @@ function simShot(h,o){
    if(!o.nocup&&Math.hypot(s.x-pin.x,s.y-pin.y)<CUP&&Math.hypot(vh,s.vz)<(lf?26:9)){fin('cup');break}
    /* bounce off the slope: restitution along the normal, a loss along the ground that grows with backspin and a steep fall */
    grad(s.x,s.y);const nl=Math.hypot(GX,GY,1),nx=-GX/nl,ny=-GY/nl,nz=1/nl,vn=s.vx*nx+s.vy*ny+s.vz*nz,tx=s.vx-vn*nx,ty=s.vy-vn*ny,tz=s.vz-vn*nz;
-   const ang=Math.atan2(-vn,Math.hypot(tx,ty,tz)),mu=Math.min(.97,TANL[sf]+.24*spin*Math.sin(ang)**2),rn=-vn*REST[sf];
+   const ang=Math.atan2(-vn,Math.hypot(tx,ty,tz)),mu=Math.min(.97,TANL[sf]+.24*spin*Math.sin(ang)**2),rn=-vn*REST[sf]*rm;
    s.vx=tx*(1-mu);s.vy=ty*(1-mu);
    if(rn<.9){air=false;s.vz=0}else{s.vx+=rn*nx;s.vy+=rn*ny;s.vz=tz*(1-mu)+rn*nz;s.z+=.001;cl=sd=0}
    push(1);continue}
@@ -580,7 +645,7 @@ function simShot(h,o){
    if(sp<cap){fin('cup');break}
    if(!lip&&sp<cap*2.4){lip=true;const a=(rnd()<.5?1:-1)*(.5+rnd()*.6),c=Math.cos(a),sn=Math.sin(a),vx=s.vx;s.vx=(vx*c-s.vy*sn)*.6;s.vy=(vx*sn+s.vy*c)*.6;sp*=.6;E('lip')}}
   grad(s.x,s.y);
-  const fr=FR[sf]+FV*Math.max(0,sp-10),ax=-GROLL*GX,ay=-GROLL*GY,ga=Math.hypot(ax,ay);
+  const fr=FR[sf]*(sf==='green'?gs:fm)+FV*Math.max(0,sp-10),ax=-GROLL*GX,ay=-GROLL*GY,ga=Math.hypot(ax,ay);
   if(sp<.02){if(ga<=fr){fin('stop');break}s.vx=ax/ga*(ga-fr)*RDT;s.vy=ay/ga*(ga-fr)*RDT}
   else{let nvx=s.vx+(ax-fr*s.vx/sp)*RDT,nvy=s.vy+(ay-fr*s.vy/sp)*RDT;
    if(nvx*s.vx+nvy*s.vy<=0){if(ga<=fr){fin('stop');break}nvx=ax/ga*(ga-fr)*RDT;nvy=ay/ga*(ga-fr)*RDT}
@@ -594,9 +659,9 @@ function launch(q){
  const h=hole(),p=cur(),c=CLUBS[sw.club],lie=surf(h,p.x,p.y),P=sw.pow,z0=teeUp(p),tee=z0>0,ct=contactOf(c,q.h,tee,lie),cu=curveOf(c,q.e);
  p.lx=p.x;p.ly=p.y;p.k++;
  const ang=sw.aim+(cu.start+gauss()*spread(c,lie,Math.min(P,.92))*.6*q.over)*Math.PI/180,ca=Math.cos(ang),sa=Math.sin(ang);
- S.shot={club:c.n,pow:P,bs:q.bs,vel:q.vel,sx:p.x,sy:p.y,a:sw.aim,carry:null,total:null,off:null,apex:null,putt:!!c.putt,tee,ct:ct.nm,ctC:ct.cls,cu:cu.nm,cuC:cu.cls};
+ S.shot={club:c.n,pow:P,bs:q.bs,vel:q.vel,sx:p.x,sy:p.y,a:sw.aim,carry:null,total:null,off:null,apex:null,putt:!!c.putt,head:!!q.head,tee,ct:ct.nm,ctC:ct.cls,cu:cu.nm,cuC:cu.cls};
  let o;
- if(c.putt){const v=Math.sqrt(2*FR.green*c.max*P*ct.dist)*(1+gauss()*.012);o={x:p.x,y:p.y,vx:ca*v,vy:sa*v};tone(520,.06,'sine',.2)}
+ if(c.putt){const v=Math.sqrt(2*FR.green*(h.gsp||1)*c.max*P*ct.dist)*(1+gauss()*.012);o={x:p.x,y:p.y,vx:ca*v,vy:sa*v};tone(520,.06,'sine',.2)}
  else{
   /* launch speed from the share of the club's full distance; the strike changes the launch angle and the spin, the lie the spin */
   const f=speedFor(c,P*lieMul(c,lie)*ct.dist)*(1+gauss()*.008),v=c.v0*f,la=Math.max(.5,c.la+ct.dla+gauss()*.5)*Math.PI/180,lk=lie==='rough'?.7:lie==='sand'&&!c.sand?.75:1;
@@ -611,6 +676,7 @@ function launch(q){
  fx={pts:r.pts,ev:r.ev,end:r.end,dry:r.dry,t:0,i:0,e:0,k:c.putt?1.4:1.6,flying:!c.putt};S.shot.apex=c.putt?null:r.apex;
  const slow=!c.putt&&q.vel<.6,m=[ct.kind==='clean'?(c.putt?'':'Golpe limpio'):ct.msg,cu.nm==='Recto'?'':cu.nm,slow?'Bajada lenta: le falta velocidad':''].filter(Boolean);
  if(m.length&&(!c.putt||ct.kind!=='clean'||cu.cls!=='ok'))toast(m.length===1&&ct.kind==='clean'&&!c.putt?'¡Golpe limpio!':m.join(' · '));
+ if(q.head)toast('Cabeza arriba: el golpe sale mal');
  S.phase='play';hud();
  const w=[ct.cls,cu.cls,slow?'warn':'ok'];return w.includes('bad')?'#ff4b3e':w.includes('warn')?'#ffa21f':'#36c46a'}
 function landStats(x,y){const s=S.shot;if(!s||s.carry!=null)return;const dx=x-s.sx,dy=y-s.sy;s.lx=x;s.ly=y;s.carry=Math.hypot(dx,dy);s.off=-dx*Math.sin(s.a)+dy*Math.cos(s.a)}
@@ -632,7 +698,7 @@ function update(dt){
  p.x=a[1]+(b[1]-a[1])*u;p.y=a[2]+(b[2]-a[2])*u;p.z=a[3]+(b[3]-a[3])*u}
 function shotEnd(){const e=fx.end;
  if(e.type==='cup')return holed();
- if(e.type==='water'){const w=hole().water.find(w=>((e.x-w.x)/w.rx)**2+((e.y-w.y)/w.ry)**2<1);splash(e.x,e.y,w?w.lv-.22:hAt(e.x,e.y)+.03);return penalty('water',fx.dry)}
+ if(e.type==='water'){const w=hole().water.find(w=>wIn(w,e.x,e.y,0)<1);splash(e.x,e.y,w?w.lv-.22:hAt(e.x,e.y)+.03);return penalty('water',fx.dry)}
  if(e.type==='ob')return penalty('ob');
  settle()}
 function penalty(kind,drop){
@@ -660,25 +726,46 @@ function flyPrev(){
  const lie=surf(h,p.x,p.y),v=c.v0*speedFor(c,P*lieMul(c,lie)),la=c.la*Math.PI/180,ca=Math.cos(S.aimA),sa=Math.sin(S.aimA);
  const r=simShot(h,{x:p.x,y:p.y,z:teeUp(p),vx:ca*Math.cos(la)*v,vy:sa*Math.cos(la)*v,vz:Math.sin(la)*v,cl:c.cl*(lie==='rough'?.7:1),prev:1,air:1,skip:nearTrees(h,p)});
  flyMemo={k:key,r};return r}
-function puttSim(h,p,a,P,nocup){const v=Math.sqrt(2*FR.green*CLUBS[PT].max*P);return simShot(h,{x:p.x,y:p.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,prev:1,nocup})}
-function puttPrev(){const h=hole(),p=cur(),P=planP(),key=[S.aimA,P,p.x,p.y,S.hi,S.seed].join();if(putMemo&&putMemo.k===key)return putMemo.r;
- const r=puttSim(h,p,S.aimA,P);putMemo={k:key,r};return r}
-/* the putt strength that would roll the ball about half a yard past the cup along this line, slopes included */
-function puttAim(h,p,a,d){let lo=.02,hi=1.05;
- for(let k=0;k<11;k++){const m=(lo+hi)/2,e=puttSim(h,p,a,m,1).end;if((e.x-p.x)*Math.cos(a)+(e.y-p.y)*Math.sin(a)<d+.45)lo=m;else hi=m}
- return clamp((lo+hi)/2,.04,1)}
-const prevDist=()=>{const p=cur(),e=(CLUBS[S.club].putt?puttPrev():flyPrev()).end;return Math.round(Math.hypot(e.x-p.x,e.y-p.y))};
+/* the distance shown: for the putter, what the strength means on a flat green; for the rest, the flight preview */
+const prevDist=()=>{const c=CLUBS[S.club];if(c.putt)return Math.round(c.max*planP());const p=cur(),e=flyPrev().end;return Math.round(Math.hypot(e.x-p.x,e.y-p.y))};
 
 /* ---------- 3D scene ---------- */
 const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(62,W/H,.05,2200);
 scene.fog=new THREE.Fog(0xdcefff,170,950);
-{const c=document.createElement('canvas');c.width=2;c.height=256;const g=c.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,'#3f8fe0');gr.addColorStop(.55,'#9fcdf5');gr.addColorStop(1,'#dcefff');g.fillStyle=gr;g.fillRect(0,0,2,256);scene.background=new THREE.CanvasTexture(c)}
-scene.add(new THREE.HemisphereLight(0xffffff,0x4d7a3a,.6));
+const skyC=document.createElement('canvas');skyC.width=2;skyC.height=256;const skyT=new THREE.CanvasTexture(skyC);scene.background=skyT;
+const hx=v=>'#'+v.toString(16).padStart(6,'0');
+function paintSky(c){const g=skyC.getContext('2d'),gr=g.createLinearGradient(0,0,0,256);gr.addColorStop(0,hx(c[0]));gr.addColorStop(.55,hx(c[1]));gr.addColorStop(1,hx(c[2]));g.fillStyle=gr;g.fillRect(0,0,2,256);skyT.needsUpdate=true}
+paintSky(WX.sol.sky);
+const hemi=new THREE.HemisphereLight(0xffffff,0x4d7a3a,.6);scene.add(hemi);
 const sun=new THREE.DirectionalLight(0xfff1d2,.62);sun.position.set(-80,170,-60);scene.add(sun);
 const farG=new THREE.Mesh(new THREE.PlaneGeometry(6000,6000),new THREE.MeshLambertMaterial({color:0x3c7a37}));farG.rotation.x=-Math.PI/2;scene.add(farG);
 const cloudMat=new THREE.MeshLambertMaterial({color:0xffffff,emissive:0x8899aa,fog:false}),cloudGeo=new THREE.IcosahedronGeometry(1,1);
-for(let i=0;i<14;i++){const g=new THREE.Group();for(let j=0;j<4;j++){const m=new THREE.Mesh(cloudGeo,cloudMat);m.position.set(j*9-13,rnd()*3,rnd()*6);const s=7+rnd()*6;m.scale.set(s*1.3,s*.6,s);g.add(m)}const a=rnd()*6.283,d=500+rnd()*500;g.position.set(Math.cos(a)*d+250,120+rnd()*90,Math.sin(a)*d);g.rotation.y=rnd()*3;scene.add(g)}
+const clouds=[];for(let i=0;i<40;i++){const g=new THREE.Group();for(let j=0;j<4;j++){const m=new THREE.Mesh(cloudGeo,cloudMat);m.position.set(j*9-13,rnd()*3,rnd()*6);const s=7+rnd()*6;m.scale.set(s*1.3,s*.6,s);g.add(m)}const a=rnd()*6.283,d=500+rnd()*500;g.position.set(Math.cos(a)*d+250,120+rnd()*90,Math.sin(a)*d);g.rotation.y=rnd()*3;scene.add(g);clouds.push(g)}
+/* rain: a box of falling streaks that follows the camera; storms add lightning and thunder */
+const RN=1300,rainA=new Float32Array(RN*6),rdx=new Float32Array(RN),rdy=new Float32Array(RN),rdz=new Float32Array(RN),rainG=new THREE.BufferGeometry();
+rainG.setAttribute('position',new THREE.BufferAttribute(rainA,3));
+for(let i=0;i<RN;i++){rdx[i]=(rnd()-.5)*70;rdz[i]=(rnd()-.5)*70;rdy[i]=rnd()*34}
+const rain=new THREE.LineSegments(rainG,new THREE.LineBasicMaterial({color:0xd5e6f3,transparent:true,opacity:.5,fog:false,depthWrite:false}));rain.frustumCulled=false;rain.visible=false;scene.add(rain);
+let flash=0,ltT=3,gmatCur=null;
+/* put the hole's weather on the scene */
+function applyWeather(){
+ const h=hole(),w=h.wx||WX.sol;
+ scene.fog.color.setHex(w.fog[0]);scene.fog.near=w.fog[1];scene.fog.far=w.fog[2];paintSky(w.sky);
+ hemi.color.setHex(w.hemi[0]);hemi.intensity=w.hemi[1];sun.color.setHex(w.sun[0]);sun.intensity=w.sun[1];sun.position.set(w.sp[0],w.sp[1],w.sp[2]);
+ cloudMat.color.setHex(w.cl[1]);cloudMat.emissive.setHex(w.cl[2]);clouds.forEach((c,i)=>c.visible=i<w.cl[0]);
+ farG.material.color.setHex(w.fg);if(gmatCur)gmatCur.color.setHex(w.gm);
+ rain.visible=w.rain>0;rainG.setDrawRange(0,(w.rain===2?RN:Math.round(RN*.55))*2);flash=0;ltT=3}
+function syncWeather(dt){
+ const h=hole(),w=h.wx;if(!w)return;const wk=h.wind.k;
+ if(w.rain){const sx=Math.cos(h.wind.a)*wk*.03,sz=Math.sin(h.wind.a)*wk*.03,n=w.rain===2?RN:Math.round(RN*.55),v=w.rain===2?42:34;
+  for(let i=0;i<n;i++){let y=rdy[i]-v*dt;if(y<0){y+=34;rdx[i]=(rnd()-.5)*70;rdz[i]=(rnd()-.5)*70}rdy[i]=y;
+   const x=rdx[i],z=rdz[i],o=i*6;rainA[o]=x;rainA[o+1]=y-16;rainA[o+2]=z;rainA[o+3]=x-sx;rainA[o+4]=y-14.5;rainA[o+5]=z-sz}
+  rainG.attributes.position.needsUpdate=true;rain.position.copy(camera.position)}
+ if(w.storm&&!reduce){if((ltT-=dt)<=0){flash=1;ltT=5+rnd()*10;setTimeout(()=>{tone(58,1.4,'sawtooth',.1);tone(40,1.8,'triangle',.16)},350+rnd()*1400)}
+  flash=Math.max(0,flash-dt*3);hemi.intensity=w.hemi[1]+flash*flash*1.2*(.7+.3*Math.sin(performance.now()*.07))}
+ const dx=Math.cos(h.wind.a)*(2+wk*.5)*dt,dz=Math.sin(h.wind.a)*(2+wk*.5)*dt;
+ for(const c of clouds){if(!c.visible)continue;c.position.x+=dx;c.position.z+=dz;const rx=c.position.x-250,rz=c.position.z;if(rx*rx+rz*rz>1100*1100){c.position.x=250-rx*.96;c.position.z=-rz*.96}}}
 /* close-up grass detail, added in the shader so the ground stays sharp at your feet */
 function detail(mat,k){mat.onBeforeCompile=s=>{
  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nvarying vec3 vWp;').replace('#include <begin_vertex>','#include <begin_vertex>\nvWp=(modelMatrix*vec4(transformed,1.)).xyz;');
@@ -819,19 +906,13 @@ function syncMarks(){const P=S.practice,L=P&&P.zone==='range'?P.marks:null;
 const TMAX=600,trailPos=new Float32Array(TMAX*3),trailGeo=new THREE.BufferGeometry();trailGeo.setAttribute('position',new THREE.BufferAttribute(trailPos,3));
 const trail=new THREE.Line(trailGeo,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.85}));trail.frustumCulled=false;scene.add(trail);let trailN=0;
 const arcPos=new Float32Array(41*3),arcGeo=new THREE.BufferGeometry();arcGeo.setAttribute('position',new THREE.BufferAttribute(arcPos,3));
-const aimArc=new THREE.Line(arcGeo,new THREE.LineDashedMaterial({color:0xffd23f,dashSize:1.2,gapSize:.9,depthTest:false,transparent:true}));aimArc.frustumCulled=false;aimArc.renderOrder=5;scene.add(aimArc);
+const aimArc=new THREE.Line(arcGeo,new THREE.LineDashedMaterial({color:0xffd23f,dashSize:1.2,gapSize:.9,depthTest:false,transparent:true,fog:false}));aimArc.frustumCulled=false;aimArc.renderOrder=5;scene.add(aimArc);
 const alPos=new Float32Array(16*3),alGeo=new THREE.BufferGeometry();alGeo.setAttribute('position',new THREE.BufferAttribute(alPos,3));
-const aimLine=new THREE.Line(alGeo,new THREE.LineDashedMaterial({color:0xffffff,dashSize:.22,gapSize:.16,transparent:true,opacity:.95}));aimLine.frustumCulled=false;scene.add(aimLine);
+const aimLine=new THREE.Line(alGeo,new THREE.LineDashedMaterial({color:0xffffff,dashSize:.22,gapSize:.16,transparent:true,opacity:.95,fog:false}));aimLine.frustumCulled=false;scene.add(aimLine);
 const ringGeo=new THREE.RingGeometry(.86,1,48);ringGeo.rotateX(-Math.PI/2);
-const ring=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.95,depthTest:false}));ring.renderOrder=6;scene.add(ring);
+const ring=new THREE.Mesh(ringGeo,new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.95,depthTest:false,fog:false}));ring.renderOrder=6;scene.add(ring);
 const discGeo=new THREE.CircleGeometry(1,40);discGeo.rotateX(-Math.PI/2);
-const disc=new THREE.Mesh(discGeo,new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.2,depthTest:false}));disc.renderOrder=5;scene.add(disc);
-/* the putt line: a thick black ribbon along the whole predicted roll, and a ring where it stops */
-const RIBN=900,ribPos=new Float32Array(RIBN*6),ribGeo=new THREE.BufferGeometry();ribGeo.setAttribute('position',new THREE.BufferAttribute(ribPos,3));
-{const ix=new Uint16Array((RIBN-1)*6);for(let i=0;i<RIBN-1;i++){const a=i*2;ix.set([a,a+1,a+2,a+1,a+3,a+2],i*6)}ribGeo.setIndex(new THREE.BufferAttribute(ix,1))}
-const ribMat=new THREE.MeshBasicMaterial({color:0x111111,transparent:true,opacity:.9,side:THREE.DoubleSide,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-6,polygonOffsetUnits:-6});
-const ribbon=new THREE.Mesh(ribGeo,ribMat);ribbon.frustumCulled=false;ribbon.renderOrder=4;scene.add(ribbon);
-const ribEnd=new THREE.Mesh(new THREE.RingGeometry(.55,1,32).rotateX(-Math.PI/2),ribMat);ribEnd.renderOrder=4;scene.add(ribEnd);
+const disc=new THREE.Mesh(discGeo,new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.2,depthTest:false,fog:false}));disc.renderOrder=5;scene.add(disc);
 
 /* divots and flying turf or sand from the strike */
 const divGeo=new THREE.CircleGeometry(1,18);divGeo.rotateX(-Math.PI/2);
@@ -855,7 +936,7 @@ for(const o of chunks){if(o.life<=0)continue;o.life-=dt;const p=o.m.position;o.v
  if(o.life<=0)o.m.visible=false}}
 
 /* ---------- hole meshes ---------- */
-let lblAt=null,holeGrp=null,hgrid=null,fgrid=null,flag=null,gGrid=null,cupM=null,poleM=null,tflags=[];
+let lblAt=null,holeGrp=null,hgrid=null,fgrid=null,flag=null,gGrid=null,gArr=null,cupM=null,poleM=null,tflags=[];
 /* ground height: a fine grid over the green and its surrounds, the coarse one elsewhere */
 function hAt(x,y){const f=fgrid;if(f&&x>=f.x0&&y>=f.y0&&x<=f.x1&&y<=f.y1)return bil(f,x,y);return hgrid?bil(hgrid,x,y):0}
 function bil(g,x,y){const gx=(x-g.x0)/g.st,gy=(y-g.y0)/g.st,i=clamp(Math.floor(gx),0,g.nx-2),j=clamp(Math.floor(gy),0,g.ny-2),u=clamp(gx-i,0,1),v=clamp(gy-j,0,1),a=g.h[j*g.nx+i],b=g.h[j*g.nx+i+1],c=g.h[(j+1)*g.nx+i],d=g.h[(j+1)*g.nx+i+1];return a*(1-u)*(1-v)+b*u*(1-v)+c*(1-u)*v+d*u*v}
@@ -904,7 +985,7 @@ function groundCanvas(h,bw,bh){
   g.save();g.setTransform(1,0,0,1,0,0);g.drawImage(t,0,0);g.restore()}
  g.fillStyle='#5daf4c';g.fillRect(-7,-6,14,12);g.fillStyle='#7bcf63';g.fillRect(-6,-5,12,10);
  g.fillStyle='#ff4b3e';[-4.2,4.2].forEach(y=>{g.beginPath();g.arc(-4,y,.3,0,7);g.fill()})}
- for(const w of h.water){g.beginPath();g.ellipse(w.x,w.y,w.rx+1.6,w.ry+1.6,0,0,7);g.fillStyle='#7d8f4f';g.fill();g.beginPath();g.ellipse(w.x,w.y,w.rx,w.ry,0,0,7);g.fillStyle='#2a6fa8';g.fill()}
+ for(const w of h.water){g.beginPath();g.ellipse(w.x,w.y,w.rx+1.6,w.ry+1.6,w.a||0,0,7);g.fillStyle='#7d8f4f';g.fill();g.beginPath();g.ellipse(w.x,w.y,w.rx,w.ry,w.a||0,0,7);g.fillStyle='#2a6fa8';g.fill()}
  for(const bk of h.bunkers){g.beginPath();g.arc(bk.x,bk.y,bk.r+.9,0,7);g.fillStyle='#3f8638';g.fill();const gr=g.createRadialGradient(bk.x+bk.r*.25,bk.y+bk.r*.25,0,bk.x,bk.y,bk.r);gr.addColorStop(0,'#f7e9bd');gr.addColorStop(1,'#d9bd80');g.beginPath();g.arc(bk.x,bk.y,bk.r,0,7);g.fillStyle=gr;g.fill()}
  g.beginPath();g.arc(h.g.x,h.g.y,h.g.r+2.5,0,7);g.fillStyle='#5db24d';g.fill();g.beginPath();g.arc(h.g.x,h.g.y,h.g.r,0,7);g.fillStyle='#86d96c';g.fill();
  g.fillStyle='rgba(10,35,15,.32)';for(const t of h.trees){g.beginPath();g.ellipse(t.x+t.r*.9,t.y+t.r*.7,t.r*1.25,t.r*.95,.6,0,7);g.fill()}
@@ -924,7 +1005,7 @@ function greenCanvas(h,R2){
  g.restore();
  g.globalCompositeOperation='destination-out';for(const bk of h.bunkers){g.beginPath();g.arc(bk.x,bk.y,bk.r+.9,0,7);g.fill()}
  return c}
-function placePin(){const h=hole(),py=hAt(h.pin.x,h.pin.y);cupM.position.set(h.pin.x,py+.035,h.pin.y);poleM.position.set(h.pin.x,py+1.2,h.pin.y);flag.position.set(h.pin.x,py+2.18,h.pin.y);putMemo=flyMemo=null}
+function placePin(){const h=hole(),py=hAt(h.pin.x,h.pin.y);cupM.position.set(h.pin.x,py+.035,h.pin.y);poleM.position.set(h.pin.x,py+1.2,h.pin.y);flag.position.set(h.pin.x,py+2.18,h.pin.y);flyMemo=null}
 function disposeGrp(gp){gp.traverse(o=>{if(o.geometry)o.geometry.dispose();if(o.material){if(o.material.map)o.material.map.dispose();o.material.dispose()}});scene.remove(gp)}
 function buildHole(){
  if(holeGrp)disposeGrp(holeGrp);while(divots.children.length)divots.remove(divots.children[0]);
@@ -939,20 +1020,30 @@ function buildHole(){
  for(let j=0;j<fny;j++)for(let i=0;i<fnx;i++){const x=fx0+i*fs,y=fy0+j*fs,w=sstep(0,4,Math.min(i,j,fnx-1-i,fny-1-j)*fs),c=w<1?bil(hgrid,x,y):0;fh[j*fnx+i]=w>0?c*(1-w)+rawH(h,x,y)*w:c}
  fgrid={x0:fx0,y0:fy0,st:fs,nx:fnx,ny:fny,h:fh,x1:fx0+(fnx-1)*fs,y1:fy0+(fny-1)*fs};
  h.trees.forEach(t=>t.gz=hAt(t.x,t.y));
- /* a light grid draped over the green, shown while putting: its lines bend with the slopes */
- {const v=[],R=Gr.r,n=Math.ceil(R),inG=(x,y)=>(x-Gr.x)**2+(y-Gr.y)**2<R*R&&surf(h,x,y)==='green',add=(x0,y0,x1,y1)=>{if(inG(x0,y0)&&inG(x1,y1))v.push(x0,hAt(x0,y0)+.03,y0,x1,hAt(x1,y1)+.03,y1)};
-  for(let k=-n;k<=n;k++)for(let a=-n;a<n;a+=.5){add(Gr.x+k,Gr.y+a,Gr.x+k,Gr.y+a+.5);add(Gr.x+a,Gr.y+k,Gr.x+a+.5,Gr.y+k)}
-  const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(v,3));
-  gGrid=new THREE.LineSegments(gg,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:.32,depthWrite:false}));gGrid.renderOrder=3;gGrid.visible=false;grp.add(gGrid)}
+ /* a grid draped over the green (1 yd, every fifth line thicker) and arrows that point downhill: shown while putting and in the green view */
+ {const R=Gr.r,n=Math.ceil(R),inG=(x,y)=>(x-Gr.x)**2+(y-Gr.y)**2<R*R&&surf(h,x,y)==='green',pos=[],idx=[];
+  const seg=(x0,y0,x1,y1,hw)=>{if(!inG(x0,y0)||!inG(x1,y1))return;const dx=x1-x0,dy=y1-y0,l=Math.hypot(dx,dy),px=-dy/l*hw,py=dx/l*hw,b=pos.length/3;
+   for(const[x,y,sg]of[[x0,y0,1],[x0,y0,-1],[x1,y1,1],[x1,y1,-1]])pos.push(x+px*sg,hAt(x,y)+.035,y+py*sg);idx.push(b,b+1,b+2,b+1,b+3,b+2)};
+  for(let k=-n;k<=n;k++){const hw=k%5===0?.022:.012;for(let a=-n;a<n;a+=.5){seg(Gr.x+k,Gr.y+a,Gr.x+k,Gr.y+a+.5,hw);seg(Gr.x+a,Gr.y+k,Gr.x+a+.5,Gr.y+k,hw)}}
+  const gg=new THREE.BufferGeometry();gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));gg.setIndex(new THREE.BufferAttribute(pos.length/3>65535?new Uint32Array(idx):new Uint16Array(idx),1));
+  gGrid=new THREE.Mesh(gg,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:.5,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3}));gGrid.renderOrder=3;gGrid.visible=false;gGrid.frustumCulled=false;grp.add(gGrid);
+  const ap=[],ac=[],ai=[],stp=1.8;let row=0;
+  for(let gy=-R;gy<=R;gy+=stp,row++)for(let gx=-R+(row%2?stp/2:0);gx<=R;gx+=stp){const x=Gr.x+gx,y=Gr.y+gy;if((x-Gr.x)**2+(y-Gr.y)**2>(R-1.2)**2||surf(h,x,y)!=='green')continue;
+   const sl=greenS(h,x,y),m=Math.hypot(sl[0],sl[1]);if(m<.004)continue;
+   const ux=-sl[0]/m,uy=-sl[1]/m,L=clamp(.5+m*14,.5,1.5),hl=Math.min(.4,L*.5),tx=x-ux*L/2,ty=y-uy*L/2,kx=x+ux*L/2,ky=y+uy*L/2,ex=kx-ux*hl,ey=ky-uy*hl,nx=-uy,ny=ux,t=clamp(m/.08,0,1),cr=1,cg=.95-.55*t,cb=.55-.45*t,b=ap.length/3;
+   for(const[px,py,w]of[[tx,ty,.05],[tx,ty,-.05],[ex,ey,.05],[ex,ey,-.05],[ex,ey,.2],[ex,ey,-.2]]){ap.push(px+nx*w,hAt(px,py)+.05,py+ny*w);ac.push(cr,cg,cb)}
+   ap.push(kx,hAt(kx,ky)+.05,ky);ac.push(cr,cg,cb);ai.push(b,b+1,b+2,b+1,b+3,b+2,b+4,b+5,b+6)}
+  const ag=new THREE.BufferGeometry();ag.setAttribute('position',new THREE.Float32BufferAttribute(ap,3));ag.setAttribute('color',new THREE.Float32BufferAttribute(ac,3));ag.setIndex(new THREE.BufferAttribute(ap.length/3>65535?new Uint32Array(ai):new Uint16Array(ai),1));
+  gArr=new THREE.Mesh(ag,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.92,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));gArr.renderOrder=4;gArr.visible=false;gArr.frustumCulled=false;grp.add(gArr)}
  const bw=(nx-1)*st,bh=(ny-1)*st,ub=[b.minx,b.miny,bw,bh],tex=new THREE.CanvasTexture(groundCanvas(h,bw,bh));tex.anisotropy=aniso;
- const gmat=new THREE.MeshLambertMaterial({map:tex});detail(gmat,.2);
+ const gmat=new THREE.MeshLambertMaterial({map:tex});detail(gmat,.2);gmatCur=gmat;
  grp.add(gridMesh(b.minx,b.miny,bw,bh,st,(x,y,k)=>hs[k],gmat,ub,(i,j)=>i>=fi0&&i<fi1&&j>=fj0&&j<fj1),gridMesh(fx0,fy0,fgrid.x1-fx0,fgrid.y1-fy0,fs,(x,y,k)=>fh[k],gmat,ub));
  let mn=1e9;for(const v of hs)mn=Math.min(mn,v);farG.position.set(0,mn-.5,0);
  const R2=Gr.r+3,gt=new THREE.CanvasTexture(greenCanvas(h,R2));gt.anisotropy=aniso;
  const grm=new THREE.MeshLambertMaterial({map:gt,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});detail(grm,.06);
  const ox=fx0+Math.floor((Gr.x-R2-fx0)/fs)*fs,oy=fy0+Math.floor((Gr.y-R2-fy0)/fs)*fs;
  grp.add(gridMesh(ox,oy,Math.ceil((Gr.x+R2-ox)/fs)*fs,Math.ceil((Gr.y+R2-oy)/fs)*fs,fs,(x,y)=>hAt(x,y)+.02,grm,[Gr.x-R2,Gr.y-R2,R2*2,R2*2]));
- for(const w of h.water){const m=new THREE.Mesh(discGeo.clone(),new THREE.MeshPhongMaterial({color:0x2f86d6,specular:0xbfe4ff,shininess:90,transparent:true,opacity:.92}));m.scale.set(w.rx,1,w.ry);m.position.set(w.x,w.lv-.25,w.y);grp.add(m)}
+ for(const w of h.water){const m=new THREE.Mesh(discGeo.clone(),new THREE.MeshPhongMaterial({color:0x2f86d6,specular:0xbfe4ff,shininess:90,transparent:true,opacity:.92}));m.scale.set(w.rx,1,w.ry);m.rotation.y=-(w.a||0);m.position.set(w.x,w.lv-.25,w.y);grp.add(m)}
  cupM=new THREE.Mesh(new THREE.CircleGeometry(CUP,28).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:0x0b1a0f,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));grp.add(cupM);
  poleM=new THREE.Mesh(new THREE.CylinderGeometry(.013,.013,2.4,8),new THREE.MeshLambertMaterial({color:0xffffff}));grp.add(poleM);
  const fg=new THREE.PlaneGeometry(.62,.4,6,1);fg.translate(.31,0,0);
@@ -973,7 +1064,7 @@ function buildHole(){
   m4.compose(P.set(t.x,base+k*t.h*.21+ht/2,t.y),q,Sc.set(rad,ht,rad));cones.setMatrixAt(i*3+k,m4);col.set(PINE[Math.floor(t.v*4)]).offsetHSL(0,0,k*.035);cones.setColorAt(i*3+k,col)}});
  rounds.forEach((t,i)=>{q.setFromEuler(E.set(t.v,t.v*6,0));m4.compose(P.set(t.x,hAt(t.x,t.y)+t.h*.55,t.y),q,Sc.set(t.r,t.r*1.05,t.r));crowns.setMatrixAt(i,m4);col.set(ROUND[Math.floor(t.v*3)]);crowns.setColorAt(i,col)});
  if(!h.trees.length)trunk.count=0;if(!pines.length)cones.count=0;if(!rounds.length)crowns.count=0;
- grp.add(trunk,cones,crowns);putMemo=flyMemo=null}
+ grp.add(trunk,cones,crowns);flyMemo=null;applyWeather()}
 
 /* ---------- per-frame: golfers, balls, aim ---------- */
 const eye=V(),gz=V(),_t=V();
@@ -981,7 +1072,9 @@ function ball3(p,out){return out.set(p.x,hAt(p.x,p.y)+(p.z||0)+BR+teeUp(p),p.y)}
 function targetPoint(p,out){const h=hole(),c=CLUBS[S.club],dx=Math.cos(S.aimA),dy=Math.sin(S.aimA);
  if(c.putt){const L=Math.min(dPin(p)+1.5,14);return out.set(p.x+dx*L,hAt(p.x+dx*L,p.y+dy*L),p.y+dy*L)}
  const e=flyPrev().end;return out.set(e.x,hAt(e.x,e.y)+1,e.y)}
-const lookUp=()=>view==='ojos'&&(held.shift||held.look)&&(S.phase==='aim'||S.phase==='swing');
+/* the green view: from above the ball-to-cup line, with the grid and the slope arrows; not on the driving range */
+const gviewOn=()=>!!(gview&&S&&!(S.practice&&S.practice.zone==='range')&&(S.phase==='aim'||(CLUBS[S.club].putt&&(S.phase==='play'||S.phase==='wait'))));
+const lookUp=()=>view==='ojos'&&!gviewOn()&&(held.shift||held.look)&&(S.phase==='aim'||S.phase==='swing');
 function syncModels(){
  const h=hole(),p=cur(),ph=S.phase,active=ph!=='hole'&&ph!=='final';
  if(active){const g=G[S.cur];
@@ -1010,17 +1103,19 @@ function syncFx(t){
  syncMarks()}
 function syncAim(){
  const h=hole(),p=cur(),c=CLUBS[S.club],lbl=$('lbl');
- aimArc.visible=ring.visible=disc.visible=ribbon.visible=ribEnd.visible=aimLine.visible=false;lbl.style.display='none';lblAt=null;
- if(gGrid)gGrid.visible=S.phase==='aim'&&!!c.putt;
+ aimArc.visible=ring.visible=disc.visible=aimLine.visible=false;lbl.style.display='none';lblAt=null;
+ const gv=gviewOn();
+ if(gGrid)gGrid.visible=gv||(!!c.putt&&(S.phase==='aim'||S.phase==='play'||S.phase==='wait'));
+ if(gArr)gArr.visible=gv;
  if(S.phase!=='aim')return;
  const dx=Math.cos(S.aimA),dy=Math.sin(S.aimA),lie=surf(h,p.x,p.y),cp=camera.position;
  if(c.putt){
-  /* the whole predicted roll as one thick black line, breaks included; it keeps about the same width on screen */
-  const r=puttPrev(),q=r.pts,n=Math.min(RIBN,q.length);
-  for(let i=0;i<n;i++){const A=q[Math.max(0,i-1)],B=q[Math.min(n-1,i+1)],x=q[i][1],y=q[i][2],tx=B[1]-A[1],ty=B[2]-A[2],w=clamp(.012+Math.hypot(x-cp.x,y-cp.z)*.0062,.02,.13)/(Math.hypot(tx,ty)||1),gy=hAt(x,y)+.03;
-   ribPos[i*6]=x-ty*w;ribPos[i*6+1]=gy;ribPos[i*6+2]=y+tx*w;ribPos[i*6+3]=x+ty*w;ribPos[i*6+4]=gy;ribPos[i*6+5]=y-tx*w}
-  ribGeo.setDrawRange(0,Math.max(0,n-1)*6);ribGeo.attributes.position.needsUpdate=true;ribbon.visible=n>1;
-  const e=r.end;if(e.type!=='cup'){ribEnd.position.set(e.x,hAt(e.x,e.y)+.03,e.y);ribEnd.scale.setScalar(clamp(.05+Math.hypot(e.x-cp.x,e.y-cp.z)*.008,.07,.22));ribEnd.visible=true}
+  /* only the direction: a thin dashed line towards the aim, and at the cup the distance and whether it climbs or falls */
+  const dp=dPin(p),st=clamp(dp+2,6,24)/15;
+  for(let i=0;i<16;i++){const u=.12+i*st,x=p.x+dx*u,y=p.y+dy*u;alPos[i*3]=x;alPos[i*3+1]=hAt(x,y)+.02;alPos[i*3+2]=y}
+  alGeo.attributes.position.needsUpdate=true;aimLine.computeLineDistances();aimLine.visible=true;
+  const dz=hAt(h.pin.x,h.pin.y)-hAt(p.x,p.y);_t.set(h.pin.x,hAt(h.pin.x,h.pin.y)+2.4,h.pin.y).project(camera);
+  if(_t.z<1&&Math.abs(_t.x)<1.05&&Math.abs(_t.y)<1.05){lbl.style.display='block';lblAt=[(_t.x+1)/2*W,(1-_t.y)/2*H];lbl.textContent=Math.round(dp)+' yd · '+(Math.abs(dz)<.12?'llano':dz>0?'cuesta arriba':'cuesta abajo');lbl.style.transform=`translate(${((_t.x+1)/2*W).toFixed(1)}px,${((1-_t.y)/2*H).toFixed(1)}px) translate(-50%,-130%)`}
   return}
  for(let i=0;i<16;i++){const u=.12+i*.42,x=p.x+dx*u,y=p.y+dy*u;alPos[i*3]=x;alPos[i*3+1]=hAt(x,y)+.012;alPos[i*3+2]=y}
  alGeo.attributes.position.needsUpdate=true;aimLine.computeLineDistances();aimLine.visible=true;
@@ -1056,6 +1151,8 @@ function camTarget(){
  const h=hole(),p=cur(),ph=S.phase,g=G[S.cur];
  if(ph==='start'&&g.ad){const ad=g.ad,wide=W>=1000;tPos.copy(ad.P).addScaledVector(ad.F,2.8).addScaledVector(ad.T,1.05).addScaledVector(UP,1.25);look.copy(ad.P).addScaledVector(UP,1.02).addScaledVector(ad.T,wide?1.35:.4);return}
  if(ph==='hole'||ph==='final'){const q=at(h,h.total-20);tPos.set(q.x,hAt(q.x,q.y)+4.5,q.y);look.set(h.pin.x,hAt(h.pin.x,h.pin.y)+.8,h.pin.y);return}
+ if(gviewOn()){const G=h.g,pn=h.pin,dp=Math.hypot(pn.x-p.x,pn.y-p.y),nr=dp<G.r+25,fxx=nr?(p.x+pn.x)/2:G.x,fyy=nr?(p.y+pn.y)/2:G.y,span=nr?Math.max(dp*.8,G.r*1.1):G.r*1.7,an=dp>1.5?Math.atan2(pn.y-p.y,pn.x-p.x):S.aimA,ax=Math.cos(an),ay=Math.sin(an),gy=hAt(fxx,fyy);
+  const pt=W/H<1,sp2=pt?Math.max(span,G.r*1.5):span;const bk=pt?sp2*.4+3:sp2*.8+4;tPos.set(fxx-ax*bk,gy+sp2+6,fyy-ay*bk);look.set(fxx,gy,fyy);return}
  if(view==='aerea'&&ph==='aim'){const c=CLUBS[S.club],dx=Math.cos(S.aimA),dy=Math.sin(S.aimA),L=c.putt?clamp(dPin(p)+3,5,30):c.max*S.aimP*lieMul(c,surf(h,p.x,p.y)),b=L*.25+2,lx=p.x+dx*L*.3,ly=p.y+dy*L*.3;tPos.set(p.x-dx*b,hAt(p.x,p.y)+L*.45+3,p.y-dy*b);look.set(lx,hAt(lx,ly),ly);return}
  tPos.copy(eye);
  if(ph==='play'||ph==='wait'){ball3(p,look);return}
@@ -1095,7 +1192,9 @@ function hud(){
  $('pl').innerHTML=S.players.length>1?S.players.map((q,i)=>`<span><i class="dot" style="background:${PCOL[i]}"></i>${esc(q.name)} ${fmtPar(totals(q).tp)}</span>`).join(''):'';
  if(S.practice)hudPrac(h,p);$('bCard').textContent=S.practice?'Zonas':'Tarjeta';
  [...$('clubs').children].forEach((b,i)=>{const c=CLUBS[i];b.setAttribute('aria-pressed',i===S.club);b.lastChild.textContent=c.putt?'putt':Math.round(c.max*lieMul(c,lie))+' yd'});
- $('tc').hidden=S.phase!=='aim';$('tLook').textContent=S.practice&&S.practice.zone==='range'?'Mirar a la diana':'Mirar al hoyo';$('bView').textContent='Vista: '+VN[view];
+ {const gv=gviewOn(),rg=S.practice&&S.practice.zone==='range';$('hint').hidden=gv;$('hintG').hidden=!gv;$('bGreen').hidden=!!rg||S.phase==='start';$('bGreen').textContent=gv?'Salir del green':'Ver green';
+  const tg=[];if(!S.practice)tg.push(`<span class="tg d${h.lv}">${DIFN[h.lv]}</span>`,`<span class="tg">${h.shape}</span>`);tg.push(`<span class="tg">${h.wx.n}</span>`);$('hTags').innerHTML=tg.join('')}
+ $('tc').hidden=S.phase!=='aim'||gviewOn();$('tLook').textContent=S.practice&&S.practice.zone==='range'?'Mirar a la diana':'Mirar al hoyo';$('bView').textContent='Vista: '+VN[view];
  hudPow();hudStats()}
 function hudPrac(h,p){
  const P=S.practice,z=P.zone,st=P.st,ph=S.phase,lie=surf(h,p.x,p.y),d=Math.round(dPin(p));
@@ -1128,6 +1227,7 @@ function cardHTML(){
  const r=[...Array(S.n).keys()];
  let o='<table><thead><tr><th>Hoyo</th>'+r.map(i=>`<th>${i+1}</th>`).join('')+'<th>Total</th></tr></thead><tbody>';
  o+='<tr><td>Par</td>'+r.map(i=>`<td>${getHole(i).par}</td>`).join('')+`<td>${r.reduce((a,i)=>a+getHole(i).par,0)}</td></tr>`;
+ o+='<tr><td>Nivel</td>'+r.map(i=>`<td>${'FMD'[getHole(i).lv]}</td>`).join('')+'<td></td></tr>';
  S.players.forEach((p,pi)=>{const t=totals(p);
   o+=`<tr><td><i class="dot" style="background:${PCOL[pi]}"></i> ${esc(p.name)}</td>`+r.map(i=>{const s=p.scores[i];if(s==null)return'<td>·</td>';const d=s-getHole(i).par;return`<td><span class="sc ${d<=-2?'ea':d===-1?'bi':d===1?'bo':d>=2?'db':''}">${s}</span></td>`}).join('')+`<td><b>${t.t}</b> (${fmtPar(t.tp)})</td></tr>`});
  return o+'</tbody></table>'}
@@ -1154,26 +1254,35 @@ function renderStart(){
  $('addP').hidden=setup.names.length>=4;
  $('segC').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===setup.mode));
  $('segN').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v==setup.n));
+ $('segD').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===setup.diff));
+ $('segW').querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===setup.wx));
  const pr=setup.mode==='prac';$('rowN').hidden=pr;$('pracNote').hidden=!pr;$('go').textContent=pr?'Ir al campo de práctica':'Salir al tee'}
 const setupNames=()=>setup.names.map((n,i)=>n.trim()||`Jugador ${i+1}`);
 /* the scene behind the start card: the day's first hole, or the practice field when that is chosen */
-function bgGame(){if(setup.mode==='prac')makePractice(setupNames());else makeGame(setupNames(),'dia-'+today(),setup.n)}
+function bgGame(){if(setup.mode==='prac')makePractice(setupNames());else makeGame(setupNames(),'dia-'+today(),setup.n,setup.diff,setup.wx)}
 function demo(){bgGame();S.phase='start';renderStart();show('mStart');hud()}
 $('plist').addEventListener('input',e=>{const i=e.target.dataset.i;if(i!=null)setup.names[i]=e.target.value});
 $('plist').addEventListener('click',e=>{const i=e.target.dataset.rm;if(i!=null){setup.names.splice(+i,1);renderStart()}});
 $('addP').onclick=()=>{if(setup.names.length<4){setup.names.push('');renderStart();$('pn'+(setup.names.length-1)).focus()}};
 $('segC').onclick=e=>{const v=e.target.dataset.v;if(!v)return;const ch=(v==='prac')!==(setup.mode==='prac');setup.mode=v;if(ch){bgGame();S.phase='start';camSnap=true;hud()}renderStart()};
 $('segN').onclick=e=>{const v=e.target.dataset.v;if(v){setup.n=+v;renderStart()}};
-$('go').onclick=()=>{au();if(setup.mode==='prac')makePractice(setupNames());else makeGame(setupNames(),setup.mode==='dia'?'dia-'+today():'r'+Date.now()+rnd(),setup.n);camSnap=false;hide('mStart');hud()};
+/* a new level or weather changes the holes, so the scene behind the card is rebuilt */
+const redoBg=()=>{bgGame();S.phase='start';camSnap=true;hud();renderStart()};
+$('segD').onclick=e=>{const v=e.target.dataset.v;if(v){setup.diff=v;redoBg()}};
+$('segW').onclick=e=>{const v=e.target.dataset.v;if(v){setup.wx=v;redoBg()}};
+$('go').onclick=()=>{au();if(setup.mode==='prac')makePractice(setupNames());else makeGame(setupNames(),setup.mode==='dia'?'dia-'+today():'r'+Date.now()+rnd(),setup.n,setup.diff,setup.wx);camSnap=false;hide('mStart');hud()};
 
 /* ---------- input ---------- */
 const cycleView=()=>{view=view==='ojos'?'aerea':'ojos';hud()};
 $('bCard').onclick=()=>{if(!S)return;if(S.practice)return openZones();$('cardT').innerHTML=cardHTML();show('mCard')};
-function openZones(){const z=S.practice.zone;$('zList').innerHTML=Object.keys(ZONES).map(k=>`<button data-z="${k}" aria-pressed="${k===z}"><b>${ZONES[k].n}</b><small>${ZONES[k].d}</small></button>`).join('');show('mZone')}
+function openZones(){const z=S.practice.zone;$('zList').innerHTML=Object.keys(ZONES).map(k=>`<button data-z="${k}" aria-pressed="${k===z}"><b>${ZONES[k].n}</b><small>${ZONES[k].d}</small></button>`).join('');$('zWx').textContent='Clima: '+WX[S.practice.wk||'sol'].n;show('mZone')}
 $('zList').onclick=e=>{const b=e.target.closest('[data-z]');if(!b||!S||!S.practice)return;if(grip)gripCancel();hide('mZone');au();pracZone(b.dataset.z)};
 $('zMenu').onclick=()=>{hide('mZone');demo()};
+$('zWx').onclick=()=>{if(!S||!S.practice)return;const k=WXK[(WXK.indexOf(S.practice.wk||'sol')+1)%WXK.length];S.practice.wk=k;setWx(hole(),k,S.seed);applyWeather();$('zWx').textContent='Clima: '+WX[k].n;hud()};
 $('zClose').onclick=()=>hide('mZone');
 $('bView').onclick=cycleView;
+const toggleG=()=>{if(!S||S.phase==='start'||S.practice&&S.practice.zone==='range')return;gview=!gview;camSnap=false;hud()};
+$('bGreen').onclick=toggleG;
 $('cClose').onclick=()=>hide('mCard');
 $('clubs').onclick=e=>{const b=e.target.closest('.club');if(b&&S&&S.phase==='aim'&&!grip)setClub(+b.dataset.c,true)};
 /* the pointer is the club: press to grip it, move right for the backswing, come back left through the grip point to strike */
@@ -1190,6 +1299,7 @@ addEventListener('keydown',e=>{
  if(e.key==='ArrowLeft'||e.key==='ArrowRight'){e.preventDefault();held[e.key==='ArrowLeft'?'l':'r']=1;return}
  if(e.key==='Escape'&&grip){gripCancel('Swing cancelado');return}
  if(e.code==='KeyV'){cycleView();return}
+ if(e.code==='KeyG'){toggleG();return}
  if(grip)return;
  if(e.code==='KeyC'||e.code==='KeyZ'&&S.practice){if(S.practice)openZones();else{$('cardT').innerHTML=cardHTML();show('mCard')}return}
  if(S.phase!=='aim')return;
@@ -1212,7 +1322,7 @@ function resize(){W=innerWidth;H=innerHeight;renderer.setPixelRatio(Math.min(dev
  camera.fov=2*Math.atan(tu*(H+pb)/hu)*180/Math.PI;camera.aspect=W/(H+pb);camera.setViewOffset(W,H+pb,0,pb,W,H);camera.updateProjectionMatrix()}
 addEventListener('resize',resize);
 function frame(t){const dt=Math.min(.05,(t-last)/1000||0);last=t;
- if(S){aimKeys(dt);update(dt);swingUpdate(dt);syncModels();camUpdate(dt);syncAim();syncTg();syncFx(t/1000);syncChunks(dt);if(fx&&(statT+=dt)>.12){statT=0;hudStats()}renderer.render(scene,camera);drawOv(dt)}
+ if(S){syncWeather(dt);aimKeys(dt);update(dt);swingUpdate(dt);syncModels();camUpdate(dt);syncAim();syncTg();syncFx(t/1000);syncChunks(dt);if(fx&&(statT+=dt)>.12){statT=0;hudStats()}renderer.render(scene,camera);drawOv(dt)}
  requestAnimationFrame(frame)}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S&&S.phase!=='start'?JSON.parse(JSON.stringify(S)):null);
