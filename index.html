@@ -128,6 +128,22 @@ th:first-child,td:first-child{text-align:left;padding-left:0;position:sticky;lef
 .rrow span{color:var(--mute);white-space:nowrap}
 .rrow em{font:800 17px Sora,sans-serif;font-style:normal;min-width:2.6em;text-align:right}
 @media(max-width:600px){.info{max-width:none;flex:1}.hn b{font-size:19px}.btn{height:42px;padding:0 10px}.wind{height:42px}.wind b{font-size:16px}.club{width:62px}.club img{width:56px;height:24px}.pwr{gap:8px;padding:0 10px}#carry{display:none}.hit{padding:0 16px}#stats{gap:2px 12px;padding:6px 10px}#stats b{font-size:17px}#stats .big b{font-size:21px}}
+@media(max-width:600px){
+ #top{gap:6px;padding-left:max(8px,env(safe-area-inset-left));padding-right:max(8px,env(safe-area-inset-right))}
+ .info{padding:6px 10px}.hn{gap:6px}.hn b{font-size:17px}.hn span{font-size:12px}.turn{font-size:12px;margin-top:2px;gap:5px}
+ #hTags{margin-top:4px;flex-wrap:nowrap;overflow:hidden}.tg{font-size:10px;padding:3px 6px}#hTags .tg:nth-child(2){display:none}
+ #pl{font-size:12px}
+ .side{flex-direction:column;align-items:stretch;flex-wrap:nowrap;max-width:none;width:98px;gap:6px}
+ .side .btn{height:34px;font-size:13px;padding:0 8px}.side .wind{height:38px;padding:0 8px;gap:6px}.side .wind svg{width:26px;height:26px}.side .wind b{font-size:14px}
+ #hint{display:none}#hintG{font-size:12px;padding:4px 10px}
+ .pwr{height:44px}.club{width:56px}.club img{width:50px;height:22px}.club b{font-size:14px}
+ .tcb{height:42px}
+ #stats.on{display:grid;grid-template-columns:repeat(4,1fr);gap:2px 4px;padding:5px 8px;align-self:stretch}#stats div{min-width:0}#stats b{font-size:15px}#stats small{font-size:11px}#stats .big b{font-size:18px}
+ #mStart .card .more{display:none}
+ #mStart .card{padding-bottom:0}#mStart .card h1{font-size:30px;margin-bottom:6px}#mStart .card p{margin-bottom:10px;font-size:14px}
+ .pl input,.x{height:40px}.x{width:40px}.seg button{height:38px}.ghost{height:38px;margin-bottom:8px}
+ #go{position:sticky;bottom:0;z-index:2;box-shadow:0 -10px 14px #fff;margin-bottom:14px}
+}
 @media(min-width:1000px){#mStart{justify-items:end;padding-right:max(40px,5vw);background:linear-gradient(90deg,rgba(14,32,22,0) 35%,rgba(14,32,22,.2))}}
 @media(pointer:coarse){.kb{display:none}.tch{display:inline}.tc{display:flex}}
 @media(max-height:560px){#hint,#hintG{display:none}.club img{display:none}}
@@ -171,7 +187,7 @@ th:first-child,td:first-child{text-align:left;padding-left:0;position:sticky;lef
 
 <div class="modal" id="mStart"><div class="card">
   <h1>Hoyo 19 <span class="beta" title="Versión beta: el juego sigue en desarrollo">Beta</span></h1>
-  <p>Golf en primera persona con reglas de verdad. Ves el campo desde los ojos de tu golfista, que se queda quieto mirando la bola. <span class="kb">Las flechas ← → cambian la dirección y mantener Shift levanta la cabeza para ver el hoyo. El ratón es el palo: mantén pulsado para agarrarlo, llévalo a la derecha (backswing) y vuelve a la izquierda para golpear.</span><span class="tch">Los botones ◀ ▶ cambian la dirección y «Mirar al hoyo» levanta la cabeza. Tu dedo es el palo: desliza a la derecha (backswing) y vuelve a la izquierda para golpear.</span> Backswing y velocidad dan la distancia (si bajas lento, sale baja y corta); si no vuelves por la misma línea le pegas mal: pesado, fino, slice o hook. Con la cabeza arriba (mirando el hoyo) no se golpea bien. En el green, la vista del green (G) muestra la cuadrícula y la caída. Hoyos de distinta forma y nivel, con clima variable. De 1 a 4 jugadores por turnos.</p>
+  <p>Golf en primera persona con reglas de verdad. <span class="more">Ves el campo desde los ojos de tu golfista, que se queda quieto mirando la bola.</span> <span class="kb">Las flechas ← → cambian la dirección y mantener Shift levanta la cabeza para ver el hoyo. El ratón es el palo: mantén pulsado para agarrarlo, llévalo a la derecha (backswing) y vuelve a la izquierda para golpear.</span><span class="tch">Los botones ◀ ▶ cambian la dirección y «Mirar al hoyo» levanta la cabeza. Tu dedo es el palo: desliza a la derecha (backswing) y vuelve a la izquierda para golpear.</span> <span class="more">Backswing y velocidad dan la distancia (si bajas lento, sale baja y corta); si no vuelves por la misma línea le pegas mal: pesado, fino, slice o hook. Con la cabeza arriba (mirando el hoyo) no se golpea bien. En el green, la vista del green (G) muestra la cuadrícula y la caída. Hoyos de distinta forma y nivel, con clima variable. De 1 a 4 jugadores por turnos.</span></p>
   <div class="lbl">Jugadores</div>
   <div id="plist"></div>
   <button class="ghost" id="addP">+ Añadir jugador</button>
