@@ -24,12 +24,12 @@ android {
         applicationId = 'io.github.yesidcib.golf'
         minSdk = 24
         targetSdk = 36
-        versionCode = 1
-        versionName = '1.0'
+        versionCode = 2
+        versionName = '1.1'
     }
 
     buildTypes {
-        // the test build installs next to the real game, as «HOYO19 BETA», signed with the debug key
+        // the test build installs next to the real game, as «BETA 19 Banderas», signed with the debug key
         debug {
             versionNameSuffix = '-beta'
         }

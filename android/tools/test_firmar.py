@@ -263,8 +263,8 @@ class FirstTime(unittest.TestCase):
         self.assertEqual([oct(p.stat().st_mode & 0o777) for p in (self.r.key.parent, self.r.key)], ['0o700', '0o600'])
 
     def test_apk_is_signed_with_that_key_under_both_names(self):
-        self.assertEqual(sorted(p.name for p in self.r.apks.glob('*')), ['Hoyo19-7.3.apk', 'Hoyo19.apk'])
-        a, b = (self.r.apks / n for n in ('Hoyo19-7.3.apk', 'Hoyo19.apk'))
+        self.assertEqual(sorted(p.name for p in self.r.apks.glob('*')), ['19Banderas-7.3.apk', '19Banderas.apk'])
+        a, b = (self.r.apks / n for n in ('19Banderas-7.3.apk', '19Banderas.apk'))
         self.assertEqual(signer(a), fingerprint(self.info))
         self.assertEqual(hashlib.sha256(a.read_bytes()).digest(), hashlib.sha256(b.read_bytes()).digest())
 
@@ -277,7 +277,7 @@ class FirstTime(unittest.TestCase):
 
     def test_says_where_the_apk_is_and_its_fingerprint(self):
         end = self.r.text[-1500:]
-        for part in (str(self.r.apks / 'Hoyo19-7.3.apk'), str(self.r.apks / 'Hoyo19.apk'), fingerprint(self.info) or 'a fingerprint'):
+        for part in (str(self.r.apks / '19Banderas-7.3.apk'), str(self.r.apks / '19Banderas.apk'), fingerprint(self.info) or 'a fingerprint'):
             self.assertIn(part, end)
 
     def test_says_to_copy_the_key_elsewhere(self):
@@ -314,18 +314,18 @@ class FirstTimeButTheBuildFails(unittest.TestCase):
 
 
 class KeyMovedAway(unittest.TestCase):
-    """A key made twice is a game nobody can update: if there is a signed APK, the key existed and is somewhere else."""
+    """A key made twice is a game nobody can update: if there is a signed APK, the key existed and is somewhere else. The first one was called Hoyo19."""
 
     def test_warns_before_making_another(self):
-        for signed in (True, False):
+        for signed in ('19Banderas.apk', 'Hoyo19.apk', None):
             with self.subTest(signed=signed):
                 r = Run()
                 self.addCleanup(r.close)
                 if signed:
                     r.apks.mkdir()
-                    (r.apks / 'Hoyo19.apk').write_bytes(b'the last version')
+                    (r.apks / signed).write_bytes(b'the last version')
                 self.assertTrue(r.go().asks(), r.text)
-                self.assertEqual([part in r.text for part in ('Ctrl+C', str(r.key))], [signed, signed], r.text)
+                self.assertEqual([part in r.text for part in ('Ctrl+C', str(r.key), str(r.apks / (signed or '.apk')))], [bool(signed)] * 3, r.text)
 
 
 class NewPassword(unittest.TestCase):
@@ -354,7 +354,7 @@ class SecondTime(unittest.TestCase):
         cls.r = r = Run(key=old_key)
         cls.addClassCleanup(r.close)
         r.apks.mkdir()
-        (r.apks / 'Hoyo19.apk').write_bytes(b'the last version')
+        (r.apks / '19Banderas.apk').write_bytes(b'the last version')
         cls.code = r.go(**TELLTALE).answer('no es esta', OLD).end()
 
     def test_a_slip_is_forgiven_and_nothing_else_is_asked(self):
@@ -365,8 +365,8 @@ class SecondTime(unittest.TestCase):
         self.assertEqual({k: v for k, v in self.r.files().items() if 'firma' in k}, {k: v for k, v in self.r.before.items() if 'firma' in k})
 
     def test_new_version_takes_the_place_of_the_last_one(self):
-        self.assertEqual(sorted(p.name for p in self.r.apks.glob('*')), ['Hoyo19-7.3.apk', 'Hoyo19.apk'])
-        self.assertEqual(signer(self.r.apks / 'Hoyo19.apk'), fingerprint(key_info(old_key, OLD)))
+        self.assertEqual(sorted(p.name for p in self.r.apks.glob('*')), ['19Banderas-7.3.apk', '19Banderas.apk'])
+        self.assertEqual(signer(self.r.apks / '19Banderas.apk'), fingerprint(key_info(old_key, OLD)))
 
     def test_password_is_never_in_sight(self):
         self.assertEqual(self.r.caught('keytool -list', 'apksigner sign'), [True, True])
@@ -406,7 +406,7 @@ class SomethingBreaks(unittest.TestCase):
     def assertNothingDone(self, r, *typed, says):
         self.addCleanup(r.close)
         r.apks.mkdir()
-        (r.apks / 'Hoyo19.apk').write_bytes(b'the last good one')
+        (r.apks / '19Banderas.apk').write_bytes(b'the last good one')
         self.assertEqual(r.go().answer(*typed).end(), 1, r.text)
         self.assertEqual(r.files(), r.before)
         self.assertIn(says, r.reply)

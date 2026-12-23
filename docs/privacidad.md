@@ -1,12 +1,12 @@
-# Política de privacidad de Hoyo 19
+# Política de privacidad de 19 Banderas
 
-Fecha: 22 de diciembre de 2026.
+Fecha: 23 de diciembre de 2026.
 
-Esta política vale para el juego **Hoyo 19**, en su app para Android (`io.github.yesidcib.golf`) y en su versión web. El responsable es el desarrollador del proyecto [Yesid-cib/hoyo19](https://github.com/Yesid-cib/hoyo19).
+Esta política vale para el juego **19 Banderas**, en su app para Android (`io.github.yesidcib.golf`) y en su versión web. El responsable es el desarrollador del proyecto [Yesid-cib/hoyo19](https://github.com/Yesid-cib/hoyo19).
 
 ## En pocas palabras
 
-Hoyo 19 no recoge tus datos ni los envía a nadie. No tiene anuncios, compras ni herramientas que sigan lo que haces. Lo que guardas al jugar se queda en tu dispositivo.
+19 Banderas no recoge tus datos ni los envía a nadie. No tiene anuncios, compras ni herramientas que sigan lo que haces. Lo que guardas al jugar se queda en tu dispositivo.
 
 ## Qué guarda el juego
 
@@ -54,7 +54,7 @@ El desarrollador no puede borrar ni recuperar tus datos, porque no los tiene.
 
 ## Menores
 
-Hoyo 19 no está dirigido a menores de 13 años. No recoge datos de nadie, tampoco de menores.
+19 Banderas no está dirigido a menores de 13 años. No recoge datos de nadie, tampoco de menores.
 
 ## Cambios
 

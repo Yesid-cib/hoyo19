@@ -1,5 +1,5 @@
-Hoyo 19: licencias de lo que lleva dentro
-=========================================
+19 Banderas: licencias de lo que lleva dentro
+=============================================
 
 - Three.js r128, licencia MIT (texto 1).
 - Fuentes Sora, Inter, Barlow Condensed y Caveat, SIL Open Font License 1.1 (texto 2).

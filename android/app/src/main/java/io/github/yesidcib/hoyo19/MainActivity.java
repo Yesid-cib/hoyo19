@@ -42,7 +42,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.Locale;
 
-/** Hoyo 19: the game from assets/www in a full-screen WebView, with the phone's back button, vibration and files. */
+/** 19 Banderas: the game from assets/www in a full-screen WebView, with the phone's back button, vibration and files. */
 public class MainActivity extends Activity {
     static final String ORIGIN = "https://appassets.androidplatform.net";
     static final String START = ORIGIN + "/www/index.html";

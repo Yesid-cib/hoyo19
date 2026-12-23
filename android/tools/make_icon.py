@@ -1,4 +1,4 @@
-"""Draws the Hoyo 19 launcher icon with PIL, in the game's colours and its Sora 800.
+"""Draws the 19 Banderas launcher icon with PIL, in the game's colours and its Sora 800.
 
 The art: a yellow flag carrying «19» on a white stick, a white ball by the hole, on a lighter
 green, over the fairway. Writes the mipmaps, the adaptive icon XML, the splash (plain fairway:

@@ -80,7 +80,7 @@ class Install(unittest.TestCase):
     def test_manifest(self):
         m = json.loads((SITE / 'manifest.webmanifest').read_text(encoding='utf8'))
         self.assertEqual({k: m[k] for k in ('name', 'short_name', 'lang', 'start_url', 'scope', 'display', 'orientation')},
-                         {'name': 'Hoyo 19', 'short_name': 'Hoyo 19', 'lang': 'es', 'start_url': './', 'scope': './', 'display': 'fullscreen', 'orientation': 'landscape'})
+                         {'name': '19 Banderas', 'short_name': '19 Banderas', 'lang': 'es', 'start_url': './', 'scope': './', 'display': 'fullscreen', 'orientation': 'landscape'})
         got = set()
         for i in m['icons']:
             im = Image.open(SITE / i['src'])
@@ -91,7 +91,7 @@ class Install(unittest.TestCase):
 
     def test_iphone_tags(self):
         for t in ('<meta name="apple-mobile-web-app-capable" content="yes">', '<meta name="mobile-web-app-capable" content="yes">',
-                  '<meta name="apple-mobile-web-app-title" content="Hoyo 19">',
+                  '<meta name="apple-mobile-web-app-title" content="19 Banderas">',
                   '<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">',
                   '<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">'):
             self.assertEqual(out.count(t), 1, t)
@@ -101,11 +101,23 @@ class Install(unittest.TestCase):
 
     def test_shared_link_shows_the_game(self):
         og = dict(re.findall(r'<meta property="og:(\w+)" content="([^"]+)">', out))
-        self.assertEqual(og['title'], 'Hoyo 19 Golf')
+        self.assertEqual(og['title'], '19 Banderas: golf en 3D')
         self.assertTrue(og['image'].startswith('https://'))
         self.assertTrue((SITE / og['image'].rsplit('/', 1)[1]).is_file())
         self.assertEqual(out.count('<meta name="description"'), 1)
         self.assertNotIn('claude:search', out)
+
+
+class Name(unittest.TestCase):
+    def test_the_old_name_is_nowhere_to_be_seen(self):
+        """It was too close to the registered name of another golf app. The keys of what the players keep, and the addresses, stay as they were: they are in small letters."""
+        old = re.compile(r'''H(?:oyo|OYO)[\s\u00a0\u202f]?19|hoyo[\s\u00a0\u202f]19|(?<=[>'"])H19(?=[<'"])''')
+        for f in SITE.rglob('*'):
+            if f.is_file() and f.suffix in ('.html', '.css', '.js', '.webmanifest', '.txt'):
+                self.assertEqual(old.findall(f.read_text(encoding='utf8')), [], f.name)
+
+    def test_page_title(self):
+        self.assertEqual(re.findall(r'<title>([^<]*)</title>', out), ['19 Banderas: golf en 3D'])
 
 
 class Offline(unittest.TestCase):

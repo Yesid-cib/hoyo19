@@ -1,4 +1,4 @@
-/* Hoyo 19 app: the page side of the Android app. It runs before the game. The web version uses it too, for the unfinished round:
+/* 19 Banderas app: the page side of the Android app. It runs before the game. The web version uses it too, for the unfinished round:
    there is no phone there, and the version is in the tag that loads this file (data-v).
    window.H19 is the phone (MainActivity's bridge): vibrate(json), saveFile(name, data, cb), version().
    The app calls back: h19Back() (the game's hook), __h19Pause(), __h19Resume(), __h19Insets(l, t, r, b), __h19Saved(cb, ok, code). */

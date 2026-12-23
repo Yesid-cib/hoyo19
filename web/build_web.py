@@ -21,11 +21,11 @@ import build_www as app  # noqa: E402
 SITE = WEB / 'site'
 SRC = WEB / 'src'
 ADDRESS = 'https://hoyo19-uern.netlify.app/'  # where it is published: only the picture of a shared link needs it
-TITLE = '<title>Hoyo 19 Golf</title>\n'
+TITLE = '<title>19 Banderas: golf en 3D</title>\n'
 SEARCH = re.compile(r'<meta name="claude:search" content="[^"]*">\n')
 ABOUT = 'Golf en 3D en primera persona. Agarra el palo con el dedo o el ratón, haz tu swing y emboca, solo o con hasta tres amigos.'
 HEAD = f"""<meta name="description" content="{ABOUT}">
-<meta property="og:title" content="Hoyo 19 Golf">
+<meta property="og:title" content="19 Banderas: golf en 3D">
 <meta property="og:description" content="{ABOUT}">
 <meta property="og:type" content="website">
 <meta property="og:url" content="{ADDRESS}">
@@ -36,12 +36,12 @@ HEAD = f"""<meta name="description" content="{ABOUT}">
 <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Hoyo 19">
+<meta name="apple-mobile-web-app-title" content="19 Banderas">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="theme-color" content="#2F7A3B">
 """
 MANIFEST = {
-    'name': 'Hoyo 19', 'short_name': 'Hoyo 19', 'description': ABOUT, 'lang': 'es', 'id': './', 'start_url': './', 'scope': './',
+    'name': '19 Banderas', 'short_name': '19 Banderas', 'description': ABOUT, 'lang': 'es', 'id': './', 'start_url': './', 'scope': './',
     'display': 'fullscreen', 'orientation': 'landscape', 'background_color': '#2F7A3B', 'theme_color': '#2F7A3B', 'categories': ['games', 'sports'],
     'icons': [{'src': 'icons/icon-192.png', 'sizes': '192x192', 'type': 'image/png'},
               {'src': 'icons/icon-512.png', 'sizes': '512x512', 'type': 'image/png'},

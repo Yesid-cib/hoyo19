@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Deja la app de Hoyo 19 firmada y lista para publicar. La primera vez crea también la clave del juego.
+# Deja la app de 19 Banderas firmada y lista para publicar. La primera vez crea también la clave del juego.
 # Uso: bash android/firmar.sh
 # La contraseña se escribe en esta terminal y no se guarda en ningún sitio: keytool y apksigner la
 # reciben por su entrada estándar, así que no sale en ps, ni en el entorno, ni en un archivo.
@@ -18,8 +18,10 @@ KS="${H19_KS:-$HOME/Claude/hoyo19-firma/hoyo19.jks}"
 OUT_DIR="${H19_OUT:-$HOME/Claude/hoyo19-apk}"
 VER="$(sed -n "s/^ *versionName = '\(.*\)'.*/\1/p" "$A/app/build.gradle")"
 IN="$A/app/build/outputs/apk/release/app-release-unsigned.apk"
-OUT="$OUT_DIR/Hoyo19-$VER.apk"
-OUT_GIT="$OUT_DIR/Hoyo19.apk"   # la misma, con el nombre con el que se sube a GitHub
+OUT="$OUT_DIR/19Banderas-$VER.apk"
+OUT_GIT="$OUT_DIR/19Banderas.apk"   # la misma, con el nombre con el que se sube a GitHub
+FIRMADA="$OUT_GIT"   # la última firmada, si la hay: la 1.0 se llamó Hoyo19.apk
+[ -e "$FIRMADA" ] || FIRMADA="$OUT_DIR/Hoyo19.apk"
 
 TMP=""     # carpeta de trabajo: se borra al salir, pase lo que pase
 HECHA=""   # la carpeta de la clave, si se crea ahora: al salir se quita si está vacía
@@ -75,7 +77,7 @@ pedir_clave() {
   local n salida
   echo "Mientras escribes la contraseña no se ve nada en la pantalla: es normal."
   for n in 2 1 0; do
-    leer "Contraseña de la clave de Hoyo 19: " CLAVE
+    leer "Contraseña de la clave del juego: " CLAVE
     echo "Comprobándola…"
     if salida="$(con_clave keytool -list -keystore "$KS" -alias hoyo19 -storepass:file /dev/stdin 2>&1)"; then return 0; fi
     [[ $salida == *"password was incorrect"* ]] ||
@@ -141,9 +143,9 @@ firmar() {
 if [ -e "$KS" ]; then
   pedir_clave
 else
-  if [ -e "$OUT_GIT" ]; then
+  if [ -e "$FIRMADA" ]; then
     echo "OJO: ya hay una app firmada en"
-    echo "  $OUT_GIT"
+    echo "  $FIRMADA"
     echo "pero la clave con la que se firmó no está en"
     echo "  $KS"
     echo "Si la tienes en otro sitio, pulsa Ctrl+C, cópiala de vuelta ahí y ejecuta"
@@ -162,7 +164,7 @@ else
   crear_clave || fallo "No se ha podido crear la clave: el motivo está justo encima." "No ha quedado nada a medias."
 fi
 
-echo "Compilando Hoyo 19 $VER (puede tardar unos minutos)…"
+echo "Compilando 19 Banderas $VER (puede tardar unos minutos)…"
 gradle -p "$A" assembleRelease -q || fallo "No se ha podido compilar: el motivo está justo encima." "No hay ningún APK nuevo."
 
 echo "Firmando…"

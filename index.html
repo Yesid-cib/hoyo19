@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Hoyo 19 Golf</title>
-<meta name="claude:search" content="Hoyo 19 es un juego de golf en 3D en primera persona para el navegador, en versión beta. Haces el swing arrastrando con el ratón o el dedo y juegas vueltas de 3, 9 o 18 hoyos, el reto del día o el campo de práctica, con viento, clima variable y greens con caída. La interfaz es blanca, con tarjetas tipo caddie, y una cuenta en el dispositivo guarda vueltas, hándicap y logros. Es un simulador de golf arcade, un juego de deportes.">
+<title>19 Banderas: golf en 3D</title>
+<meta name="claude:search" content="19 Banderas es un juego de golf en 3D en primera persona para el navegador, en versión beta. Haces el swing arrastrando con el ratón o el dedo y juegas vueltas de 3, 9 o 18 hoyos, el reto del día o el campo de práctica, con viento, clima variable y greens con caída. La interfaz es blanca, con tarjetas tipo caddie, y una cuenta en el dispositivo guarda vueltas, hándicap y logros. Es un simulador de golf arcade, un juego de deportes.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;800&family=Inter:wght@400;600&family=Barlow+Condensed:wght@500;600;700;800&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
 <style>
@@ -283,6 +283,7 @@ body.nbo #hudw,body.nbo #lbl,body.nbo #tgl,body.nbo #swc{opacity:0;transition:op
 #mHome.putt .hero{opacity:0;pointer-events:none}
 .hero{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:22px;padding:max(38px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));color:#fff;text-align:center}
 .logo{margin:0;font:800 clamp(68px,15vw,150px)/.9 Sora,sans-serif;letter-spacing:-.055em;text-shadow:0 10px 40px rgba(0,20,10,.42)}
+.logo span{color:var(--acc)}
 .hsub{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;font:800 clamp(15px,2vw,18px)/1.2 Sora,sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.4)}
 .hsub .beta,.mtop .beta{top:0;margin:0;flex:none;text-shadow:none}
 .tagl{margin:10px auto 0;max-width:32ch;font:400 clamp(15px,1.8vw,18px)/1.45 Inter,sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.5)}
@@ -398,7 +399,9 @@ body.sm .info{padding:6px 12px 7px}body.sm .hn b{font-size:17px}body.sm .turn{fo
  #mMenu .card,#mStart .card,#retoBox,#mSet .card,#mZone .card,#mIns .card{width:min(860px,100%);max-height:calc(100svh - 24px)}
  #mHome .hero{flex-direction:row;align-items:center;justify-content:space-between;gap:24px;padding:12px max(36px,env(safe-area-inset-right)) 12px max(36px,env(safe-area-inset-left))}
  #mHome .hero>div:first-child{text-align:left;max-width:340px;min-width:0}
- #mHome .logo{font-size:clamp(56px,9.5vw,80px);white-space:nowrap}
+ /* in two lines: «Banderas», 4.5 times as wide as its height, fits what the account card leaves, and does not cover the golfer */
+ #mHome .logo{font-size:clamp(40px,(100vw - 96px - min(370px,50vw))/4.55,66px);white-space:nowrap}
+ #mHome .logo span{display:block}
  #mHome .hsub{justify-content:flex-start;margin-top:14px}
  #mHome .tagl{margin:10px 0 0;max-width:30ch}
  #mHome .hcard{width:min(370px,50vw);flex:none;max-height:calc(100svh - 24px);overflow:auto}
@@ -528,7 +531,7 @@ body.sm .info{padding:6px 12px 7px}body.sm .hn b{font-size:17px}body.sm .turn{fo
 <div class="ip igreen"><svg viewBox="0 0 108 108"><path d="M37.2,79A4.8,1.8 0 0 0 46.8,79L46.8,88.5L37.2,88.5Z" fill="#62B052"/></svg></div>
 <div class="ip istick"><svg viewBox="0 0 108 108"><rect x="40.6" y="25.5" width="2.8" height="53.5" rx="1.4" fill="#fff"/></svg></div>
 <div class="ip icloth"><svg viewBox="0 0 108 108"><path class="iflag" d="M43.00,27.50 L45.58,28.07 L48.17,28.60 L50.75,29.06 L53.33,29.41 L55.92,29.63 L58.50,29.70 L61.08,29.63 L63.67,29.41 L66.25,29.06 L68.83,28.60 L71.42,28.07 L74.00,27.50 L74.00,51.00 L71.42,51.57 L68.83,52.10 L66.25,52.56 L63.67,52.91 L61.08,53.13 L58.50,53.20 L55.92,53.13 L53.33,52.91 L50.75,52.56 L48.17,52.10 L45.58,51.57 L43.00,51.00 Z" fill="#FFD23F"/><text x="58.6" y="40.8" text-anchor="middle" dominant-baseline="central" fill="#122019" font-family="Sora,sans-serif" font-weight="800" font-size="19" letter-spacing="-.5">19</text></svg></div>
-</div><div class="iword">Hoyo 19</div></div></div>
+</div><div class="iword">19 Banderas</div></div></div>
 <script>
 /* The opening animation plays once over whatever loads behind it. A tap, a key or the back button skips it
    (the layer stays a moment after a tap so the tap cannot reach a button below), and someone who asks for
@@ -562,7 +565,7 @@ body.sm .info{padding:6px 12px 7px}body.sm .hn b{font-size:17px}body.sm .turn{fo
     <path class="vrub" d="M101 160H199V184A22 22 0 0 1 177 206H123A22 22 0 0 1 101 184Z"/><path class="vrib" d="M110 170H190M110 178H190M110 186H190M112 194H188"/>
     <circle class="vdio" cx="150" cy="80" r="43"/><circle class="vcup" cx="150" cy="80" r="34"/><path class="vhi" d="M123 61A33 33 0 0 1 166.5 51.4"/>
     <rect class="vbt2" x="118" y="25" width="16" height="8" rx="4"/><rect class="vbt" x="158" y="22" width="26" height="11" rx="5.5"/>
-    <text x="150" y="146" text-anchor="middle">H19</text>
+    <text x="150" y="146" text-anchor="middle">19B</text>
   </svg></div></div>
   <div id="vEye"><div id="vLcd">
     <svg class="vret" viewBox="-40 -40 80 80"><circle r="17"/><path d="M0-31V-22M0 22V31M-31 0H-22M22 0H31"/><circle r="1.6" class="vrd"/></svg>
@@ -611,14 +614,14 @@ body.sm .info{padding:6px 12px 7px}body.sm .hn b{font-size:17px}body.sm .turn{fo
 
 <div class="modal" id="mHome"><div class="hero">
   <div>
-    <h1 class="logo">Hoyo 19</h1>
+    <h1 class="logo"><span>19</span> Banderas</h1>
     <div class="hsub"><span class="beta" title="Versión beta: el juego sigue en desarrollo">Beta</span><span>Golf en primera persona</span></div>
     <p class="tagl">Agarra el palo, haz tu swing y emboca. Solo o con hasta tres amigos.</p>
   </div>
   <div class="hcard" id="homeBox"></div>
 </div></div>
 <div class="modal" id="mMenu"><div class="card">
-  <div class="mtop"><b class="mlogo">Hoyo 19</b><span class="beta" title="Versión beta: el juego sigue en desarrollo">Beta</span><button class="chip" id="mAcc"></button></div>
+  <div class="mtop"><b class="mlogo">19 Banderas</b><span class="beta" title="Versión beta: el juego sigue en desarrollo">Beta</span><button class="chip" id="mAcc"></button></div>
   <div class="tiles">
     <button class="tile main" id="mPlay"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 21V3.5M6 4h11l-2.6 4.2L17 12.4H6"/></svg><b>Jugar</b><small>Vuelta de 3, 9 o 18 hoyos, de 1 a 4 jugadores</small></button>
     <button class="tile" id="tReto"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.2l2.7 5.5 6 .9-4.35 4.2 1.03 6L12 17l-5.38 2.8 1.03-6L3.3 9.6l6-.9z"/></svg><b>Reto del día</b><small id="mRetoS">Un hoyo y un objetivo</small></button>
@@ -685,7 +688,7 @@ body.sm .info{padding:6px 12px 7px}body.sm .hn b{font-size:17px}body.sm .turn{fo
     <p><b>En el green.</b> La etiqueta del hoyo dice si el putt va cuesta arriba o abajo y hacia dónde cae. La vista del green (G) muestra la cuadrícula y flechas que apuntan cuesta abajo. En el putt, poco backswing da mucha precisión. La distancia ya no sale en pantalla durante la vuelta: mídela con el visor. En el campo de práctica sí sale.</p>
     <p><b>Reglas.</b> Agua: un golpe de penalización y dropas junto al obstáculo. Fuera de límites: un golpe y repites desde el mismo sitio. Como mucho par + 5 por hoyo. En «Nueva vuelta → Reglas» eliges la salida, mulligans, putts dados y juego con hándicap.</p>
     <h3>Política de privacidad</h3>
-    <p>Hoyo 19 no recoge tus datos ni los envía a nadie, y no tiene anuncios. Tus cuentas, tus vueltas y tus ajustes se guardan solo en este dispositivo. Para borrarlos, usa «Borrar cuenta» en «Mis estadísticas», o borra los datos de la app o del sitio. La app de Android no se conecta a internet; si tienes activada la copia de seguridad del teléfono, Android puede incluirlos en ella. La versión web se sirve desde Netlify, que puede registrar datos técnicos de la visita, como la dirección IP. Responsable y contacto: el proyecto Yesid-cib/hoyo19, en GitHub.</p>
+    <p>19 Banderas no recoge tus datos ni los envía a nadie, y no tiene anuncios. Tus cuentas, tus vueltas y tus ajustes se guardan solo en este dispositivo. Para borrarlos, usa «Borrar cuenta» en «Mis estadísticas», o borra los datos de la app o del sitio. La app de Android no se conecta a internet; si tienes activada la copia de seguridad del teléfono, Android puede incluirlos en ella. La versión web se sirve desde Netlify, que puede registrar datos técnicos de la visita, como la dirección IP. Responsable y contacto: el proyecto Yesid-cib/hoyo19, en GitHub.</p>
     <h3>Créditos</h3>
     <p>Three.js, con licencia MIT. Fuentes Sora, Inter, Barlow Condensed y Caveat, con licencia SIL Open Font. Efectos de sonido de Pixabay: u_q2hb2391vb, PWLPL, donrain y freesound_community. Canciones creadas con Producer.ai.</p>
   </div>
@@ -695,7 +698,7 @@ body.sm .info{padding:6px 12px 7px}body.sm .hn b{font-size:17px}body.sm .turn{fo
   <div class="mhead"><button class="back" data-to="menu" aria-label="Volver al menú">←</button><h2>Instalar</h2><a class="lnk" href="https://github.com/Yesid-cib/hoyo19#instalar" target="_blank" rel="noopener">Guía paso a paso</a></div>
   <div class="ins">
     <section><h3>Android</h3>
-      <a class="hit" href="https://github.com/Yesid-cib/hoyo19/releases/latest/download/Hoyo19.apk">Descargar la app</a>
+      <a class="hit" href="https://github.com/Yesid-cib/hoyo19/releases/latest/download/19Banderas.apk">Descargar la app</a>
       <ol><li>Abre el archivo y deja que el navegador instale apps.</li><li>Si Play Protect dice que no la conoce, elige analizarla.</li></ol></section>
     <section><h3>iPhone y iPad</h3>
       <ol><li>Abre esta página en Safari.</li><li>Toca Compartir y luego «Agregar a Inicio».</li><li>Ábrela una vez con internet. Después funciona sin conexión.</li></ol>
@@ -703,7 +706,7 @@ body.sm .info{padding:6px 12px 7px}body.sm .hn b{font-size:17px}body.sm .turn{fo
   </div>
 </div></div>
 <div class="modal" id="mEnd"><div class="card" id="endBox"></div></div>
-<div class="modal" id="mCard" aria-label="Tarjeta"><div class="nbw"><div class="nb out" id="nb"><div class="pg rt"><div class="pc" id="cardT"></div><i class="rib"></i><div class="tabs"><button type="button" id="cClose">Volver</button><button type="button" id="cSet">Ajustes</button><button type="button" id="cMenu">Menú</button></div></div><div class="leaf"><div class="face fr"><div class="cov"><div class="emb">H19</div><div class="sub">TARJETA</div><div class="band"></div></div></div><div class="face bk"><div class="pg lt"><div class="mh" id="nbMh"></div><div class="mapw"><canvas id="nbMap"></canvas><i class="ball" id="nbBall"></i></div></div></div></div></div></div></div>
+<div class="modal" id="mCard" aria-label="Tarjeta"><div class="nbw"><div class="nb out" id="nb"><div class="pg rt"><div class="pc" id="cardT"></div><i class="rib"></i><div class="tabs"><button type="button" id="cClose">Volver</button><button type="button" id="cSet">Ajustes</button><button type="button" id="cMenu">Menú</button></div></div><div class="leaf"><div class="face fr"><div class="cov"><div class="emb">19B</div><div class="sub">TARJETA</div><div class="band"></div></div></div><div class="face bk"><div class="pg lt"><div class="mh" id="nbMh"></div><div class="mapw"><canvas id="nbMap"></canvas><i class="ball" id="nbBall"></i></div></div></div></div></div></div></div>
 <input type="file" id="impF" accept=".json,application/json" hidden>
 <div class="modal" id="mZone"><div class="card"><div class="zhead"><h2>Campo de práctica</h2><p>¿Qué quieres practicar?</p></div><div class="zl" id="zList"></div><div class="acts"><button class="sec" id="zWx">Clima</button><button class="sec" id="zMenu">Menú principal</button><button class="hit" id="zClose">Seguir</button></div></div></div>
 </div>
@@ -1914,9 +1917,9 @@ MIR.rt.texture.name='espejos';
 {const c=cnv(64,32),x=c.getContext('2d'),a=x.createLinearGradient(0,0,0,32);for(const[k,q]of[[0,'#8fc0ea'],[.45,'#e3f1fa'],[.47,'#6d9a63'],[.6,'#5f9a49'],[1,'#4c8a38']])a.addColorStop(k,q);x.fillStyle=a;x.fillRect(0,0,64,32);
  x.fillStyle='rgba(255,255,255,.2)';for(const u of[4,36]){x.beginPath();x.moveTo(u+8,0);x.lineTo(u+17,0);x.lineTo(u+5,32);x.lineTo(u-4,32);x.closePath();x.fill()}
  MIR.deco=new THREE.CanvasTexture(c);MIR.deco.encoding=THREE.sRGBEncoding;MIR.mat=new THREE.MeshBasicMaterial({map:MIR.deco,toneMapped:false})}
-function cH19(col){const c=cnv(256,128),t=new THREE.CanvasTexture(c),d=()=>{const x=c.getContext('2d');x.clearRect(0,0,256,128);x.font='800 84px Sora, Inter, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=col;x.fillText('H19',128,70);t.needsUpdate=true};
+function cTag19(col){const c=cnv(256,128),t=new THREE.CanvasTexture(c),d=()=>{const x=c.getContext('2d');x.clearRect(0,0,256,128);x.font='800 84px Sora, Inter, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=col;x.fillText('19B',128,70);t.needsUpdate=true};
  d();t.encoding=THREE.sRGBEncoding;t.anisotropy=4;try{document.fonts.load('800 84px Sora').then(d,()=>{})}catch(_){}return t}
-/* the group's cart: white body, black roof and seats, LED lights, silver rims and the H19 on the wheel. Two rows of seats face ahead;
+/* the group's cart: white body, black roof and seats, LED lights, silver rims and the 19B on the wheel. Two rows of seats face ahead;
    behind them the bags stand on a mat against a bar, held by a strap, one for each player in their colour */
 function cartModel(){
  const K=kit(),g=new THREE.Group(),TR='#25282c',ST='#1d2024',PO='#17191c',CH='#c9ccd1',WH='#f3f2ee',BZ=CZF-CROW;
@@ -1955,7 +1958,7 @@ function cartModel(){
  for(const sx of[-1,1])for(const sz of[-1,1]){const w=new THREE.Group();w.position.set(sx*.56,.22,sz*CAX);g.add(w);const m=new THREE.Mesh(CWHG,SOL);m.castShadow=true;m.renderOrder=-1;w.add(m);wm.push(m);if(sz>0)wf.push(w)}
  const swG=new THREE.Group();swG.position.copy(CWC);swG.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(1,0,0),CWU,new THREE.Vector3(1,0,0).cross(CWU)));g.add(swG);
  const KS=kit();KS.add(new THREE.TorusGeometry(.17,.016,10,36),'#151618',Q12(.25));KS.add(new THREE.BoxGeometry(.32,.022,.02),'#151618',Q12(.25));KS.add(new THREE.CylinderGeometry(.045,.045,.03,20),'#2a2d31',Q12(.3),mat4(0,0,0,1,1,1,Math.PI/2,0,0));
- const swR=new THREE.Mesh(KS.done(),SOL);swR.castShadow=true;swG.add(swR);const lg=h19Tag(WH,.075,.0375);lg.position.z=-.0165;lg.rotation.y=Math.PI;swR.add(lg);
+ const swR=new THREE.Mesh(KS.done(),SOL);swR.castShadow=true;swG.add(swR);const lg=tag19(WH,.075,.0375);lg.position.z=-.0165;lg.rotation.y=Math.PI;swR.add(lg);
  const face=(o,w,h,z,tex,n,mt)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mt||new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));m.name=n;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.translateZ(z);g.add(m);return m};
  face(go,.37,.23125,.0008,MAPS.tex,'pantalla');face(ro,.19,.0534,.0008,RADIO.tex,'radio');
  /* each mirror has its half of the picture, turned round left to right as a mirror does */
@@ -1971,8 +1974,8 @@ function cartModel(){
  for(let j=0;j<32;j++)for(let i=0;i<64;i++)im.data[(j*64+i)*4+3]=255*(1-sstep(.6,1,Math.abs(i-31.5)/32))*(1-sstep(.4,1,Math.abs(j-15.5)/16));
  sq.putImageData(im,0,0);sh.material.map=new THREE.CanvasTexture(sc);sh.renderOrder=1;sh.material.opacity=.62;sh.scale.set(2.35,1,1.08);sh.visible=false;scene.add(sh);
  return{g,wf,wm,swR,sh,bags,pd,spin:0,X:V(),Y:V(),Z:V(),R:new THREE.Matrix4(),k:'',hg:null}}
-/* the H19 as a flat tag, w by h, on whatever it lies on */
-const h19Tag=(col,w,h)=>new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map:cH19(col),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+/* the 19B as a flat tag, w by h, on whatever it lies on */
+const tag19=(col,w,h)=>new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map:cTag19(col),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
 /* a player's bag, standing where M puts it (its base at the origin, +y along it): the colour of its player, woods in knitted covers
    with a pompom, irons with their heads up, the putter in its cover, and the strap ls up it that ties it to the bar */
 function cartBag(i,M,bagR,R0,R1,BH,ls){const pc=PCOL[i],pcd=new THREE.Color(pc).multiplyScalar(.72),DK='#1c1f24',ST='#1d2024',CH='#c9ccd1',WH='#f3f2ee',K=kit(),bg=(geo,col,gl,m)=>K.add(geo,col,Q12(gl),m?M.clone().multiply(m):M);
@@ -1994,7 +1997,7 @@ function cartBag(i,M,bagR,R0,R1,BH,ls){const pc=PCOL[i],pcd=new THREE.Color(pc).
  bg(new THREE.CylinderGeometry(.006,.006,.2,8),CH,.8,mat4(.082,BH+.02,-.005,1));
  bg(cRbox(.092,.042,.038,.015),WH,.15,mat4(.09,BH+.13,-.005,1,1,1,0,.5,.1));bg(new THREE.BoxGeometry(.094,.01,.04),pc,.3,mat4(.09,BH+.13,-.005,1,1,1,0,.5,.1));
  {const sr=bagR(ls)+.007;bg(new THREE.CylinderGeometry(sr,sr,.04,32,1,true),ST,.08,mat4(0,ls,0,1));bg(new THREE.BoxGeometry(.035,.03,.012),CH,.85,mat4(0,ls,-(sr+.004),1))}
- const m=new THREE.Mesh(K.done(),SOL),t=h19Tag(pc,.115,.0575);m.name='bolsa'+i;m.castShadow=true;m.renderOrder=-1;
+ const m=new THREE.Mesh(K.done(),SOL),t=tag19(pc,.115,.0575);m.name='bolsa'+i;m.castShadow=true;m.renderOrder=-1;
  t.matrixAutoUpdate=false;t.matrix.copy(M).multiply(mat4(0,.33,-(bagR(.3)+.031),1,1,1,0,Math.PI,0));m.add(t);return m}
 const CART=cartModel();CART.g.name='carro';
 /* the cart sits on its four wheels: its height is theirs and it leans with the ground */
@@ -3251,7 +3254,7 @@ const guestHTML=()=>`<div class="mhead"><button class="back" data-to="menu" aria
 const INCL=typeof self.claude?.use==='function';let DLS=null;
 const expLbl=()=>!INCL||DLS?'Exportar':'Copiar datos';
 if(INCL)try{self.claude.use('downloads').then(d=>{DLS=d||null;const b=$('stExp');if(b)b.textContent=expLbl()},()=>{})}catch(_){}
-function expAcc(u,b){const js=JSON.stringify({app:'hoyo19',v:1,user:u},null,1),fn='hoyo19-'+(u.name.normalize('NFD').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase()||'cuenta')+'.json';
+function expAcc(u,b){const js=JSON.stringify({app:'hoyo19',v:1,user:u},null,1),fn='19banderas-'+(u.name.normalize('NFD').replace(/[^A-Za-z0-9]+/g,'-').replace(/^-+|-+$/g,'').toLowerCase()||'cuenta')+'.json';
  if(DLS){DLS.save({filename:fn,data:js}).then(()=>toast('Cuenta exportada'),e=>{const c=e&&e.code;
    if(c==='declined')toast('Exportación cancelada');else if(c==='rate_limited')toast('Espera un momento y vuelve a probar');
    else if(c==='bad_request'||c==='transform_error')toast('No se pudo exportar');
@@ -3268,7 +3271,7 @@ $('statBox').onclick=e=>{const t=e.target.closest('button');if(!t)return;const u
 /* an exported account comes back as one more account on this device */
 $('impF').onchange=e=>{const f=e.target.files&&e.target.files[0];e.target.value='';if(!f)return;if(f.size>500000){toast('Archivo demasiado grande');return}
  f.text().then(t=>{const o=JSON.parse(t),u=accFix(o&&o.app==='hoyo19'?o.user:null);if(!u)throw 0;let nm=u.name,k=2;while(Object.values(ACC.users).some(x=>x.name===nm))nm=u.name.slice(0,11)+' '+k++;u.name=nm;
-  const id='u'+Date.now().toString(36)+Math.floor(rnd()*1296).toString(36);ACC.users[id]=u;ACC.act=id;accSave();toast('Cuenta importada: '+u.name);openStats()}).catch(()=>toast('Ese archivo no es una cuenta de Hoyo 19'))};
+  const id='u'+Date.now().toString(36)+Math.floor(rnd()*1296).toString(36);ACC.users[id]=u;ACC.act=id;accSave();toast('Cuenta importada: '+u.name);openStats()}).catch(()=>toast('Ese archivo no es una cuenta de 19 Banderas'))};
 
 /* settings, from the menu or from the scorecard during a round */
 let setFrom='menu';

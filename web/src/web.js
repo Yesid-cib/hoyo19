@@ -1,4 +1,4 @@
-/* Hoyo 19 web: the page side of the browser version. It runs before the game and after app.js, which keeps the unfinished round.
+/* 19 Banderas web: the page side of the browser version. It runs before the game and after app.js, which keeps the unfinished round.
    window.H19WEB tells the game that it is in a browser: installed is true when it was opened from its own icon (full screen on a computer is only F11). */
 (() => {
   'use strict';

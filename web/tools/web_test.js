@@ -156,7 +156,7 @@ async function main() {
       wipe(); open('?still');
       eq(js(`if (window.__introSkip) __introSkip(); await waitFor(() => !$('intro')); $('hName').value = 'Ana'; $('homeBox').querySelector('.hit').click(); await waitFor(() => screen() === 'mMenu');
         const got = [], c = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { got.push(this.download) };
-        $('mStat').click(); await sleep(200); const label = $('stExp').textContent; $('stExp').click(); HTMLAnchorElement.prototype.click = c; return [label, got]`), ['Exportar', ['hoyo19-ana.json']], '[button, file]');
+        $('mStat').click(); await sleep(200); const label = $('stExp').textContent; $('stExp').click(); HTMLAnchorElement.prototype.click = c; return [label, got]`), ['Exportar', ['19banderas-ana.json']], '[button, file]');
     });
     test('without internet the game opens, with its fonts and the music already heard', () => {
       open('?still'); kept(); open('?still'); tap(300, 40);
@@ -233,7 +233,7 @@ async function main() {
     });
     test('the panel says how to install on Android and on iPhone, and fits', () => {
       open('?still');
-      const want = ['https://github.com/Yesid-cib/hoyo19#instalar', 'https://github.com/Yesid-cib/hoyo19/releases/latest/download/Hoyo19.apk'];
+      const want = ['https://github.com/Yesid-cib/hoyo19#instalar', 'https://github.com/Yesid-cib/hoyo19/releases/latest/download/19Banderas.apk'];
       for (const [w, h] of [[667, 331], [740, 360], [914, 411], [390, 664], [1366, 768]]) {
         size(w, h);
         const r = js(`if (screen() !== 'mMenu') await toMenu(); await sleep(150); $('mInsB').click(); await sleep(150); const c = document.querySelector('#mIns .card'); const o = [screen(), [...c.querySelectorAll('a[href]')].map(a => a.href), /Android/.test(c.textContent) && /iPhone/.test(c.textContent) && /Safari/.test(c.textContent), c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1]; $('mIns').querySelector('.back').click(); return o`);
@@ -241,10 +241,10 @@ async function main() {
       }
       size(740, 360);
     });
-    test('on a small iPhone the title is not under the card and no word is cut in two', () => {
+    test('on a phone the title is not under the card and no word is cut in two', () => {
       const bad = [];
       open('?still&coarse');
-      for (const [w, h] of [[568, 320], [667, 331], [667, 375], [740, 360], [844, 390]]) {
+      for (const [w, h] of [[568, 320], [667, 331], [667, 375], [740, 360], [844, 390], [914, 411]]) {
         size(w, h);
         const r = js(`await sleep(200); const o = [], g = document.createRange(), box = e => { g.selectNodeContents(e); return g.getBoundingClientRect() };
           if (screen() !== 'mHome') { if (screen() !== 'mMenu') document.querySelector('.modal.on .back').click(); $('mHomeB').click(); await waitFor(() => screen() === 'mHome') } if (window.__introSkip) __introSkip();
@@ -255,6 +255,20 @@ async function main() {
           for (const b of document.querySelectorAll('#retoBox .kpi b')) for (const n of ['Atardecer', 'Despejado', 'Tormenta', '1000 yd']) { b.textContent = n; if (box(b).height > parseFloat(getComputedStyle(b).fontSize) * 1.6) { o.push(n + ' in two lines'); break } }
           return o`);
         if (r.length) bad.push(`${w}x${h}: ${[...new Set(r)]}`);
+      }
+      size(740, 360);
+      eq(bad, [], 'covered or cut');
+    });
+    test('upright and on a computer the title fits, above the card', () => {
+      const bad = [];
+      open('?still');
+      for (const [w, h] of [[360, 640], [390, 844], [820, 1180], [1024, 768], [1366, 768], [1920, 1080]]) {
+        size(w, h);
+        const r = js(`await sleep(200); if (window.__introSkip) __introSkip(); await waitFor(() => !$('intro') && screen() === 'mHome');
+          const e = document.querySelector('.logo'), g = document.createRange(); g.selectNodeContents(e); const t = g.getBoundingClientRect(), c = $('homeBox').getBoundingClientRect(), o = [];
+          if (t.left < 8 || t.right > innerWidth - 8 || t.top < 0) o.push('leaves the window: ' + [t.left, t.right, t.top].map(Math.round));
+          if (t.bottom > c.top - 6) o.push('title to ' + Math.round(t.bottom) + ', card from ' + Math.round(c.top)); return o`);
+        if (r.length) bad.push(`${w}x${h}: ${r}`);
       }
       size(740, 360);
       eq(bad, [], 'covered or cut');

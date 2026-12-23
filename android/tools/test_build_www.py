@@ -119,7 +119,17 @@ class BuildWww(unittest.TestCase):
         gradle = (ANDROID / 'app' / 'build.gradle').read_text(encoding='utf8')
         self.assertIn("versionNameSuffix = '-beta'", gradle)
         names = (ANDROID / 'app' / 'src' / 'debug' / 'res' / 'values' / 'strings.xml').read_text(encoding='utf8')
-        self.assertIn('<string name="app_name">HOYO19 BETA</string>', names)
+        self.assertIn('<string name="app_name">BETA 19 Banderas</string>', names)  # the icon is the same: only «BETA» first is seen under it
+
+    def test_name(self):
+        """The old one was too close to the registered name of another golf app: nothing the player sees may keep it."""
+        res = ANDROID / 'app' / 'src' / 'main' / 'res' / 'values' / 'strings.xml'
+        self.assertIn('<string name="app_name">19 Banderas</string>', res.read_text(encoding='utf8'))
+        old = re.compile(r'''H(?:oyo|OYO)[\s\u00a0\u202f]?19|hoyo[\s\u00a0\u202f]19|(?<=[>'"])H19(?=[<'"])''')
+        seen = [f for f in WWW.rglob('*') if f.suffix in ('.html', '.css', '.js', '.txt')] + list((ANDROID / 'app' / 'src').rglob('*.xml'))
+        self.assertGreater(len(seen), 5)
+        for f in seen:
+            self.assertEqual(old.findall(f.read_text(encoding='utf8')), [], f.name)
 
     def test_the_identifier_does_not_carry_the_name(self):
         """The identifier is for ever and the name is not. The BETA keeps the one it had, to go on updating the one already installed."""

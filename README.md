@@ -1,15 +1,15 @@
-# Hoyo 19
+# 19 Banderas
 
 Golf en 3D en primera persona, para el móvil y el ordenador: ves el campo desde los ojos de tu golfista, y tu dedo o el ratón es el palo. Es una versión **beta**: puede tener errores y todavía va a cambiar.
 
-![Hoyo 19](docs/portada.jpg)
+![19 Banderas](docs/portada.jpg)
 
 ## Jugar
 
 | Dónde | Cómo |
 |---|---|
 | Navegador | Abre [hoyo19-uern.netlify.app](https://hoyo19-uern.netlify.app). No hay que instalar nada. |
-| Android | [Descarga la app](https://github.com/Yesid-cib/hoyo19/releases/latest/download/Hoyo19.apk): unos 13 MB, para Android 7 o más nuevo. [Instalar en Android](#android). |
+| Android | [Descarga la app](https://github.com/Yesid-cib/hoyo19/releases/latest/download/19Banderas.apk): unos 13 MB, para Android 7 o más nuevo. [Instalar en Android](#android). |
 | iPhone y iPad | Se instala desde Safari, sin App Store. [Instalar en iPhone y iPad](#iphone-y-ipad). |
 
 En el móvil se juega con la pantalla en horizontal.
@@ -20,7 +20,7 @@ Los nombres de los botones cambian según el móvil. Si no ves el mismo, busca e
 
 ### Android
 
-1. Descarga la app desde el móvil: [Hoyo19.apk](https://github.com/Yesid-cib/hoyo19/releases/latest/download/Hoyo19.apk). Es posible que el navegador avise de que el archivo podría ser dañino. Ese aviso sale con cualquier app descargada fuera de una tienda.
+1. Descarga la app desde el móvil: [19Banderas.apk](https://github.com/Yesid-cib/hoyo19/releases/latest/download/19Banderas.apk). Es posible que el navegador avise de que el archivo podría ser dañino. Ese aviso sale con cualquier app descargada fuera de una tienda.
 2. Abre el archivo. Toca el aviso de la descarga o búscalo en la carpeta Descargas.
 3. La primera vez, Android pide permiso para que el navegador instale apps. Toca «Ajustes», activa «Permitir de esta fuente» y vuelve atrás.
 4. Toca «Instalar».
@@ -43,7 +43,7 @@ Hace falta iOS 15 o más nuevo, con las actualizaciones al día.
 3. Baja por la lista y toca «Agregar a Inicio». En España sale como «Añadir a pantalla de inicio».
 4. Si sale «Abrir como app web», déjalo activado.
 5. Toca «Agregar» (en España, «Añadir»).
-6. Abre Hoyo 19 desde su icono, con internet, y crea ahí tu cuenta. Déjalo abierto un momento para que se descargue entero. Después funciona sin conexión.
+6. Abre 19 Banderas desde su icono, con internet, y crea ahí tu cuenta. Déjalo abierto un momento para que se descargue entero. Después funciona sin conexión.
 
 Apple lo explica en [su guía del iPhone](https://support.apple.com/es-lamr/guide/iphone/iphea86e5236/ios).
 
@@ -161,8 +161,8 @@ gradle -p android assembleRelease
 
 Compila la app sin firmar, y Android no instala una app sin firma. Para tener una que se instale:
 
-- `bash android/firmar.sh` la compila y la firma con tu clave, de alias `hoyo19`; la primera vez también la crea. Indica dónde está la clave en `H19_KS` y la carpeta de salida en `H19_OUT`. Ahí quedan `Hoyo19.apk` y la misma con la versión en el nombre. El script lee antes `~/Android/env.sh`, un archivo tuyo que pone en el `PATH` el JDK, Gradle y las herramientas del SDK.
-- `gradle -p android assembleDebug` compila la app de pruebas, «HOYO19 BETA». No necesita tu clave y se instala al lado de la normal.
+- `bash android/firmar.sh` la compila y la firma con tu clave, de alias `hoyo19`; la primera vez también la crea. Indica dónde está la clave en `H19_KS` y la carpeta de salida en `H19_OUT`. Ahí quedan `19Banderas.apk` y la misma con la versión en el nombre. El script lee antes `~/Android/env.sh`, un archivo tuyo que pone en el `PATH` el JDK, Gradle y las herramientas del SDK.
+- `gradle -p android assembleDebug` compila la app de pruebas, «BETA 19 Banderas». No necesita tu clave y se instala al lado de la normal.
 
 ### Pruebas
 
