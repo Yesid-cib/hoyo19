@@ -47,13 +47,12 @@ const PRELUDE = `<script>
     const t = e.target;
     if (t.id !== 'intro' || L.start != null) return;
     L.start = performance.now();
-    const a = t.getAnimations().find(x => x.animationName === 'iOut');
-    L.t0 = a ? a.startTime : null;
     const r = t.getBoundingClientRect();
     L.covers = r.left <= 0 && r.top <= 0 && r.right >= innerWidth && r.bottom >= innerHeight;
     if (q.has('hold')) for (const a of document.getAnimations()) { const el = a.effect && a.effect.target; if (el && el.closest && el.closest('#intro')) a.pause() }
   }, true);
-  new MutationObserver(() => { if (L.start != null && L.end == null && !document.getElementById('intro')) { L.end = performance.now(); L.t1 = document.timeline.currentTime } }).observe(document.documentElement, {childList: true, subtree: true});
+  addEventListener('animationend', e => { if (e.target.id === 'intro' && L.ended == null) { L.ended = performance.now(); L.lasted = Math.round(e.elapsedTime * 1000) } }, true);
+  new MutationObserver(() => { if (L.start != null && L.end == null && !document.getElementById('intro')) L.end = performance.now() }).observe(document.documentElement, {childList: true, subtree: true});
 })();
 </script>`;
 
@@ -305,8 +304,10 @@ async function main() {
       const g = js(`return {log: __introLog, screen: screen(), gone: !$('intro'), errs: __errs}`);
       yes(g.log.start != null, 'the animation never started');
       yes(g.log.covers, 'the animation should cover the whole screen');
-      const d = g.log.t1 - g.log.t0;
-      yes(d > 3500 && d < 6000, `it lasted ${Math.round(d)} ms of its own clock instead of about 4 s`);
+      /* its end may find the page busy with the course, and then the layer waits for it: what counts is how long it runs, and that it goes with its end */
+      eq(g.log.lasted, 4000, 'ms that the animation runs');
+      const late = Math.round(g.log.end - g.log.ended);
+      yes(late < 100, `it stayed ${late} ms after its end`);
       eq([g.screen, g.gone, g.errs], ['mHome', true, []], '[screen under it, removed, page errors]');
     });
     /* while the course loads the page is busy for seconds, so every part has to move without it: no distance given as a part of the
