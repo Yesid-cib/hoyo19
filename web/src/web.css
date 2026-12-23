@@ -1,0 +1,47 @@
+/* The web version: room for Netlify's badge. It is 190x40 px, 18 px from the right and bottom edges of the screen, and takes the taps
+   5 px around it. The body has .nfb while it is there (web.js) */
+body.nfb{--nfw:213px;--nfh:63px}
+/* the dialogs end above it */
+body.nfb:not(.rot) .modal{padding-bottom:calc(var(--nfh) + 9px)}
+body.nfb:not(.rot) .card{max-height:calc(100svh - var(--nfh) - 25px)}
+/* not quite opaque: under an opaque card that is off the middle Chromium leaves a band without the course (it takes the card to be 56 px lower) */
+body.nfb:not(.rot) .card{background:rgba(255,255,255,.998)}
+body.nfb .hero{padding-bottom:max(calc(var(--nfh) + 9px),env(safe-area-inset-bottom))}
+/* on a wide screen the ones on the right move to its left instead, and keep their height */
+@media (min-width:1000px) and (min-height:501px){
+ body.nfb #mStart,body.nfb #mMenu,body.nfb #mReto,body.nfb #mSet,body.nfb #mHow{padding-bottom:16px;padding-right:var(--nfw)}
+ body.nfb #mStart .card,body.nfb #mMenu .card,body.nfb #mReto .card,body.nfb #mSet .card,body.nfb #mHow .card{max-height:calc(100svh - 32px)}
+}
+/* on its side a phone has no height to give: only what falls under the badge moves, to its left */
+@media (orientation:landscape) and (max-height:500px){
+ body.nfb:not(.rot) .modal{padding:12px}
+ body.nfb:not(.rot) .card{max-height:calc(100svh - 24px)}
+ body.nfb #mHome{padding:0}
+ body.nfb #mHome .hero{padding-top:6px;padding-bottom:calc(var(--nfh) + 3px)}
+ body.nfb #mHome .hcard{max-height:calc(100svh - var(--nfh) - 9px)}
+ body.nfb #mMenu .links{padding-right:clamp(0px,900px - 100vw,var(--nfw))}
+ body.nfb #mStart .lsbar{padding-right:calc(var(--nfw) - 24px)}
+ body.nfb #mStart .lsbar #go{padding:0 24px}
+ body.nfb #mSet .lsB #setOk{width:auto;margin-right:calc(var(--nfw) - 24px)}
+ body.nfb #mHow,body.nfb #mEnd,body.nfb #mZone{padding-right:var(--nfw)}
+ body.nfb #mEnd th,body.nfb #mEnd td{padding-left:2px;padding-right:2px}
+ body.nfb #statBox:has(#stDel){padding-bottom:var(--nfh)}
+}
+@media (orientation:landscape) and (max-height:345px){
+ body.nfb #mMenu .tile:not(.main){padding:6px 14px}
+ body.nfb #mIns{align-items:start}
+ body.nfb #mIns .card{padding-top:8px}
+ body.nfb #mIns .mhead{margin-bottom:2px}
+ body.nfb #mIns h3{margin-bottom:6px}
+}
+/* in play: the pedals and the hints go above it, and the numbers of the shot are centred in what is left */
+body.nfb:not(.rot) #cartw .ped,body.nfb:not(.rot) #hint,body.nfb:not(.rot) #hintC{bottom:calc(var(--nfh) + 9px + var(--sb))}
+body.nfb:not(.rot) #stats{left:calc((100% - var(--nfw)) / 2);max-width:calc(100% - var(--nfw) - 24px)}
+/* a phone held upright draws the round turned a quarter: the badge is then on the right edge of the course, at the top */
+body.nfb.rot #hudw{--sr:max(env(safe-area-inset-bottom,0px),58px)}
+body.nfb.rot .modal:not(#mCard){padding-right:var(--nfh)}
+body.nfb.rot #mCard .nbw{left:calc(50% - var(--nfh)/2)}
+/* Safari before 15.4 does not know svh, and would leave the tall dialogs without a limit */
+@supports not (height:100svh){
+ .card,#mHome .hcard,#mMenu .card,#mStart .card,#retoBox,#mSet .card,#mZone .card,#mIns .card{max-height:calc(100vh - 24px)}
+}

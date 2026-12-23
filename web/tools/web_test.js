@@ -1,0 +1,325 @@
+#!/usr/bin/env node
+/* Tests for the web version in a real browser: opened from a site, kept for playing without internet, installed, updated, and with
+   Netlify's badge on it. It serves web/site from a folder of a site, with a server that can go down, be paused or get a new version.
+   Run: node web/tools/web_test.js   (ONLY=<regexp> runs the tests whose name matches; NOBUILD=1 takes web/site as it is, and SITE=<folder> another one) */
+'use strict';
+const {execFileSync, spawn} = require('child_process');
+const http = require('http'), fs = require('fs'), path = require('path');
+
+const WEB = path.dirname(__dirname), SITE = process.env.SITE || path.join(WEB, 'site'), SESSION = 'hoyo19-webtest-' + process.pid;
+/* a browser as a visitor has it: no sound before a tap */
+process.env.AGENT_BROWSER_ARGS = '--mute-audio,--autoplay-policy=document-user-activation-required';
+const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg',
+  '.m4a': 'audio/mp4', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json'};
+
+/* test-only, first thing in <head>: the page's errors, every <audio>, the round as the game hands it over, with ?coarse a touch screen,
+   with ?app the page opened from its own icon, and with ?still a game that draws nothing in 3D until __draw is true: without a graphics card that is what takes the time */
+const PRELUDE = `<script>
+(() => {
+  const q = new URLSearchParams(location.search), mm = matchMedia.bind(window);
+  window.__errs = [];
+  addEventListener('error', e => __errs.push(String(e.message)));
+  addEventListener('unhandledrejection', e => __errs.push('rejection: ' + String(e.reason && e.reason.message || e.reason)));
+  const say = (m, matches) => ({matches, media: m, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}});
+  window.matchMedia = m => q.has('coarse') && /pointer:\\s*coarse/.test(m) || q.has('app') && /display-mode: standalone/.test(m) || q.has('full') && /display-mode: fullscreen/.test(m) ? say(m, true) : mm(m);
+  window.__loads = 0; const load = HTMLMediaElement.prototype.load; HTMLMediaElement.prototype.load = function () { __loads++; return load.call(this) };
+  window.__els = [];
+  const Au = window.Audio; window.Audio = function (...a) { const e = new Au(...a); __els.push(e); return e }; window.Audio.prototype = Au.prototype;
+  let T, R;
+  if (q.has('still')) Object.defineProperty(window, 'THREE', {configurable: true, get: () => T, set: v => { T = v;
+    Object.defineProperty(v, 'WebGLRenderer', {configurable: true, enumerable: true, get: () => R, set: C => { R = function (o) { const r = new C(o), draw = r.render; r.render = (...a) => { if (window.__draw) draw.apply(r, a) }; return r }; R.prototype = C.prototype }}) }});
+  let real;
+  Object.defineProperty(window, 'claude', {configurable: true, get: () => real, set: v => {
+    real = v;
+    const h = v && v.hot;
+    if (h && typeof h.snapshot === 'function') { const o = h.snapshot; h.snapshot = function (fn) { window.__snapFn = fn; return o.apply(this, arguments) } }
+  }});
+})();
+</script>`;
+
+const LIB = `
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const $ = id => document.getElementById(id);
+const screen = () => { const m = document.querySelector('.modal.on'); return m ? m.id : null };
+async function waitFor(f, ms = 20000) { const end = Date.now() + ms; while (!f()) { if (Date.now() > end) throw new Error('timed out: ' + f); await sleep(80) } }
+const snap = () => window.__snapFn ? __snapFn() : null;
+const songs = () => __els.filter(e => !e.paused && e.currentTime > 0).length;
+const version = () => document.querySelector('script[data-v^="web-"]').dataset.v;
+const names = async () => { const o = {}; for (const k of (await caches.keys()).sort()) o[k] = (await (await caches.open(k)).keys()).map(r => new URL(r.url).pathname.split('/golf/')[1]).sort(); return o };
+async function toMenu() { if (window.__introSkip) __introSkip(); await waitFor(() => !$('intro') && screen()); if (screen() === 'mHome') ($('hGuest') || $('homeBox').querySelector('.hit')).click(); await waitFor(() => screen() === 'mMenu') }
+/* what a finger can press on the screen now, and the part of it that is seen */
+function controls() {
+  return [...document.querySelectorAll('button,a[href],input,summary')].filter(e => !e.disabled && e.type !== 'file').map(e => { const r = e.getBoundingClientRect(); return {e, r} })
+    .filter(({e, r}) => r.width > 1 && r.height > 1 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight && getComputedStyle(e).visibility !== 'hidden' && e.checkVisibility({checkOpacity: true}))
+    .filter(({e, r}) => { const x = Math.min(innerWidth - 1, Math.max(0, r.x + r.width / 2)), y = Math.min(innerHeight - 1, Math.max(0, r.y + r.height / 2)), t = document.elementsFromPoint(x, y).filter(k => k.id !== 'nl-badge-frame')[0]; return t && (e.contains(t) || t.contains(e)) });
+}
+/* what Netlify's badge covers: controls, with the 5 px around it that take the taps, and words */
+function covered() {
+  const l = innerWidth - 213, t = innerHeight - 63, out = controls().filter(({r}) => r.right > l + .5 && r.bottom > t + .5).map(({e}) => e.id || e.textContent.trim().slice(0, 20) || e.className);
+  for (const w = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT); w.nextNode();) {
+    const n = w.currentNode, e = n.parentElement; if (!n.data.trim() || !e.checkVisibility({checkOpacity: true, checkVisibilityCSS: true})) continue;
+    const g = document.createRange(); g.selectNodeContents(n);
+    for (const r of g.getClientRects()) {
+      const x0 = Math.max(r.left, innerWidth - 208), x1 = Math.min(r.right, innerWidth - 18), y0 = Math.max(r.top, innerHeight - 58), y1 = Math.min(r.bottom, innerHeight - 18);
+      if (x1 - x0 > 1 && y1 - y0 > 2 && document.elementsFromPoint((x0 + x1) / 2, (y0 + y1) / 2).includes(e)) { out.push('«' + n.data.trim().slice(0, 30) + '»'); break }
+    }
+  }
+  return out;
+}
+`;
+
+const sleepSync = ms => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, ms);
+function ab(...a) {
+  return execFileSync('timeout', ['100', 'agent-browser', '--session', SESSION, ...a], {encoding: 'utf8', timeout: 110000, stdio: ['ignore', 'pipe', 'pipe']}).trim();
+}
+function js(body) {
+  const code = `(async () => { ${LIB}\nconst __r = await (async () => { ${body} })(); return JSON.stringify(__r === undefined ? null : __r) })()`;
+  const out = ab('eval', '-b', Buffer.from(code).toString('base64')).split('\n').pop();
+  return JSON.parse(JSON.parse(out));
+}
+const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`) };
+const yes = (v, what) => { if (!v) throw new Error(what) };
+
+/* the site, served from its own process because agent-browser calls block this one. GET /__mode/<ok|down|paused|new|sounds> changes how it behaves:
+   new is the site with another version, and sounds one that also has other sounds */
+function serveForever() {
+  let mode = 'ok';
+  const srv = http.createServer((req, rsp) => {
+    const u = new URL(req.url, 'http://x');
+    if (u.pathname.startsWith('/__mode/')) { mode = u.pathname.split('/')[2]; rsp.end(mode); return }
+    if (mode === 'down') { req.socket.destroy(); return }
+    if (mode === 'paused') { rsp.writeHead(503); rsp.end('Site not available'); return }
+    const rel = u.pathname.startsWith('/golf/') ? u.pathname.slice(6) || 'index.html' : '\0', f = path.join(SITE, rel);
+    if (rel === '\0' || !f.startsWith(SITE + path.sep) || !fs.existsSync(f)) { rsp.writeHead(404); rsp.end(); return }
+    let body = fs.readFileSync(f);
+    if (rel === 'index.html' || rel === 'sw.js') {
+      let t = body.toString('utf8');
+      if (mode === 'new' || mode === 'sounds') t = t.replace(/web-[0-9a-f]{10}/g, 'web-0000000000');
+      if (mode === 'sounds') t = t.replace(/SOUNDS_VERSION = "\w+"/, 'SOUNDS_VERSION = "otros"');
+      if (rel === 'index.html') t = t.replace('<head>', () => '<head>\n' + PRELUDE);
+      if (u.searchParams.has('coarse')) t = t.replace(/@media\s*\(pointer:\s*coarse\)/g, '@media all');
+      body = Buffer.from(t);
+    }
+    if (mode === 'new' && rel === 'js/app.js') body = Buffer.concat([body, Buffer.from('\nwindow.__new = 1;')]);
+    rsp.writeHead(200, {'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-cache'});
+    rsp.end(body);
+  });
+  srv.listen(0, '127.0.0.1', () => console.log(srv.address().port));
+}
+function serve() {
+  const child = spawn(process.execPath, [__filename, '--serve'], {stdio: ['ignore', 'pipe', 'inherit']});
+  return new Promise((res, rej) => {
+    child.stdout.once('data', d => res({child, port: +String(d).trim()}));
+    child.once('exit', c => rej(new Error('server exited ' + c)));
+  });
+}
+
+const results = [];
+function test(name, fn) {
+  if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return;
+  const t = Date.now();
+  try { fn(); results.push(true); console.log(`ok   - ${name} (${Math.round((Date.now() - t) / 1000)} s)`) }
+  catch (e) { results.push(false); console.log('FAIL - ' + name + ': ' + String(e.stderr ? `${e.stderr}`.trim() : e.message).split('\n')[0].slice(0, 400)) }
+}
+
+async function main() {
+  if (!process.env.NOBUILD) execFileSync('python3', ['-I', path.join(WEB, 'build_web.py')], {stdio: 'inherit'});
+  const srv = await serve(), ORIGIN = `http://127.0.0.1:${srv.port}`, HOME = ORIGIN + '/golf/';
+  const mode = m => execFileSync('curl', ['-s', `${ORIGIN}/__mode/${m}`]);
+  const size = (w, h) => ab('set', 'viewport', String(w), String(h), '1');
+  const open = (q = '') => { ab('open', HOME + q); const end = Date.now() + 60000; for (;;) { try { if (js(`return !!screen() && !$('load')`)) return } catch (e) { /* loading */ } if (Date.now() > end) throw new Error('the game does not open'); sleepSync(300) } };
+  /* nothing of the page is left: its accounts, its round, its worker and its copies */
+  const wipe = () => { try { js(`if (window.claude && claude.hot) claude.hot.snapshot(null); localStorage.clear(); for (const r of await navigator.serviceWorker.getRegistrations()) await r.unregister(); for (const k of await caches.keys()) await caches.delete(k); return 1`) } catch (e) { /* first page */ } };
+  const kept = () => js(`await navigator.serviceWorker.ready; await waitFor(() => navigator.serviceWorker.controller); return 1`);
+  const tap = (x, y) => { ab('mouse', 'move', String(x), String(y)); ab('mouse', 'down'); ab('mouse', 'up') };
+  try {
+    for (let i = 0; ; i++) { try { size(740, 360); break } catch (e) { if (i === 3) throw e; sleepSync(2000) } }
+
+    test('the web version opens without errors, and knows that it is not installed', () => {
+      open();
+      eq(js(`return [__errs, window.H19WEB, typeof claude.use]`), [[], {installed: false}, 'undefined'], '[errors, H19WEB, claude.use]');
+    });
+    test('a computer in full screen (F11) is not the installed game; a phone is', () => {
+      open('?still&full'); eq(js(`return H19WEB.installed`), false, 'computer');
+      open('?still&full&coarse'); eq(js(`return H19WEB.installed`), true, 'phone');
+    });
+    test('a key held down does not start the players again and again', () => {
+      open('?still');
+      eq(js(`const key = repeat => dispatchEvent(new KeyboardEvent('keydown', {key: 'w', code: 'KeyW', repeat})); key(false); const n = __loads; for (let i = 0; i < 9; i++) key(true); return [n > 0, __loads - n]`), [true, 0], '[the press opens them, times more while held]');
+    });
+    test('a tap anywhere starts the music, and nothing before it', () => {
+      eq(js(`await sleep(1500); return songs()`), 0, 'songs before');
+      tap(300, 40);
+      js(`await waitFor(() => songs() === 1, 15000); return 1`);
+    });
+    test('the account is exported as a file', () => {
+      wipe(); open('?still');
+      eq(js(`if (window.__introSkip) __introSkip(); await waitFor(() => !$('intro')); $('hName').value = 'Ana'; $('homeBox').querySelector('.hit').click(); await waitFor(() => screen() === 'mMenu');
+        const got = [], c = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { got.push(this.download) };
+        $('mStat').click(); await sleep(200); const label = $('stExp').textContent; $('stExp').click(); HTMLAnchorElement.prototype.click = c; return [label, got]`), ['Exportar', ['hoyo19-ana.json']], '[button, file]');
+    });
+    test('without internet the game opens, with its fonts and the music already heard', () => {
+      open('?still'); kept(); open('?still'); tap(300, 40);
+      js(`await waitFor(() => songs() === 1, 15000); await sleep(500); return 1`);
+      mode('down'); open('?still'); tap(300, 40);
+      try { eq(js(`await waitFor(() => songs() === 1, 15000); await document.fonts.load('800 20px Sora'); return [__errs, document.fonts.check('800 20px Sora'), !!window.THREE]`), [[], true, true], '[errors, font, three]') }
+      finally { mode('ok') }
+    });
+    test('if the site is paused, the kept game opens', () => {
+      open('?still'); kept();
+      mode('paused');
+      try { open('?still'); eq(js(`return [__errs.length, !!window.THREE]`), [0, true], '[errors, three]') } finally { mode('ok') }
+    });
+    test('music that did not come for want of internet comes when it is back', () => {
+      wipe(); open('?still'); kept(); js(`for (const k of await caches.keys()) if (k.includes('audio')) await caches.delete(k); return 1`);
+      mode('down');
+      try { open('?still'); tap(300, 40); eq(js(`await sleep(2500); return songs()`), 0, 'songs without internet') } finally { mode('ok') }
+      js(`await waitFor(() => songs() === 1, 20000); return 1`);
+    });
+    test('the radio without internet: it says so and goes off; later it plays, and then it makes do with the songs it has', () => {
+      wipe(); open('?still'); kept();
+      js(`await toMenu(); $('mPlay').click(); await waitFor(() => screen() === 'mStart'); $('go').click(); await waitFor(() => snap() && snap().phase === 'aim' && !screen(), 40000);
+        const s = snap(), c = s.ct; Object.assign(s.players[0], {x: c.x + Math.cos(c.a) * 40, y: c.y + Math.sin(c.a) * 40, k: 1}); s.phase = 'wait'; claude.hot.snapshot(null); localStorage.setItem('hoyo19-app-ronda', JSON.stringify({v: version(), s})); return 1`);
+      ab('open', HOME + '?still'); js(`await waitFor(() => window.__errs && document.body && !$('load') && !$('cartw').hidden, 60000); if (window.__introSkip) __introSkip(); await waitFor(() => !$('intro')); return 1`);
+      const press = id => { const [x, y] = js(`const r = $('${id}').getBoundingClientRect(); return [r.x + r.width / 2, r.y + r.height / 2]`); tap(x, y) }, on = `$('cRadio').getAttribute('aria-pressed') === 'true'`;
+      mode('down');
+      try { press('cRadio'); eq(js(`await waitFor(() => !(${on}), 15000); return [songs(), /internet/.test($('toast').textContent), $('cNext').disabled]`), [0, true, true], '[songs, it says why, «next» is off]') } finally { mode('ok') }
+      press('cRadio'); js(`await waitFor(() => songs() === 1, 20000); return 1`);
+      mode('down');
+      try { press('cNext'); eq(js(`await sleep(500); await waitFor(() => songs() === 1, 20000); return ${on}`), true, 'the radio is on') } finally { mode('ok') }
+      eq(js(`return __errs`), [], 'errors'); wipe();
+    });
+    test('the unfinished round comes back', () => {
+      open('?still');
+      js(`await toMenu(); $('mPlay').click(); await waitFor(() => screen() === 'mStart'); $('go').click(); await waitFor(() => snap() && snap().phase === 'aim' && !screen(), 40000); return 1`);
+      const was = js(`return [snap().seed, snap().phase]`);
+      ab('open', HOME + '?still');
+      eq(js(`await waitFor(() => !$('load') && snap(), 40000); return [snap().seed, snap().phase]`), was, '[course, phase]'); wipe();
+    });
+    test('a new version arrives by itself: it takes the place of the old one, keeps the sounds and drops the round of the other', () => {
+      open('?still'); kept();
+      js(`localStorage.setItem('hoyo19-app-ronda', JSON.stringify({v: version(), s: {v: 2, phase: 'aim'}})); claude.hot.snapshot(null); await (await caches.open('hoyo19-audio-prueba')).put('audio/x', new Response('x')); return 1`);
+      const old = js(`return version()`);
+      mode('new');
+      try {
+        open('?still');
+        eq(js(`return [version(), window.__new || 0]`), ['web-0000000000', 1], '[version of the page, its own scripts]');
+        const r = js(`for (let i = 0; i < 100 && (await caches.keys()).some(k => k === 'hoyo19-${old}'); i++) await sleep(100); return [version(), snap(), Object.keys(await names()), localStorage.getItem('hoyo19-app-ronda')]`);
+        eq(r[0], 'web-0000000000', 'version'); eq([r[1], r[3]], [null, null], 'round');
+        yes(r[2].includes('hoyo19-web-0000000000') && !r[2].includes('hoyo19-' + old) && !r[2].includes('hoyo19-audio-prueba'), 'copies: ' + r[2]);
+      } finally { mode('ok') }
+    });
+    test('installed, it brings every sound in its format', () => {
+      wipe(); open('?app&still');
+      const want = fs.readdirSync(path.join(SITE, 'audio')).filter(f => !f.endsWith('.m4a')).map(f => 'audio/' + f).sort();
+      const r = js(`const all = async () => { const o = await names(), k = Object.keys(o).find(k => k.startsWith('hoyo19-audio-')); return k ? o[k] : [] };
+        for (let i = 0; i < 200 && (await all()).length < ${want.length}; i++) await sleep(100); await sleep(500); return [await all(), H19WEB.installed]`);
+      eq(r, [want, true], '[sounds, installed]');
+    });
+    test('installed, a new version with other sounds brings them as it arrives', () => {
+      open('?app&still'); kept();
+      mode('sounds');
+      try {
+        open('?app&still');
+        const r = js(`const all = async () => (await names())['hoyo19-audio-otros'] || []; for (let i = 0; i < 200 && (await all()).length < 12; i++) await sleep(100); return [version(), (await all()).length]`);
+        eq(r, ['web-0000000000', fs.readdirSync(path.join(SITE, 'audio')).filter(f => !f.endsWith('.m4a')).length], '[version, sounds]');
+      } finally { mode('ok') }
+    });
+    test('«Instalar» is in the menu of the web, and not in the installed game', () => {
+      open('?app&still'); js(`await toMenu(); return 1`);
+      eq(js(`return [...document.querySelectorAll('#mMenu .links button')].filter(b => b.checkVisibility()).map(b => b.textContent)`), ['Cómo se juega', 'Ajustes', 'Inicio'], 'installed');
+      open('?still'); js(`await toMenu(); return 1`);
+      eq(js(`return [...document.querySelectorAll('#mMenu .links button')].filter(b => b.checkVisibility()).map(b => b.textContent)`), ['Cómo se juega', 'Ajustes', 'Instalar', 'Inicio'], 'web');
+    });
+    test('the panel says how to install on Android and on iPhone, and fits', () => {
+      open('?still');
+      const want = ['https://github.com/Yesid-cib/hoyo19#instalar', 'https://github.com/Yesid-cib/hoyo19/releases/latest/download/Hoyo19.apk'];
+      for (const [w, h] of [[667, 331], [740, 360], [914, 411], [390, 664], [1366, 768]]) {
+        size(w, h);
+        const r = js(`if (screen() !== 'mMenu') await toMenu(); await sleep(150); $('mInsB').click(); await sleep(150); const c = document.querySelector('#mIns .card'); const o = [screen(), [...c.querySelectorAll('a[href]')].map(a => a.href), /Android/.test(c.textContent) && /iPhone/.test(c.textContent) && /Safari/.test(c.textContent), c.scrollHeight <= c.clientHeight + 1 && c.scrollWidth <= c.clientWidth + 1]; $('mIns').querySelector('.back').click(); return o`);
+        eq(r, ['mIns', want, true, true], `${w}x${h} [screen, links, text, fits]`);
+      }
+      size(740, 360);
+    });
+    test('on a small iPhone the title is not under the card and no word is cut in two', () => {
+      const bad = [];
+      open('?still&coarse');
+      for (const [w, h] of [[568, 320], [667, 331], [667, 375], [740, 360], [844, 390]]) {
+        size(w, h);
+        const r = js(`await sleep(200); const o = [], g = document.createRange(), box = e => { g.selectNodeContents(e); return g.getBoundingClientRect() };
+          if (screen() !== 'mHome') { if (screen() !== 'mMenu') document.querySelector('.modal.on .back').click(); $('mHomeB').click(); await waitFor(() => screen() === 'mHome') } if (window.__introSkip) __introSkip();
+          const t = box(document.querySelector('.logo')), c = $('homeBox').getBoundingClientRect(), p = document.querySelector('.hsub .beta');
+          if (t.right > c.left - 6) o.push('title to ' + Math.round(t.right) + ', card from ' + Math.round(c.left));
+          if (p.scrollWidth > p.clientWidth || box(p).width > p.clientWidth - 12) o.push('BETA is squeezed');
+          await toMenu(); $('tReto').click(); await waitFor(() => screen() === 'mReto');
+          for (const b of document.querySelectorAll('#retoBox .kpi b')) for (const n of ['Atardecer', 'Despejado', 'Tormenta', '1000 yd']) { b.textContent = n; if (box(b).height > parseFloat(getComputedStyle(b).fontSize) * 1.6) { o.push(n + ' in two lines'); break } }
+          return o`);
+        if (r.length) bad.push(`${w}x${h}: ${[...new Set(r)]}`);
+      }
+      size(740, 360);
+      eq(bad, [], 'covered or cut');
+    });
+    test('the button that starts a round is in sight without scrolling', () => {
+      const bad = [];
+      open('?still');
+      for (const [w, h] of [[1366, 768], [1366, 650], [1280, 720], [820, 1180], [390, 844], [914, 411], [740, 360]]) {
+        size(w, h);
+        const r = js(`await sleep(200); if (screen() === 'mHome') await toMenu(); if (screen() === 'mMenu') $('mPlay').click(); await waitFor(() => screen() === 'mStart');
+          const o = [], see = n => { document.querySelector('#mStart .card').scrollTop = 0; const g = $('go').getBoundingClientRect(), t = document.elementFromPoint(g.x + g.width / 2, g.y + g.height - 3); if (t !== $('go')) o.push(n + (n > 1 ? ' players' : ' player')) };
+          see(1); while (document.querySelectorAll('#plist .pl').length < 4) { $('addP').click(); await sleep(60) } see(4);
+          while (document.querySelector('#plist .x')) { document.querySelector('#plist .x').click(); await sleep(60) } return o`);
+        if (r.length) bad.push(`${w}x${h}: ${r}`);
+      }
+      size(740, 360);
+      eq(bad, [], 'hidden for');
+    });
+    /* a stand-in of the same size and place: the badge is 190x40 with 18 px to the edges, and takes the taps 5 px around it */
+    for (const [w, h, q] of [[914, 411, '&coarse'], [844, 331, '&coarse'], [740, 360, '&coarse'], [667, 331, '&coarse'], [390, 844, '&coarse'], [1366, 768, '']]) {
+      test(`with Netlify's badge at ${w}x${h}, nothing is under it on any screen`, () => {
+        const bad = [];
+        const look = (what, go) => { const r = js(`${go}; await sleep(250); return covered()`); if (r.length) bad.push(`${what}: ${r}`) };
+        const badge = () => js(`const f = document.createElement('iframe'); f.id = 'nl-badge-frame'; f.style.cssText = 'position:fixed;bottom:0;right:0;border:0;width:216px;height:92px;z-index:2147483645'; document.body.appendChild(f); return 1`);
+        /* the round as it was saved after some change, found by the game when it opens */
+        const saved = (change, ready) => {
+          js(`const s = snap(); ${change}; claude.hot.snapshot(null); localStorage.setItem('hoyo19-app-ronda', JSON.stringify({v: version(), s})); return 1`);
+          ab('open', HOME + '?still' + q);
+          js(`await waitFor(() => window.__errs && document.body && !$('load') && ${ready}, 60000); return 1`); badge();
+        };
+        const END = `s.honor = s.players.map((p, i) => i); s.hi = n - 1; s.players.forEach(p => { p.scores = Array(n).fill(4); p.done = true })`;
+        const noHoles = `if (/undefined|NaN/.test($('endBox').textContent)) throw new Error('no scores: ' + $('endBox').textContent.slice(0, 80)); $('endBox').scrollTop = 1e6`;
+        wipe(); size(w, h); open('?still' + q);
+        badge();
+        look('bienvenida', `if (window.__introSkip) __introSkip(); await waitFor(() => !$('intro') && screen())`);
+        look('menú', `await toMenu()`);
+        look('nueva vuelta', `$('mPlay').click(); await waitFor(() => screen() === 'mStart')`);
+        look('reto', `document.querySelector('#mStart .back').click(); $('tReto').click(); await waitFor(() => screen() === 'mReto')`);
+        look('estadísticas', `document.querySelector('#mReto .back').click(); $('mStat').click(); await waitFor(() => screen() === 'mStats'); $('statBox').scrollTop = 1e6`);
+        look('ajustes', `document.querySelector('#mStats .back').click(); $('mSetB').click(); await waitFor(() => screen() === 'mSet')`);
+        look('cómo se juega', `$('setX').click(); $('mHowB').click(); await waitFor(() => screen() === 'mHow'); document.querySelector('#mHow .card').scrollTop = 1e6`);
+        look('instalar', `document.querySelector('#mHow .back').click(); $('mInsB').click(); await waitFor(() => screen() === 'mIns')`);
+        look('práctica', `document.querySelector('#mIns .back').click(); $('mPrac').click(); await waitFor(() => snap() && snap().practice && snap().phase === 'aim' && !screen()); await sleep(300); $('bCard').click(); await waitFor(() => screen() === 'mZone' && $('zList').children.length === 4)`);
+        look('práctica, sin el menú', `$('zClose').click(); await waitFor(() => !screen())`);
+        look('vuelta', `$('bCard').click(); await waitFor(() => screen() === 'mZone'); $('zMenu').click(); await waitFor(() => screen() === 'mMenu'); $('mPlay').click(); await waitFor(() => screen() === 'mStart'); $('go').click(); await waitFor(() => snap() && snap().phase === 'aim' && !screen(), 40000); await sleep(500)`);
+        look('tarjeta', `$('bCard').click(); await waitFor(() => screen() === 'mCard'); await sleep(1200)`);
+        look('visor', `$('cClose').click(); await waitFor(() => !screen()); $('bVisor').click(); await sleep(500)`);
+        look('green', `$('bVisor').click(); await sleep(400); $('bGreen').click(); await sleep(400)`);
+        const gone = js(`const was = document.body.classList.contains('nfb'); $('nl-badge-frame').remove(); await sleep(100); return [was, document.body.classList.contains('nfb')]`);
+        /* the ball 40 yd ahead of the cart: whoever plays drives to it */
+        saved(`const c = s.ct; Object.assign(s.players[0], {x: c.x + Math.cos(c.a) * 40, y: c.y + Math.sin(c.a) * 40, k: 1}); s.phase = 'wait'`, `!$('cartw').hidden`);
+        look('carrito', `const yes = [...document.querySelectorAll('#cartw .ped .db')].filter(e => e.checkVisibility()).length; if (${!!q} !== !!yes) throw new Error('pedals: ' + yes)`);
+        saved(`const n = 1; s.phase = 'hole'; ${END}`, `screen() === 'mEnd'`); look('fin del hoyo', noHoles);
+        saved(`const n = s.n; s.phase = 'final'; ${END}`, `screen() === 'mEnd'`); look('fin de la vuelta', noHoles);
+        eq(bad, [], 'under the badge');
+        eq(gone, [true, false], '[with it, hidden by the player]');
+      });
+    }
+  } finally {
+    try { ab('close') } catch (e) { /* already closed */ }
+    srv.child.kill();
+  }
+  console.log(`${results.filter(r => r).length} of ${results.length} passed`);
+  process.exit(results.length && results.every(r => r) ? 0 : 1);
+}
+
+if (process.argv.includes('--serve')) serveForever();
+else main().catch(e => { console.error(e); process.exit(1) });
