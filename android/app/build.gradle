@@ -1,0 +1,50 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The game itself comes from the repository's index.html: tools/build_www.py turns it into assets/www/.
+def buildWww = tasks.register('buildWww', Exec) {
+    workingDir = rootProject.projectDir
+    commandLine 'python3', '-I', 'tools/build_www.py'
+    inputs.file(rootProject.file('../index.html'))
+    inputs.dir(rootProject.file('../audio'))
+    inputs.dir(rootProject.file('www-src'))
+    inputs.file(rootProject.file('tools/build_www.py'))
+    outputs.dir(file('src/main/assets/www'))
+}
+tasks.named('preBuild') { dependsOn buildWww }
+
+android {
+    namespace = 'io.github.yesidcib.hoyo19'
+    compileSdk = 36
+    buildToolsVersion = '36.1.0'
+
+    defaultConfig {
+        // for ever once published, so it does not carry the game's name, which can change
+        applicationId = 'io.github.yesidcib.golf'
+        minSdk = 24
+        targetSdk = 36
+        versionCode = 1
+        versionName = '1.0'
+    }
+
+    buildTypes {
+        // the test build installs next to the real game, as «HOYO19 BETA», signed with the debug key
+        debug {
+            versionNameSuffix = '-beta'
+        }
+        release {
+            minifyEnabled = false
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_17
+        targetCompatibility = JavaVersion.VERSION_17
+    }
+}
+
+// the BETA keeps the identifier it has had from the start: each one updates the one installed
+androidComponents {
+    onVariants(selector().withBuildType('debug')) { it.applicationId.set('io.github.yesidcib.hoyo19.prueba') }
+}

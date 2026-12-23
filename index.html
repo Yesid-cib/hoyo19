@@ -16,7 +16,7 @@
    LAYOUT 3D view fills the screen; white hole card top-left, wind and view buttons top-right, shot data, power and club rack at the bottom */
 :root{--viz:#1f6fe5;--vizT:#dce8fb;--panel:rgba(255,255,255,.96);--line:rgba(18,32,25,.1);--ink:#122019;--mute:#5a6a61;--track:#e7ece9;--acc:#ffd23f;--flag:#ff4b3e;color-scheme:light}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0}
+html,body{height:100%;margin:0;touch-action:manipulation;overscroll-behavior:none;-webkit-touch-callout:none}
 body{background:#a9d4f7;color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;overflow:hidden;-webkit-user-select:none;user-select:none}
 #c{position:fixed;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
 #swc{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;display:block}
@@ -32,6 +32,7 @@ body.rot .card{max-height:calc(var(--sh,100svh) - 32px)}
 .turn span,#pl,.wind small,#stats small{color:var(--mute)}
 .turn{display:flex;align-items:center;gap:6px;margin-top:4px;flex-wrap:wrap;font-size:13px}
 .dot{width:12px;height:12px;border-radius:50%;flex:none;display:inline-block}
+#tClub{display:table;margin-top:5px;color:var(--mute)}#tClub[hidden]{display:none}
 #pl{display:flex;gap:4px 12px;flex-wrap:wrap;margin-top:5px;font-size:12px}
 #pl:empty,.tg:empty{display:none}
 #pl span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
@@ -62,46 +63,53 @@ button:focus-visible,input:focus-visible{outline:3px solid #2f7cf6;outline-offse
 .rackw{position:absolute;left:calc(6px + var(--sl));bottom:calc(2px + var(--sb));width:612px;height:104px;transform-origin:0 100%;transform:scale(var(--rs,1))}
 body:not([data-ph=aim]) .rackw{display:none}
 #cartw[hidden]{display:none!important}
-#cartw .go{position:absolute;left:50%;top:calc(12px + var(--st));transform:translateX(-50%);height:42px;padding:0 20px;font:800 15px Sora,sans-serif;color:var(--ink);cursor:pointer;white-space:nowrap;touch-action:manipulation}
-#cartw .go.off{background:var(--acc);border-color:rgba(18,32,25,.18)}
-#cartw .go[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+/* to the ball and, near it, out of the cart */
+#cGo .go2,#cGo.off .go1{display:none}#cGo.off .go2{display:block}#cGo.off{background:var(--acc);border-color:rgba(18,32,25,.18)}
 #cartw .steer,#cartw .ped{position:absolute;bottom:calc(12px + var(--sb));display:none;gap:10px}
 #cartw .steer{left:calc(12px + var(--sl))}
-#cartw .ped{right:calc(12px + var(--sr));align-items:flex-end}
+#cartw .rad{position:absolute;left:calc(12px + var(--sl));bottom:calc(12px + var(--sb));display:flex;gap:8px}
+#cartw .rad .db{width:42px;height:42px}
+#cartw .rad svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+#cartw .rad .db[aria-pressed=true]{background:var(--ink);color:#fff}
+#cartw .rad .db:disabled{opacity:.45;cursor:default}
+#cartw .ped{right:calc(66px + var(--sr));align-items:flex-end;gap:12px}
 #cartw .db{width:58px;height:58px;display:grid;place-items:center;font:800 20px Sora,sans-serif;color:var(--ink);cursor:pointer;padding:0;border-radius:50%;touch-action:none;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
-#cartw .ped .db{border-radius:16px;grid-template-rows:1fr auto;padding:6px 0 5px}
-#cartw .ped .brk{width:58px;height:62px}
-#cartw .ped .acc{width:66px;height:88px}
-#cartw .ped svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;align-self:center}
-#cartw .ped small{font:600 10px/1 Inter,sans-serif;color:var(--mute)}
+/* the pedals: a metal plate with a ribbed rubber pad, which tips away from the foot */
+#cartw .ped .db{position:relative;display:block;background:linear-gradient(180deg,#ffffff,#d3d9dc);border:1px solid rgba(18,32,25,.3);border-radius:14px;box-shadow:0 4px 0 #8b959b,0 9px 16px rgba(10,30,20,.28);transform-origin:50% 100%;transition:transform .08s,box-shadow .08s}
+#cartw .ped .db i{position:absolute;left:6px;right:6px;top:6px;bottom:20px;border-radius:9px;background:repeating-linear-gradient(180deg,#3a4248 0 4px,#171b1f 4px 9px);box-shadow:inset 0 0 0 1px rgba(0,0,0,.35)}
+#cartw .ped .brk{width:76px;height:62px}
+#cartw .ped .acc{width:60px;height:98px}
+#cartw .ped small{position:absolute;left:0;right:0;bottom:6px;font:700 10px/1 Inter,sans-serif;color:var(--ink);text-align:center}
 #cartw .db.on{background:var(--ink);border-color:var(--ink);color:#fff}
-#cartw .db.on small{color:rgba(255,255,255,.75)}
+#cartw .ped .db.on{color:var(--ink);background:linear-gradient(180deg,#e9edef,#c3cbcf);border-color:rgba(18,32,25,.3);transform:perspective(200px) rotateX(20deg) translateY(4px);box-shadow:0 0 0 #8b959b,0 3px 6px rgba(10,30,20,.3)}
 #hintC{position:absolute;right:calc(12px + var(--sr));bottom:calc(12px + var(--sb));max-width:min(560px,calc(100% - 24px));font-size:13px;color:var(--mute);background:var(--panel);border-radius:14px;padding:6px 12px;box-shadow:0 4px 14px rgba(10,30,20,.1);pointer-events:none}
 #hintC b{color:var(--ink)}
 body.sm #hintC{display:none}
-@media(pointer:coarse){#cartw .steer,#cartw .ped{display:flex}#hintC{display:none}}
+@media(pointer:coarse){#cartw .steer,#cartw .ped{display:flex}#cartw .rad{bottom:calc(84px + var(--sb))}#hintC{display:none}}
 .rack{position:absolute;inset:0;padding-left:28px;display:flex;align-items:flex-end;-webkit-mask-image:linear-gradient(to top,#000 58%,rgba(0,0,0,.35) 80%,transparent);mask-image:linear-gradient(to top,#000 58%,rgba(0,0,0,.35) 80%,transparent)}
 .cl{pointer-events:auto;position:relative;width:56px;height:100px;border:0;background:none;padding:0;cursor:pointer;flex:none;transition:transform .18s cubic-bezier(.3,.7,.3,1);-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 .cl svg{position:absolute;left:-28px;bottom:0;width:100px;height:100px;overflow:visible;pointer-events:none;filter:drop-shadow(0 2px 2px rgba(10,30,20,.35))}
 .cl[aria-pressed=true]{transform:translateY(-12px)}
 .cl[aria-pressed=true] svg{filter:drop-shadow(0 0 1.6px #fff) drop-shadow(0 0 1.6px #fff) drop-shadow(0 0 1px #fff) drop-shadow(0 7px 5px rgba(10,30,20,.45))}
 .cl:focus-visible{outline:none}.cl:focus-visible svg{filter:drop-shadow(0 0 2px #2f7cf6) drop-shadow(0 0 2px #2f7cf6) drop-shadow(0 0 1px #2f7cf6)}
-.cl .num,.cl .numh,.cl .numw,.cl .numd{font-family:Sora,sans-serif;font-weight:800}
-.cl .num{fill:#353d45}.cl .numh{fill:rgba(255,255,255,.8)}.cl .numw{fill:#dfe4e8}.cl .numd{fill:rgba(0,0,0,.6)}
+.cl .num,.cl .numh,.cl .numw,.cl .numd,.zl .num,.zl .numh,.zl .numw,.zl .numd{font-family:Sora,sans-serif;font-weight:800}
+.cl .num,.zl .num{fill:#353d45}.cl .numh,.zl .numh{fill:rgba(255,255,255,.8)}.cl .numw,.zl .numw{fill:#dfe4e8}.cl .numd,.zl .numd{fill:rgba(0,0,0,.6)}
 .ctag{position:absolute;bottom:74px;left:0;transform:translateX(-50%);background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:3px 9px;font:600 12px/1.2 Inter,sans-serif;color:var(--ink);white-space:nowrap;box-shadow:0 4px 12px rgba(10,30,20,.16);pointer-events:none;opacity:0;transition:opacity .2s}
 .ctag.on{opacity:1}
 .tc{position:absolute;left:calc(10px + var(--sl));bottom:calc(var(--rh,106px) + 12px + var(--sb));display:none;gap:6px}
 .tc[hidden]{display:none!important}
 .tcb{pointer-events:auto;height:44px;min-width:50px;padding:0 13px;color:var(--ink);font:800 16px Sora,sans-serif;cursor:pointer;touch-action:none;-webkit-touch-callout:none}
-.tcb.look{font:600 13px Inter,sans-serif}
+.tcb.look{width:44px;min-width:44px;padding:0;display:grid;place-items:center}
+.tcb.look svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
 .tcb:active,.tcb.on{background:var(--ink);color:#fff}
 .tch{display:none}
 #hint b{color:var(--ink)}
 #hint,#hintG{position:absolute;font-size:13px;color:var(--mute);background:var(--panel);border-radius:14px;padding:6px 12px;box-shadow:0 4px 14px rgba(10,30,20,.1)}
 #hint{right:calc(12px + var(--sr));bottom:calc(12px + var(--sb));max-width:min(420px,calc(100% - 660px))}
 body:not([data-ph=aim]) #hint,body.sm #hint,body.nar #hint{display:none}
-#hintG{left:50%;top:calc(12px + var(--st));transform:translateX(-50%);width:max-content;max-width:min(460px,calc(100% - 480px));text-align:center}
-body.sm #hintG{font-size:12px;padding:4px 10px;max-width:calc(100% - 330px)}
+/* in the place of the arrows, which that view does not need: at the top it covered the panel of the shot */
+#hintG{left:calc(10px + var(--sl));bottom:calc(var(--rh,106px) + 12px + var(--sb));max-width:min(460px,calc(100% - 90px))}
+body.sm #hintG{font-size:12px;padding:4px 10px;max-width:370px}
 #lbl{position:fixed;left:0;top:0;font:800 15px Sora,sans-serif;color:var(--ink);background:#fff;padding:3px 9px;border-radius:8px;pointer-events:none;white-space:nowrap;display:none;box-shadow:0 4px 12px rgba(0,0,0,.18)}
 #lbl small{display:block;font:600 12px/1.35 Inter,sans-serif;color:var(--mute);text-align:center}
 #lbl.dock::after{display:none}
@@ -128,11 +136,17 @@ h2{font:800 28px/1.1 Sora,sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-
 #tgl{position:fixed;inset:0;pointer-events:none;overflow:hidden;display:none}
 #tgl span{position:absolute;left:0;top:0;display:none;font:800 12px/1 Sora,sans-serif;color:var(--ink);background:#fff;padding:3px 6px 3px 5px;border-radius:6px;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 #tgl i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:4px;box-shadow:inset 0 0 0 1px rgba(0,0,0,.25)}
-.zl{display:grid;gap:8px;margin:0 0 14px}
-.zl button{display:block;width:100%;text-align:left;padding:11px 14px;border-radius:12px;border:1px solid #cdd7d1;background:#fff;color:var(--ink);cursor:pointer;font:15px/1.3 Inter,sans-serif}
-.zl b{display:block;font:800 16px/1.2 Sora,sans-serif;margin-bottom:2px}
-.zl small{color:var(--mute);font-size:13px}
-.zl button[aria-pressed=true]{border:2px solid var(--ink);background:#eef4f0;padding:10px 13px}
+#mZone .card{width:min(860px,100%)}
+.zhead{display:flex;align-items:baseline;gap:4px 14px;flex-wrap:wrap;margin:0 0 12px}
+.zhead h2{margin:0}.zhead p{margin:0;color:var(--mute)}
+.zl{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 14px}
+.zl button{display:flex;flex-direction:column;align-items:flex-start;gap:2px;width:100%;text-align:left;padding:8px 13px 13px;border-radius:16px;border:1px solid #d3dcd6;background:#fff;color:var(--ink);cursor:pointer;font:13px/1.3 Inter,sans-serif;box-shadow:0 2px 10px rgba(10,30,20,.05)}
+.zl button:hover{border-color:var(--ink)}
+.zl svg{display:block;width:100%;height:92px;margin-bottom:4px;overflow:visible;filter:drop-shadow(0 2px 2px rgba(10,30,20,.3))}
+.zl b{display:block;font:800 17px/1.2 Sora,sans-serif}
+.zl small{color:var(--mute);font-size:12.5px}
+.zl button[aria-pressed=true]{border:2px solid var(--ink);background:#eef4f0;padding:7px 12px 12px}
+@media(max-width:600px){.zl{grid-template-columns:1fr 1fr}.zl svg{height:70px}}
 .wfull{width:100%;margin-top:6px}
 [hidden]{display:none!important}
 .tg{font:700 11px/1 Inter,sans-serif;padding:4px 7px;border-radius:999px;background:#e8eeea;color:var(--ink);white-space:nowrap}
@@ -141,6 +155,8 @@ h2{font:800 28px/1.1 Sora,sans-serif;letter-spacing:-.02em;margin:0 0 10px;text-
 .acts .hit{flex:1}
 .sec{pointer-events:auto;height:52px;padding:0 18px;border-radius:14px;border:1px solid #cdd7d1;background:#fff;color:var(--ink);font:600 15px Inter,sans-serif;cursor:pointer}
 .scroll{overflow-x:auto;margin:0 0 16px}
+/* nine holes and the total, without scrolling sideways */
+#mEnd .card{width:min(620px,100%)}
 table{border-collapse:collapse;width:100%;font-size:14px;font-variant-numeric:tabular-nums}
 th,td{padding:7px 4px;text-align:center;border-bottom:1px solid #e3e9e5;white-space:nowrap}
 th{color:var(--mute);font-weight:600}
@@ -166,9 +182,10 @@ body.vis #vis{display:block}
 #vis .vcup{fill:none;stroke:#0e1012;stroke-width:12}#vis .vdio{fill:none;stroke:#4a525c;stroke-width:3;stroke-dasharray:2 2.5}#vis .vhi{fill:none;stroke:rgba(255,255,255,.14);stroke-width:2.5;stroke-linecap:round}
 #vis .vbt{fill:#d23a2c}#vis .vbt2{fill:#4a525c}
 #vis text{font:700 13px/1 'Barlow Condensed',system-ui,sans-serif;fill:rgba(255,255,255,.4);letter-spacing:1px}
-.hnd .glv{fill:#f6f6f3;stroke:rgba(0,0,0,.22);stroke-width:1.2}.hnd .sem{fill:none;stroke:rgba(0,0,0,.16);stroke-width:1;stroke-dasharray:2 2}.hnd .glvt{fill:#e4e4df}
-.hnd .skin{fill:#efc09a;stroke:rgba(140,80,50,.45);stroke-width:1.2}.hnd .nail{fill:#f7d8c6;stroke:rgba(140,80,50,.3);stroke-width:.8}.hnd .crs{fill:none;stroke:rgba(120,70,45,.35);stroke-width:1.1;stroke-linecap:round}
-.hnd .slv{fill:var(--pc,#1f6fe5)}.hnd .cuf{fill:var(--pcd,#1a4fa8)}
+/* the hands (handPic): --b is the ball, --x and --y where its centre goes */
+.hand{position:absolute;pointer-events:none;width:calc(var(--b)*10.5);height:calc(var(--b)*6.9);top:calc(var(--y) - var(--b)*1.35)}
+.hand.hL{left:calc(var(--x) - var(--b)*9.15);transform-origin:87.143% 19.565%}.hand.hR{left:calc(var(--x) - var(--b)*1.35);transform-origin:12.857% 19.565%}
+#vDvi .hand{--b:28px}#vDvi .hL{--x:96px;--y:154px;transform:rotate(12deg)}#vDvi .hR{--x:204px;--y:148px;transform:rotate(-12deg)}
 #vEye{position:absolute;inset:0;display:none;background:radial-gradient(circle at 50% 50%,transparent 0 var(--vr),rgba(0,0,0,.55) calc(var(--vr) + 3px),#000 calc(var(--vr) + 11px))}
 body.veye #vEye{display:block}
 #vLcd{position:absolute;left:50%;top:50%;width:320px;height:320px;margin:-160px 0 0 -160px;color:#141414;--lc:#141414;opacity:0;transition:opacity .12s;transform:scale(var(--vk))}
@@ -257,23 +274,17 @@ body.nbo #hudw,body.nbo #lbl,body.nbo #tgl,body.nbo #swc{opacity:0;transition:op
 #mCard .mk.mbo,#mCard .mk.mdb{border:1.4px solid var(--ink);border-radius:3px}
 #mCard .mk.mea,#mCard .mk.mdb{box-shadow:0 0 0 1.6px rgba(247,241,225,.9),0 0 0 3px var(--ink)}
 #mCard .nbt.vt .mk{width:18px;height:18px}
-#mCard .hand{position:absolute;pointer-events:none;transition:opacity .35s,transform .45s}
-#mCard .hand svg{width:100%;height:100%;display:block;overflow:visible}
-#mCard .hand.body{transform:translateZ(-4px) translateY(0)}
-#mCard .hand.thumb{transform:translateZ(6px) translateY(0)}
-#mCard .hR.body{left:calc(var(--pw)*2 - 92px);top:calc(var(--ph) - 52px);width:130px;height:180px}
-#mCard .hR.thumb{left:calc(var(--pw)*2 - 47px);top:calc(var(--ph) - 31px);width:50px;height:38px}
-#mCard .hL.body{left:-38px;top:calc(var(--ph) - 52px);width:130px;height:180px}
-#mCard .hL.thumb{left:-3px;top:calc(var(--ph) - 31px);width:50px;height:38px}
-#mCard .nb:not(.open) .hL{opacity:0}
-#mCard .nb:not(.open) .hL.body{transform:translateZ(-4px) translateY(70px)}
-#mCard .nb:not(.open) .hL.thumb{transform:translateZ(6px) translateY(70px)}
+#mCard .hand{--b:30px;--y:calc(var(--ph) - 22px);transform:translateZ(6px);transition:opacity .35s,transform .45s}
+#mCard .hL{--x:-4px}#mCard .hR{--x:calc(var(--pw)*2 + 4px)}
+#mCard .nb:not(.open) .hL{opacity:0;transform:translateZ(6px) translateY(70px)}
 @media (prefers-reduced-motion:reduce){#mCard .nb,#mCard .leaf,#mCard .hand,#mCard{transition:none}#mCard .ball::after{animation:none}body.jolt #c,body.jolt #vLcd{animation:none}}
 #mHome{padding:0;place-items:stretch;overflow:auto;background:linear-gradient(180deg,rgba(6,24,14,.6),rgba(6,24,14,.12) 34%,rgba(6,24,14,.06) 50%,rgba(6,24,14,.72))}
+#mHome .hero{transition:opacity .35s}
+#mHome.putt .hero{opacity:0;pointer-events:none}
 .hero{min-height:100%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;gap:22px;padding:max(38px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left));color:#fff;text-align:center}
 .logo{margin:0;font:800 clamp(68px,15vw,150px)/.9 Sora,sans-serif;letter-spacing:-.055em;text-shadow:0 10px 40px rgba(0,20,10,.42)}
 .hsub{display:flex;align-items:center;justify-content:center;gap:10px;margin-top:14px;font:800 clamp(15px,2vw,18px)/1.2 Sora,sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.4)}
-.hsub .beta,.mtop .beta{top:0;margin:0;text-shadow:none}
+.hsub .beta,.mtop .beta{top:0;margin:0;flex:none;text-shadow:none}
 .tagl{margin:10px auto 0;max-width:32ch;font:400 clamp(15px,1.8vw,18px)/1.45 Inter,sans-serif;text-shadow:0 2px 12px rgba(0,0,0,.5)}
 .hcard{width:min(430px,100%);background:#fff;color:var(--ink);border-radius:22px;padding:18px 18px 8px;text-align:left;box-shadow:0 24px 60px rgba(0,16,8,.35)}
 .hcard h2{font-size:23px;margin:0 0 4px}
@@ -293,8 +304,8 @@ body.nbo #hudw,body.nbo #lbl,body.nbo #tgl,body.nbo #swc{opacity:0;transition:op
 .acl button small{margin-left:auto;color:var(--mute);font-weight:400;font-size:13px;white-space:nowrap}
 .acl button[aria-pressed=true]{border:2px solid var(--ink);padding:7px 11px}
 .mtop{display:flex;align-items:center;gap:8px;margin:0 0 14px}
-.mlogo{font:800 26px/1 Sora,sans-serif;letter-spacing:-.03em}
-.chip{margin-left:auto;display:flex;align-items:center;gap:8px;height:42px;padding:0 12px 0 6px;border-radius:999px;border:1px solid #cdd7d1;background:#fff;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;max-width:56%}
+.mlogo{flex:none;white-space:nowrap;font:800 26px/1 Sora,sans-serif;letter-spacing:-.03em}
+.chip{margin-left:auto;min-width:0;display:flex;align-items:center;gap:8px;height:42px;padding:0 12px 0 6px;border-radius:999px;border:1px solid #cdd7d1;background:#fff;color:var(--ink);font:600 14px Inter,sans-serif;cursor:pointer;max-width:56%}
 .chip span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-height:136px;padding:14px 15px 15px;border-radius:16px;border:1px solid #d3dcd6;background:#fff;color:var(--ink);text-align:left;cursor:pointer;font:14px/1.3 Inter,sans-serif;box-shadow:0 2px 10px rgba(10,30,20,.05)}
@@ -320,11 +331,20 @@ body.nbo #hudw,body.nbo #lbl,body.nbo #tgl,body.nbo #swc{opacity:0;transition:op
 .pme small{color:var(--mute);font-weight:400;font-size:13px}
 .pl input.hc{flex:none;width:72px;text-align:center;padding:0 6px}
 .how p{color:var(--ink);margin:0 0 12px}
+/* «Instalar», which only the web version shows */
+.ins{display:grid;grid-template-columns:1fr 1fr;gap:0 32px}
+.ins h3{margin:0 0 10px}
+.ins ol{margin:0 0 6px;padding-left:20px}
+.ins li{margin:0 0 6px}
+.ins a.hit{display:grid;place-items:center;text-decoration:none;margin:0 0 14px}
+#mIns .mhead .lnk{margin-left:auto}
+@media(max-width:600px){.ins{grid-template-columns:1fr;gap:18px}}
 .goal{display:grid;gap:2px;padding:14px 16px;border-radius:16px;background:var(--ink);color:#fff;margin:0 0 12px}
 .goal small{color:rgba(255,255,255,.75);font-size:13px}
 .goal b{font:800 24px/1.15 Sora,sans-serif}
 .goal span{color:rgba(255,255,255,.85);font-size:14px}
 .kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:8px;margin:0 0 8px}
+#retoBox .kpis{grid-template-columns:1fr 1fr}
 .kpi{background:#f2f6f3;border-radius:14px;padding:10px 14px 12px}
 .kpi small{display:block;color:var(--mute);font-size:13px}
 .kpi b{display:block;font:800 24px/1.2 Sora,sans-serif;letter-spacing:-.01em;overflow-wrap:anywhere}
@@ -357,40 +377,192 @@ h3 .cnt{font:400 13px Inter,sans-serif;color:var(--mute);margin-left:6px}
 .rrow em small{font:400 12px Inter,sans-serif;color:var(--mute)}
 @media(max-width:600px){.hit{padding:0 16px}}
 @media(max-width:600px){
- #mStart .card{padding-bottom:0}.card h2{font-size:24px}.mhead{margin-bottom:8px}.lbl{margin:2px 0 5px}
+ .card h2{font-size:24px}.mhead{margin-bottom:8px}.lbl{margin:2px 0 5px}
  .tile{min-height:118px;padding:12px 13px 13px}.tile b{font-size:17px;margin-top:8px}.tile small{font-size:12px}.tile svg{width:24px;height:24px}
  .kpi b{font-size:20px}.kpi{padding:9px 12px 10px}.br{grid-template-columns:6.6em minmax(0,1fr) 3em;gap:8px}.hero{gap:14px}.hcard{padding:16px 16px 6px}
  .pl input,.x{height:40px}.x{width:40px}.seg button{height:38px}.ghost{height:38px;margin-bottom:8px}
+}
+/* where the new round does not fit (a phone upright, a laptop), its button stays in sight */
+@media(max-width:600px),(min-height:501px){
+ #mStart .card{padding-bottom:0}
  #go{position:sticky;bottom:0;z-index:2;box-shadow:0 -10px 14px #fff;margin-bottom:14px}
 }
 @media(min-width:1000px){#mStart,#mMenu,#mReto,#mSet,#mHow{justify-items:end;padding-right:max(40px,5vw);background:linear-gradient(90deg,rgba(14,32,22,0) 35%,rgba(14,32,22,.2))}}
 @media(pointer:coarse){.kb{display:none}.tch{display:inline}.tc{display:flex}}
 body.sm .info{padding:6px 12px 7px}body.sm .hn b{font-size:17px}body.sm .turn{font-size:12px;margin-top:3px}body.sm .wind{height:42px}body.sm .wind svg{width:28px;height:28px}body.sm .wind b{font-size:16px}body.sm .wind small{font-size:11px}body.sm .col{top:calc(60px + var(--st));gap:8px}body.sm .rb{width:42px;height:42px}
 @media(prefers-reduced-motion:reduce){#toast{transition:none}}
+/* A phone held sideways: the menus use the width, in two columns, and fit the height without scrolling */
+.lsA,.lsB,.lsr,.lsbar,.lsrb{display:contents}
+@media (orientation:landscape) and (max-height:500px){
+ #mMenu,#mStart,#mReto,#mSet,#mZone,#mIns{padding:12px;justify-items:center}
+ #mMenu .card,#mStart .card,#retoBox,#mSet .card,#mZone .card,#mIns .card{width:min(860px,100%);max-height:calc(100svh - 24px)}
+ #mHome .hero{flex-direction:row;align-items:center;justify-content:space-between;gap:24px;padding:12px max(36px,env(safe-area-inset-right)) 12px max(36px,env(safe-area-inset-left))}
+ #mHome .hero>div:first-child{text-align:left;max-width:340px;min-width:0}
+ #mHome .logo{font-size:clamp(56px,9.5vw,80px);white-space:nowrap}
+ #mHome .hsub{justify-content:flex-start;margin-top:14px}
+ #mHome .tagl{margin:10px 0 0;max-width:30ch}
+ #mHome .hcard{width:min(370px,50vw);flex:none;max-height:calc(100svh - 24px);overflow:auto}
+ #mMenu .card{padding:18px 22px 8px}
+ #mMenu .tiles{grid-template-columns:1.05fr 1fr;grid-template-rows:repeat(3,auto);gap:8px}
+ #mMenu .tile.main{grid-row:1/4;justify-content:flex-end;padding:20px 22px}
+ #mMenu .tile.main svg{width:34px;height:34px;margin-bottom:auto}
+ #mMenu .tile.main b{font-size:30px}
+ #mMenu .tile.main small{font-size:14px}
+ #mMenu .tile:not(.main){display:grid;grid-template-columns:30px 1fr;column-gap:14px;row-gap:2px;align-items:center;min-height:0;padding:13px 16px}
+ #mMenu .tile:not(.main) svg{grid-row:1/3;width:26px;height:26px}
+ #mMenu .tile:not(.main) b{margin:0;font-size:17px}
+ #mMenu .links{margin-top:6px}
+ #mStart .card{position:relative;display:grid;grid-template-columns:minmax(240px,.8fr) 1.2fr;grid-template-rows:auto 1fr auto;column-gap:28px;align-items:start;min-height:min(390px,calc(100svh - 24px));padding:10px 22px}
+ #mStart .mhead{grid-column:1/-1;margin-bottom:6px}
+ #mStart .mhead .back{width:38px;height:38px}
+ #mStart .lsA{display:block;grid-column:1;grid-row:2}
+ #mStart .lsA .lbl{margin:0 0 6px}
+ #mStart .lsB,#mStart .rules[open] .lsrb{display:flex;flex-direction:column;gap:6px}
+ #mStart .lsB{grid-column:2;grid-row:2}
+ #mStart .lsr{display:grid;grid-template-columns:88px 1fr;align-items:center;gap:12px}
+ #mStart .lsr .lbl{margin:0;line-height:1.25}
+ #mStart .lsr .seg{margin:0}
+ #mStart .lsx{display:none}
+ #mStart .seg button{height:36px;padding:0 3px}
+ #mStart .pl{margin-bottom:6px}
+ #mStart .pl input,#mStart .pme,#mStart .pl .x{height:40px}
+ #mStart .ghost{height:38px;margin:2px 0 0}
+ #mStart .lsbar{display:flex;grid-column:1/-1;grid-row:3;align-items:center;gap:16px;border-top:1px solid #e3e9e5;margin-top:8px;padding-top:8px}
+ #mStart .lsbar .rules{border:0;margin:0;padding:0;flex:1;min-width:0}
+ #mStart .lsbar #go{width:auto;margin:0;padding:0 40px;height:46px;flex:none}
+ #mStart .rules[open] .lsrb{position:absolute;z-index:2;top:54px;bottom:73px;right:22px;left:calc(50px + max(240px,(100% - 72px)*.4));background:#fff;overflow:auto}
+ #mStart .lsrb .note{margin:2px 0 0;font-size:12px;line-height:1.3}
+ #retoBox{display:grid;grid-template-columns:1fr 1fr;column-gap:24px;align-items:start;padding:16px 22px}
+ #retoBox>.mhead{grid-column:1;grid-row:1;margin:0 0 10px}
+ #retoBox>p:first-of-type{grid-column:2;grid-row:1;align-self:center;text-align:right;margin:0 0 10px;font-size:14px}
+ #retoBox>.goal{grid-column:1;grid-row:2;margin:0 0 10px}
+ #retoBox>.kpis{grid-column:2;grid-row:2/5;grid-template-columns:1fr 1fr;margin:0}
+ #retoBox .kpi b{font-size:clamp(16px,2.7vw,20px)}
+ #retoBox>p:nth-of-type(2){grid-column:1;grid-row:3;margin:0 0 10px;font-size:14px}
+ #retoBox>#rGo{grid-column:1;grid-row:4;margin:0}
+ #mSet .card{display:grid;grid-template-columns:1fr 1fr;column-gap:28px;padding:14px 22px}
+ #mSet .mhead{grid-column:1/-1;margin-bottom:8px}
+ #mSet .lsA{display:block;grid-column:1}
+ #mSet .lsB{display:flex;flex-direction:column;grid-column:2}
+ #mSet .lsB #setOk{margin-top:auto}
+ #mSet .lbl{margin:2px 0 5px}
+ #mSet .seg{margin-bottom:8px}
+ #mSet .seg button{height:36px}
+ #mSet .note{margin:2px 0 10px}
+ #mIns .card{padding:14px 22px}
+ #mIns .mhead{margin-bottom:8px}
+ #mIns .hit{height:46px;margin-bottom:10px}
+ #mIns .ins{font-size:14px;line-height:1.35}
+ #mIns .note{margin:0}
+}
+@media (orientation:landscape) and (max-height:380px){
+ #mStart h2,#retoBox h2,#mSet h2,#mZone h2{font-size:24px}
+ #mZone .card{padding:14px 20px 8px}
+ #mZone .zhead{margin-bottom:8px}
+ #mZone .zl svg{height:80px}
+ #mZone .zl b{font-size:15px}
+ #mMenu .card{padding:12px 20px 4px}
+ #mMenu .mtop{margin-bottom:8px}
+ #mMenu .tile.main{padding:16px 20px}
+ #mMenu .tile:not(.main){padding:9px 14px}
+ #mStart .card{padding:8px 20px}
+ #mStart .mhead .back{width:34px;height:34px}
+ #mStart .seg{padding:3px}
+ #mStart .seg button{height:28px;font-size:13px}
+ #mStart .pl{margin-bottom:5px}
+ #mStart .pl input,#mStart .pme,#mStart .pl .x{height:36px}
+ #mStart .ghost{height:34px}
+ #mStart .lsbar{margin-top:6px;padding-top:6px}
+ #mStart .lsbar #go{height:40px}
+ #mStart .rules[open] .lsrb{top:48px;bottom:61px;left:calc(48px + max(240px,(100% - 68px)*.4))}
+ #mStart .lsrb .note{font-size:11.5px}
+ #retoBox{padding:12px 20px}
+ #retoBox .goal{padding:10px 14px}
+ #retoBox .goal b{font-size:20px}
+ #retoBox>#rGo{height:46px}
+ #mSet .card{padding:12px 20px}
+ #mSet .seg{padding:3px;margin-bottom:6px}
+ #mSet .seg button{height:30px}
+ #mSet .note{font-size:12px}
+ #mSet #setOk{height:44px}
+}
+
+/* The opening animation (over everything while the course loads; a tap or back skips it) */
+#intro{position:fixed;inset:0;z-index:100;display:grid;place-items:center;overflow:hidden;background:#2F7A3B;touch-action:none;-webkit-user-select:none;user-select:none;--s:min(360px,88vmin);animation:iOut 4.0s linear both}
+#intro.out{animation:iSkip .25s ease-in both}
+@keyframes iOut{0%,90.000%{opacity:1;visibility:visible;animation-timing-function:ease-in}100%{opacity:0;visibility:hidden}}
+@keyframes iSkip{from{opacity:1}to{opacity:0}}
+#intro .iwrap{display:flex;flex-direction:column;align-items:center}
+#intro .ilogo{position:relative;width:var(--s);height:var(--s);margin:calc(var(--s)*-.239) 0 calc(var(--s)*-.128)}
+#intro .ip,#intro .ilogo svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+#intro .igreen{transform-origin:50% 73.148%;animation:iGreen 4.0s linear both}
+@keyframes iGreen{0%{transform:scale(.25);opacity:0;animation-timing-function:cubic-bezier(.2,.8,.3,1.25)}10.000%,100%{transform:scale(1);opacity:1}}
+#intro .ihole{transform-origin:38.889% 73.148%;animation:iHole 4.0s linear both}
+@keyframes iHole{0%,100%{transform:scale(1)}}
+#intro .iby{animation:iBallY 4.0s linear both}
+@keyframes iBallY{0%,36.000%{transform:translateY(calc(var(--s)*-1.62037));animation-timing-function:cubic-bezier(.5,0,1,1)}48.000%{transform:translateY(0);animation-timing-function:cubic-bezier(0,0,.5,1)}51.000%{transform:translateY(calc(var(--s)*-.10185));animation-timing-function:cubic-bezier(.5,0,1,1)}54.000%{transform:translateY(0);animation-timing-function:cubic-bezier(0,0,.5,1)}55.750%{transform:translateY(calc(var(--s)*-.02778));animation-timing-function:cubic-bezier(.5,0,1,1)}57.500%,100%{transform:translateY(0)}}
+#intro .ibx,#intro .ishx{animation:iRoll 4.0s linear both}
+@keyframes iRoll{0%,100%{transform:translateX(0)}}
+#intro .ibr{transform-origin:58.333% 69.537%;animation:iSpin 4.0s linear both}
+@keyframes iSpin{0%,100%{transform:rotate(0);opacity:1}}
+#intro .ishadow{transform-origin:58.796% 74.259%;animation:iShadow 4.0s linear both}
+@keyframes iShadow{0%,36.000%{transform:scale(.15);opacity:0;animation-timing-function:cubic-bezier(.5,0,1,1)}48.000%{transform:scale(1);opacity:1;animation-timing-function:cubic-bezier(0,0,.5,1)}51.000%{transform:scale(.78);opacity:.65;animation-timing-function:cubic-bezier(.5,0,1,1)}54.000%{transform:scale(1);opacity:1;animation-timing-function:cubic-bezier(0,0,.5,1)}55.750%{transform:scale(.93);opacity:.9;animation-timing-function:cubic-bezier(.5,0,1,1)}57.500%,100%{transform:scale(1);opacity:1}}
+/* The course loads behind and keeps the page busy for seconds. So every part here moves on its own layer, by lengths taken from --s and never by
+   a % of its own box, and none starts behind a clip: the pole did, and on a phone it was painted last of all */
+#intro .istick{transform-origin:38.889% 73.148%;animation:iStick 4.0s linear both}
+@keyframes iStick{0%,9.000%{transform:scaleY(0);opacity:0;animation-timing-function:cubic-bezier(.2,.9,.3,1.12)}9.500%{opacity:1}20.000%,100%{transform:scaleY(1);opacity:1}}
+#intro .icloth{transform-origin:39.815% 36.111%;animation:iCloth 4.0s linear both}
+@keyframes iCloth{0%,19.500%{transform:scaleX(0);opacity:0;animation-timing-function:cubic-bezier(.2,.8,.3,1.15)}20.500%{opacity:1}32.000%,100%{transform:scaleX(1);opacity:1}}
+#intro .iflag{animation:iWave 1.6s linear 1.28s infinite}
+@keyframes iWave{0%,100%{d:path("M43.00,27.50 L45.58,28.07 L48.17,28.60 L50.75,29.06 L53.33,29.41 L55.92,29.63 L58.50,29.70 L61.08,29.63 L63.67,29.41 L66.25,29.06 L68.83,28.60 L71.42,28.07 L74.00,27.50 L74.00,51.00 L71.42,51.57 L68.83,52.10 L66.25,52.56 L63.67,52.91 L61.08,53.13 L58.50,53.20 L55.92,53.13 L53.33,52.91 L50.75,52.56 L48.17,52.10 L45.58,51.57 L43.00,51.00 Z")}25%{d:path("M43.00,27.50 L45.58,28.11 L48.17,28.55 L50.75,28.71 L53.33,28.55 L55.92,28.11 L58.50,27.50 L61.08,26.89 L63.67,26.45 L66.25,26.29 L68.83,26.45 L71.42,26.89 L74.00,27.50 L74.00,51.00 L71.42,50.39 L68.83,49.95 L66.25,49.79 L63.67,49.95 L61.08,50.40 L58.50,51.00 L55.92,51.60 L53.33,52.05 L50.75,52.21 L48.17,52.05 L45.58,51.60 L43.00,51.00 Z")}50%{d:path("M43.00,27.50 L45.58,26.93 L48.17,26.40 L50.75,25.94 L53.33,25.59 L55.92,25.37 L58.50,25.30 L61.08,25.37 L63.67,25.59 L66.25,25.94 L68.83,26.40 L71.42,26.93 L74.00,27.50 L74.00,51.00 L71.42,50.43 L68.83,49.90 L66.25,49.44 L63.67,49.09 L61.08,48.87 L58.50,48.80 L55.92,48.87 L53.33,49.09 L50.75,49.44 L48.17,49.90 L45.58,50.43 L43.00,51.00 Z")}75%{d:path("M43.00,27.50 L45.58,26.89 L48.17,26.45 L50.75,26.29 L53.33,26.45 L55.92,26.89 L58.50,27.50 L61.08,28.11 L63.67,28.55 L66.25,28.71 L68.83,28.55 L71.42,28.11 L74.00,27.50 L74.00,51.00 L71.42,51.61 L68.83,52.05 L66.25,52.21 L63.67,52.05 L61.08,51.60 L58.50,51.00 L55.92,50.40 L53.33,49.95 L50.75,49.79 L48.17,49.95 L45.58,50.40 L43.00,51.00 Z")}}
+#intro .iword{font:800 calc(var(--s)*.1333)/1 Sora,sans-serif;color:#fff;letter-spacing:-.03em;animation:iWord 4.0s linear both}
+@keyframes iWord{0%,64.000%{opacity:0;transform:translateY(12px);animation-timing-function:cubic-bezier(.2,.8,.3,1)}73.000%,100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){#intro{display:none}}
 </style>
 </head>
 <body>
+<div id="intro" aria-hidden="true"><div class="iwrap"><div class="ilogo">
+<div class="ip igreen"><svg viewBox="0 0 108 108"><ellipse cx="54" cy="79" rx="36" ry="12.5" fill="#4C9843"/><ellipse cx="54" cy="79" rx="34" ry="11" fill="#62B052"/></svg><svg class="ihole" viewBox="0 0 108 108"><ellipse cx="42" cy="79" rx="4.8" ry="1.8" fill="#122019"/></svg></div>
+<div class="ip ishx"><svg class="ishadow" viewBox="0 0 108 108"><ellipse cx="63.5" cy="80.2" rx="4.9" ry="1.6" fill="#000" fill-opacity=".22"/></svg></div>
+<div class="ip ibx"><div class="ip iby"><svg class="ibr" viewBox="0 0 108 108"><circle cx="63" cy="75.1" r="4.4" fill="#fff"/><circle cx="64.6" cy="73.8" r="1.7" fill="#E8ECE9"/></svg></div></div>
+<div class="ip igreen"><svg viewBox="0 0 108 108"><path d="M37.2,79A4.8,1.8 0 0 0 46.8,79L46.8,88.5L37.2,88.5Z" fill="#62B052"/></svg></div>
+<div class="ip istick"><svg viewBox="0 0 108 108"><rect x="40.6" y="25.5" width="2.8" height="53.5" rx="1.4" fill="#fff"/></svg></div>
+<div class="ip icloth"><svg viewBox="0 0 108 108"><path class="iflag" d="M43.00,27.50 L45.58,28.07 L48.17,28.60 L50.75,29.06 L53.33,29.41 L55.92,29.63 L58.50,29.70 L61.08,29.63 L63.67,29.41 L66.25,29.06 L68.83,28.60 L71.42,28.07 L74.00,27.50 L74.00,51.00 L71.42,51.57 L68.83,52.10 L66.25,52.56 L63.67,52.91 L61.08,53.13 L58.50,53.20 L55.92,53.13 L53.33,52.91 L50.75,52.56 L48.17,52.10 L45.58,51.57 L43.00,51.00 Z" fill="#FFD23F"/><text x="58.6" y="40.8" text-anchor="middle" dominant-baseline="central" fill="#122019" font-family="Sora,sans-serif" font-weight="800" font-size="19" letter-spacing="-.5">19</text></svg></div>
+</div><div class="iword">Hoyo 19</div></div></div>
+<script>
+/* The opening animation plays once over whatever loads behind it. A tap, a key or the back button skips it
+   (the layer stays a moment after a tap so the tap cannot reach a button below), and someone who asks for
+   less motion never sees it. __introSkip() says whether there was one to skip. */
+(() => {
+  const o = document.getElementById('intro');
+  let gone = false;
+  const key = () => skip();
+  const end = () => { if (gone) return; gone = true; o.remove(); removeEventListener('keydown', key, true) };
+  const skip = () => { if (gone) return false; if (!o.classList.contains('out')) { o.classList.add('out'); setTimeout(end, 650) } return true };
+  window.__introSkip = skip;
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) { end(); return }
+  o.addEventListener('pointerdown', e => { e.preventDefault(); skip() });
+  o.addEventListener('animationend', e => { if (e.target === o && e.animationName === 'iOut') end() });
+  addEventListener('keydown', key, true);
+  /* in case the end event is lost: it goes once its animation has finished, or if animations do not run here */
+  const check = () => { if (gone) return; const a = o.getAnimations && o.getAnimations().find(x => x.animationName === 'iOut'); if (!a || a.playState === 'finished') end(); else setTimeout(check, 1000) };
+  setTimeout(check, 6000);
+})();
+</script>
 <div id="load">Preparando el campo…</div>
 <div id="stage">
 <canvas id="c" aria-label="Vista en primera persona del golfista"></canvas>
 <canvas id="swc" aria-hidden="true"></canvas>
 <div id="tgl" aria-hidden="true"></div>
 <div id="lbl"></div>
-<div id="vis" class="hnd" aria-hidden="true">
+<div id="vis" aria-hidden="true">
   <div id="vDev"><div id="vDvi"><svg viewBox="0 0 300 250">
-    <path class="glv" d="M108 118C84 120 62 140 60 172C58 198 66 222 80 244H156C154 226 140 214 112 208Z"/>
-    <path class="skin" d="M190 40C218 42 238 62 240 96C242 136 234 176 222 222H178L190 40Z"/>
-    <path class="slv" d="M28 400L56 236Q92 220 136 238L132 400Z"/><path class="slv" d="M272 400L254 220Q224 204 184 222L174 400Z"/>
-    <path class="cuf" d="M54 240Q92 222 138 242L140 258Q94 240 52 258Z"/><path class="cuf" d="M256 224Q222 206 182 226L180 242Q222 224 258 240Z"/>
     <path class="vb" fill-rule="evenodd" d="M123 30H177A22 22 0 0 1 199 52V184A22 22 0 0 1 177 206H123A22 22 0 0 1 101 184V52A22 22 0 0 1 123 30ZM150 52A28 28 0 1 0 150.01 52Z"/>
     <path class="vband" d="M123 30H177A22 22 0 0 1 196 41H104A22 22 0 0 1 123 30Z"/>
     <path class="vrub" d="M101 160H199V184A22 22 0 0 1 177 206H123A22 22 0 0 1 101 184Z"/><path class="vrib" d="M110 170H190M110 178H190M110 186H190M112 194H188"/>
     <circle class="vdio" cx="150" cy="80" r="43"/><circle class="vcup" cx="150" cy="80" r="34"/><path class="vhi" d="M123 61A33 33 0 0 1 166.5 51.4"/>
     <rect class="vbt2" x="118" y="25" width="16" height="8" rx="4"/><rect class="vbt" x="158" y="22" width="26" height="11" rx="5.5"/>
     <text x="150" y="146" text-anchor="middle">H19</text>
-    <path class="skin" d="M214 192C208 172 196 156 180 146C172 141 164 143 164 149C164 154 169 157 175 161C187 169 196 182 199 198Z"/><path class="nail" d="M165 147C166 143 171 141 175 143C178 145 177 149 174 150C170 151 166 150 165 147Z"/>
-    <path class="glv" d="M84 226C90 210 102 196 118 188C126 184 133 186 133 192C133 197 128 200 122 203C110 210 102 220 100 232Z"/><path class="sem" d="M92 220C102 206 112 198 126 191"/>
-    <path class="skin" d="M226 70C228 48 214 30 192 24C180 21 170 23 170 29C170 34 176 36 184 37C198 39 208 50 210 66Z"/><path class="nail" d="M171 28C172 25 176 24 179 25C181 26 181 29 179 30C176 31 172 30 171 28Z"/><path class="crs" d="M200 30C203 33 205 37 205 41"/>
   </svg></div></div>
   <div id="vEye"><div id="vLcd">
     <svg class="vret" viewBox="-40 -40 80 80"><circle r="17"/><path d="M0-31V-22M0 22V31M-31 0H-22M22 0H31"/><circle r="1.6" class="vrd"/></svg>
@@ -402,7 +574,8 @@ body.sm .info{padding:6px 12px 7px}body.sm .hn b{font-size:17px}body.sm .turn{fo
 <div id="hudw">
   <div class="panel info">
     <div class="hn"><b id="hNum">Hoyo 1</b><span class="tg" id="hTg"></span><span class="tg" id="hGoal" hidden></span></div>
-    <div class="turn"><i class="dot" id="tDot"></i><b id="tName">Ana</b><span id="tInfo"></span><span class="tg" id="tClub" hidden></span></div>
+    <div class="turn"><i class="dot" id="tDot"></i><b id="tName">Ana</b><span id="tInfo"></span></div>
+    <span class="tg" id="tClub" hidden></span>
     <div id="pl"></div>
   </div>
   <div class="panel wind" title="Viento respecto a tu tiro">
@@ -414,13 +587,14 @@ body.sm .info{padding:6px 12px 7px}body.sm .hn b{font-size:17px}body.sm .turn{fo
     <button class="rb" id="bGreen" type="button" title="Ver el green (G)" aria-label="Ver el green" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18V3.5l8 3.3-8 3.3"/><path d="M3 20.5c3-2.6 15-2.6 18 0"/></svg></button>
     <button class="rb" id="bView" type="button" title="Vista desde arriba (V)" aria-label="Vista desde arriba" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z"/><path d="M9 4v14M15 6v14"/></svg></button>
     <button class="rb" id="bCard" type="button" title="Tarjeta (C)" aria-label="Tarjeta"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h4"/></svg></button>
+    <button class="rb" id="cGo" type="button" hidden title="Ir a la bola (Enter)" aria-label="Ir a la bola" aria-pressed="false"><svg class="go1" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 1.8v11M7 8.2l5 5 5-5"/><circle cx="12" cy="19.2" r="3.4"/></svg><svg class="go2" viewBox="0 0 24 24" aria-hidden="true"><circle cx="13.2" cy="4.2" r="1.9"/><path d="M7.6 12.4l1.7-3.2 3.1-1 2.3 3 2.7 1.1M12.4 8.2L11 14l3 2.7 1 4.8M11 14l-1 3.8-2.7 3.4"/></svg></button>
     <button class="rb" id="bMull" type="button" hidden title="Mulligan: repetir el último golpe (M)" aria-label="Mulligan"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 12a7.5 7.5 0 1 0 2.2-5.3"/><path d="M4.5 3.5v4h4"/></svg><em id="mullN">1</em></button>
   </div>
-  <div class="tc" id="tc" hidden><button class="panel tcb" id="tL" type="button" aria-label="Girar la dirección a la izquierda">◀</button><button class="panel tcb look" id="tLook" type="button">Mirar al hoyo</button><button class="panel tcb" id="tR" type="button" aria-label="Girar la dirección a la derecha">▶</button></div>
+  <div class="tc" id="tc" hidden><button class="panel tcb" id="tL" type="button" aria-label="Girar la dirección a la izquierda">◀</button><button class="panel tcb look" id="tLook" type="button" title="Mirar al hoyo" aria-label="Mirar al hoyo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3.2"/></svg></button><button class="panel tcb" id="tR" type="button" aria-label="Girar la dirección a la derecha">▶</button></div>
   <div id="cartw" hidden>
-    <button class="panel go" id="cGo" type="button" aria-pressed="false">Ir a la bola</button>
+    <div class="rad"><button class="panel db" id="cRadio" type="button" title="Radio" aria-label="Radio" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="9" width="17" height="11" rx="2"/><path d="M7 9l9-5M13.5 13h4M13.5 16h4"/><circle cx="8.5" cy="14.5" r="2.4"/></svg></button><button class="panel db" id="cNext" type="button" title="Siguiente canción" aria-label="Siguiente canción" disabled><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 5.5l9.5 6.5L6 18.5zM18.5 5.5v13"/></svg></button></div>
     <div class="steer"><button class="panel db" id="cL" type="button" aria-label="Girar a la izquierda">◀</button><button class="panel db" id="cR" type="button" aria-label="Girar a la derecha">▶</button></div>
-    <div class="ped"><button class="panel db brk" id="cBrk" type="button" aria-label="Frenar y marcha atrás"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="5" width="12" height="14" rx="2.5"/><path d="M9.5 9.5h5M9.5 12h5M9.5 14.5h5"/></svg><small>Freno</small></button><button class="panel db acc" id="cAcc" type="button" aria-label="Acelerar"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="7" y="3" width="10" height="18" rx="3"/><path d="M10 7.5h4M10 10.5h4M10 13.5h4M10 16.5h4"/></svg><small>Acelerar</small></button></div>
+    <div class="ped"><button class="panel db brk" id="cBrk" type="button" aria-label="Frenar y marcha atrás"><i></i><small>Freno</small></button><button class="panel db acc" id="cAcc" type="button" aria-label="Acelerar"><i></i><small>Acelerar</small></button></div>
     <div id="hintC"><b>W</b> o <b>↑</b> acelerar · <b>S</b> o <b>↓</b> frenar y, parado, marcha atrás · <b>A D</b> o <b>← →</b> girar · <b>Enter</b> ir a la bola · <b>R</b> visor (parado) · <b>C</b> tarjeta · <b>V</b> vista</div>
   </div>
   <div class="rackw" id="rackw"><div class="rack" id="clubs" role="toolbar" aria-label="Palos"></div><span class="ctag" id="ctag" aria-hidden="true"></span></div>
@@ -451,50 +625,52 @@ body.sm .info{padding:6px 12px 7px}body.sm .hn b{font-size:17px}body.sm .turn{fo
     <button class="tile" id="mPrac"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".9"/></svg><b>Práctica</b><small>Cancha de tiro, putt, approach y búnker</small></button>
     <button class="tile" id="mStat"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20v-8M12 20V5M19 20v-5M3 20.5h18"/></svg><b>Mis estadísticas</b><small id="mStatS">Vueltas, récords y logros</small></button>
   </div>
-  <div class="links"><button class="lnk" id="mHowB">Cómo se juega</button><button class="lnk" id="mSetB">Ajustes</button><button class="lnk" id="mHomeB">Inicio</button></div>
+  <div class="links"><button class="lnk" id="mHowB">Cómo se juega</button><button class="lnk" id="mSetB">Ajustes</button><button class="lnk" id="mInsB" hidden>Instalar</button><button class="lnk" id="mHomeB">Inicio</button></div>
 </div></div>
 <div class="modal" id="mStart"><div class="card">
   <div class="mhead"><button class="back" data-to="menu" aria-label="Volver al menú">←</button><h2>Nueva vuelta</h2></div>
-  <div class="lbl">Jugadores</div>
+  <div class="lsA"><div class="lbl">Jugadores</div>
   <div id="plist"></div>
-  <button class="ghost" id="addP">+ Añadir jugador</button>
-  <div class="lbl">Campo</div>
-  <div class="seg" id="segC"><button data-v="dia">Campo del día</button><button data-v="new">Campo nuevo</button></div>
-  <div class="lbl">Recorrido</div>
-  <div class="seg" id="segN"><button data-v="3">3 hoyos</button><button data-v="9">9 hoyos</button><button data-v="18">18 hoyos</button></div>
-  <div class="lbl">Dificultad de los hoyos</div>
-  <div class="seg" id="segD"><button data-v="mix">Variada</button><button data-v="0">Fácil</button><button data-v="1">Medio</button><button data-v="2">Difícil</button></div>
-  <div class="lbl">Clima</div>
-  <div class="seg" id="segW"><button data-v="var">Variado</button><button data-v="sol">Despejado</button></div>
-  <details class="rules"><summary><b>Reglas</b><small id="rSum"></small></summary>
-    <div class="lbl">Salida (tees)</div>
-    <div class="seg" id="segT"><button data-v="b">Atrás</button><button data-v="n">Normal</button><button data-v="f">Adelantada</button></div>
-    <div class="lbl">Mulligans por jugador</div>
-    <div class="seg" id="segM"><button data-v="0">Ninguno</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div>
-    <div class="lbl">Putts cortos dados</div>
-    <div class="seg" id="segG"><button data-v="0">No</button><button data-v=".6">Hasta 0,6 yd</button><button data-v="1.2">Hasta 1,2 yd</button></div>
-    <div class="lbl">Hándicap</div>
-    <div class="seg" id="segH"><button data-v="0">Sin hándicap</button><button data-v="1">Juego neto</button></div>
+  <button class="ghost" id="addP">+ Añadir jugador</button></div>
+  <div class="lsB">
+  <div class="lsr"><div class="lbl">Campo</div>
+  <div class="seg" id="segC"><button data-v="dia">Campo del día</button><button data-v="new">Campo nuevo</button></div></div>
+  <div class="lsr"><div class="lbl">Recorrido</div>
+  <div class="seg" id="segN"><button data-v="3">3 hoyos</button><button data-v="9">9 hoyos</button><button data-v="18">18 hoyos</button></div></div>
+  <div class="lsr"><div class="lbl">Dificultad<span class="lsx"> de los hoyos</span></div>
+  <div class="seg" id="segD"><button data-v="mix">Variada</button><button data-v="0">Fácil</button><button data-v="1">Medio</button><button data-v="2">Difícil</button></div></div>
+  <div class="lsr"><div class="lbl">Clima</div>
+  <div class="seg" id="segW"><button data-v="var">Variado</button><button data-v="sol">Despejado</button></div></div>
+  </div>
+  <div class="lsbar"><details class="rules"><summary><b>Reglas</b><small id="rSum"></small></summary><div class="lsrb">
+    <div class="lsr"><div class="lbl">Salida (tees)</div>
+    <div class="seg" id="segT"><button data-v="b">Atrás</button><button data-v="n">Normal</button><button data-v="f">Adelantada</button></div></div>
+    <div class="lsr"><div class="lbl">Mulligans por jugador</div>
+    <div class="seg" id="segM"><button data-v="0">Ninguno</button><button data-v="1">1</button><button data-v="2">2</button><button data-v="3">3</button></div></div>
+    <div class="lsr"><div class="lbl">Putts cortos dados</div>
+    <div class="seg" id="segG"><button data-v="0">No</button><button data-v=".6">Hasta 0,6 yd</button><button data-v="1.2">Hasta 1,2 yd</button></div></div>
+    <div class="lsr"><div class="lbl">Hándicap</div>
+    <div class="seg" id="segH"><button data-v="0">Sin hándicap</button><button data-v="1">Juego neto</button></div></div>
     <p class="note">Un mulligan repite el último golpe sin contarlo. Un putt dado cuenta un golpe más y termina el hoyo. En juego neto cada jugador recibe golpes según su hándicap en los hoyos más difíciles y gana el menor resultado neto.</p>
-  </details>
-  <button class="hit wfull" id="go">Salir al tee</button>
+  </div></details>
+  <button class="hit wfull" id="go">Salir al tee</button></div>
 </div></div>
 <div class="modal" id="mReto"><div class="card" id="retoBox"></div></div>
 <div class="modal" id="mStats"><div class="card wide" id="statBox"></div></div>
 <div class="modal" id="mSet"><div class="card">
   <div class="mhead"><button class="back" id="setX" aria-label="Volver">←</button><h2>Ajustes</h2></div>
-  <div class="lbl">Cámara durante el golpe</div>
+  <div class="lsA"><div class="lbl">Cámara durante el golpe</div>
   <div class="seg" id="sCam"><button data-v="ojos">Desde tus ojos</button><button data-v="bola">Seguir la bola</button></div>
   <div class="lbl">Recorrido del swing (cuánto mueves el ratón o el dedo)</div>
   <div class="seg" id="sSen"><button data-v="1.2">Largo</button><button data-v="1">Normal</button><button data-v=".82">Corto</button></div>
   <div class="lbl">Calidad gráfica</div>
   <div class="seg" id="sQ"><button data-v="auto">Automática</button><button data-v="0">Ahorro</button><button data-v="2">Alta</button></div>
-  <div class="lbl">Sonido</div>
+  </div><div class="lsB"><div class="lbl">Sonido</div>
   <div class="seg" id="sSnd"><button data-v="1">Sí</button><button data-v="0">No</button></div>
   <div id="vibRow"><div class="lbl">Vibración al golpear</div>
   <div class="seg" id="sVib"><button data-v="1">Sí</button><button data-v="0">No</button></div></div>
   <p class="note">Ahorro dibuja menos píxeles y detalles: va más fluido y el móvil se calienta menos. Los ajustes se guardan en este dispositivo.</p>
-  <button class="hit wfull" id="setOk">Listo</button>
+  <button class="hit wfull" id="setOk">Listo</button></div>
 </div></div>
 <div class="modal" id="mHow"><div class="card">
   <div class="mhead"><button class="back" data-to="menu" aria-label="Volver al menú">←</button><h2>Cómo se juega</h2></div>
@@ -502,19 +678,34 @@ body.sm .info{padding:6px 12px 7px}body.sm .hn b{font-size:17px}body.sm .turn{fo
     <p><b>Apunta.</b> <span class="kb">Las flechas ← → giran la dirección:</span><span class="tch">Los botones ◀ ▶ giran la dirección:</span> despacio al principio para afinar y más rápido si mantienes.</p>
     <p><b>Haz el swing.</b> <span class="kb">Mantén pulsado el ratón para agarrar el palo,</span><span class="tch">Apoya el dedo en la pantalla para agarrar el palo,</span> llévalo a la derecha (backswing) y vuelve rápido hacia la izquierda por la misma línea. Más backswing y más velocidad, más distancia. La marca blanca es el backswing completo.</p>
     <p><b>Golpea bien.</b> Si vuelves por encima o por debajo de la línea le pegas fino o pesado; si vuelves torcido sale con efecto (slice o hook). Si bajas lento, sale corta y baja.</p>
-    <p><b>Mira el hoyo.</b> <span class="kb">Mantén Shift</span><span class="tch">Mantén «Mirar al hoyo»</span> para levantar la cabeza, pero suéltalo antes de golpear: con la cabeza arriba el golpe sale mal.</p>
+    <p><b>Mira el hoyo.</b> <span class="kb">Mantén Shift</span><span class="tch">Mantén el botón del ojo</span> para levantar la cabeza, pero suéltalo antes de golpear: con la cabeza arriba el golpe sale mal.</p>
     <p><b>Mide con el visor.</b> <span class="kb">La tecla R</span><span class="tch">El botón del visor</span> te lo lleva al ojo: arrastra para apuntar y lee las yardas en línea recta hasta lo que quede dentro del círculo. Si el círculo pasa por la bandera y nada la tapa, se engancha. Solo en tu turno: antes de golpear, o en el carrito si está parado.</p>
-    <p><b>El carrito.</b> Cada jugador tiene el suyo, aparcado junto al tee; la salida se juega a pie. Si tu bola queda lejos, vas en carrito: <span class="kb">W o ↑ acelera, S o ↓ frena y, ya parado, da marcha atrás; A D o ← → giran</span><span class="tch">◀ ▶ giran; Acelerar; Freno, que ya parado da marcha atrás</span>. La flecha amarilla de la pantalla del salpicadero apunta a tu bola. «Ir a la bola» conduce solo; cerca de la bola, «Bajar del carrito».</p>
+    <p><b>El carrito.</b> Hay uno para todos, de cuatro plazas, aparcado junto al tee; la salida se juega a pie. Si tu bola queda lejos, conduces tú y los demás viajan sentados; si queda a menos de 30 yd, vas a pie. Con el carrito junto al green también, aunque la bola esté al otro lado. <span class="kb">W o ↑ acelera, S o ↓ frena y, ya parado, da marcha atrás; A D o ← → giran</span><span class="tch">◀ ▶ giran; Acelerar; Freno, que ya parado da marcha atrás</span>. El mapa del salpicadero y la línea azul del césped te llevan a tu bola. El botón de la flecha y la bola conduce solo; cerca de la bola, ese mismo botón te baja del carrito.</p>
     <p><b>La tarjeta.</b> Es una libreta: a la izquierda el mapa del hoyo con tu bola, que parpadea, y a la derecha los golpes de todos.</p>
     <p><b>En el green.</b> La etiqueta del hoyo dice si el putt va cuesta arriba o abajo y hacia dónde cae. La vista del green (G) muestra la cuadrícula y flechas que apuntan cuesta abajo. En el putt, poco backswing da mucha precisión. La distancia ya no sale en pantalla durante la vuelta: mídela con el visor. En el campo de práctica sí sale.</p>
     <p><b>Reglas.</b> Agua: un golpe de penalización y dropas junto al obstáculo. Fuera de límites: un golpe y repites desde el mismo sitio. Como mucho par + 5 por hoyo. En «Nueva vuelta → Reglas» eliges la salida, mulligans, putts dados y juego con hándicap.</p>
+    <h3>Política de privacidad</h3>
+    <p>Hoyo 19 no recoge tus datos ni los envía a nadie, y no tiene anuncios. Tus cuentas, tus vueltas y tus ajustes se guardan solo en este dispositivo. Para borrarlos, usa «Borrar cuenta» en «Mis estadísticas», o borra los datos de la app o del sitio. La app de Android no se conecta a internet; si tienes activada la copia de seguridad del teléfono, Android puede incluirlos en ella. La versión web se sirve desde Netlify, que puede registrar datos técnicos de la visita, como la dirección IP. Responsable y contacto: el proyecto Yesid-cib/hoyo19, en GitHub.</p>
+    <h3>Créditos</h3>
+    <p>Three.js, con licencia MIT. Fuentes Sora, Inter, Barlow Condensed y Caveat, con licencia SIL Open Font. Efectos de sonido de Pixabay: u_q2hb2391vb, PWLPL, donrain y freesound_community. Canciones creadas con Producer.ai.</p>
   </div>
   <button class="hit wfull" data-to="menu">Entendido</button>
 </div></div>
+<div class="modal" id="mIns"><div class="card wide">
+  <div class="mhead"><button class="back" data-to="menu" aria-label="Volver al menú">←</button><h2>Instalar</h2><a class="lnk" href="https://github.com/Yesid-cib/hoyo19#instalar" target="_blank" rel="noopener">Guía paso a paso</a></div>
+  <div class="ins">
+    <section><h3>Android</h3>
+      <a class="hit" href="https://github.com/Yesid-cib/hoyo19/releases/latest/download/Hoyo19.apk">Descargar la app</a>
+      <ol><li>Abre el archivo y deja que el navegador instale apps.</li><li>Si Play Protect dice que no la conoce, elige analizarla.</li></ol></section>
+    <section><h3>iPhone y iPad</h3>
+      <ol><li>Abre esta página en Safari.</li><li>Toca Compartir y luego «Agregar a Inicio».</li><li>Ábrela una vez con internet. Después funciona sin conexión.</li></ol>
+      <p class="note">Crea la cuenta ya dentro: la app instalada no ve los datos de Safari.</p></section>
+  </div>
+</div></div>
 <div class="modal" id="mEnd"><div class="card" id="endBox"></div></div>
-<div class="modal hnd" id="mCard" aria-label="Tarjeta"><div class="nbw"><div class="nb out" id="nb"><div class="pg rt"><div class="pc" id="cardT"></div><i class="rib"></i><div class="tabs"><button type="button" id="cClose">Volver</button><button type="button" id="cSet">Ajustes</button><button type="button" id="cMenu">Menú</button></div></div><div class="leaf"><div class="face fr"><div class="cov"><div class="emb">H19</div><div class="sub">TARJETA</div><div class="band"></div></div></div><div class="face bk"><div class="pg lt"><div class="mh" id="nbMh"></div><div class="mapw"><canvas id="nbMap"></canvas><i class="ball" id="nbBall"></i></div></div></div></div><div class="hand hR body"><svg viewBox="0 0 130 180"><path class="skin" d="M22 70C18 40 30 14 58 8C88 2 114 16 118 46C122 76 116 104 108 122L30 128C24 110 23 90 22 70Z"/><path class="slv" d="M28 122L110 116L130 180H10Z"/><path class="cuf" d="M27 118L111 112L113 128L26 134Z"/></svg></div><div class="hand hR thumb"><svg viewBox="0 0 50 38"><path class="skin" d="M50 38C44 31 33 25 21 18C12 13 5 9 6 5C7 1 13-.5 19 2C30 7 42 14 50 22Z"/><path class="nail" d="M8 5.2C9 2.4 13 2 16 3.4C18 4.8 17.5 7.8 15 8.4C12 9 8.5 7.8 8 5.2Z"/><path class="crs" d="M28 10.5C30.5 13 31.5 16 31 19"/></svg></div><div class="hand hL body"><svg viewBox="0 0 130 180"><g transform="translate(130 0) scale(-1 1)"><path class="glv" d="M22 70C18 40 30 14 58 8C88 2 114 16 118 46C122 76 116 104 108 122L30 128C24 110 23 90 22 70Z"/><path class="glvt" d="M52 96L100 92L102 108L54 112Z"/><path class="slv" d="M28 122L110 116L130 180H10Z"/><path class="cuf" d="M27 118L111 112L113 128L26 134Z"/></g></svg></div><div class="hand hL thumb"><svg viewBox="0 0 50 38"><g transform="translate(50 0) scale(-1 1)"><path class="glv" d="M50 38C44 31 33 25 21 18C12 13 5 9 6 5C7 1 13-.5 19 2C30 7 42 14 50 22Z"/><path class="crs" d="M28 10.5C30.5 13 31.5 16 31 19"/><path class="sem" d="M9 6.5C20 12 33 19 48 30"/></g></svg></div></div></div></div>
+<div class="modal" id="mCard" aria-label="Tarjeta"><div class="nbw"><div class="nb out" id="nb"><div class="pg rt"><div class="pc" id="cardT"></div><i class="rib"></i><div class="tabs"><button type="button" id="cClose">Volver</button><button type="button" id="cSet">Ajustes</button><button type="button" id="cMenu">Menú</button></div></div><div class="leaf"><div class="face fr"><div class="cov"><div class="emb">H19</div><div class="sub">TARJETA</div><div class="band"></div></div></div><div class="face bk"><div class="pg lt"><div class="mh" id="nbMh"></div><div class="mapw"><canvas id="nbMap"></canvas><i class="ball" id="nbBall"></i></div></div></div></div></div></div></div>
 <input type="file" id="impF" accept=".json,application/json" hidden>
-<div class="modal" id="mZone"><div class="card"><h2>Campo de práctica</h2><p>¿Qué quieres practicar?</p><div class="zl" id="zList"></div><div class="acts"><button class="sec" id="zWx">Clima</button><button class="sec" id="zMenu">Menú principal</button><button class="hit" id="zClose">Seguir</button></div></div></div>
+<div class="modal" id="mZone"><div class="card"><div class="zhead"><h2>Campo de práctica</h2><p>¿Qué quieres practicar?</p></div><div class="zl" id="zList"></div><div class="acts"><button class="sec" id="zWx">Clima</button><button class="sec" id="zMenu">Menú principal</button><button class="hit" id="zClose">Seguir</button></div></div></div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -526,6 +717,8 @@ else{
 const cv=$('c'),stage=$('stage');
 let W=innerWidth,H=innerHeight,ROT=false,FW=0,FH=0;
 /* a phone held upright plays on its side: during a round the stage is drawn turned a quarter, so the course is always seen in landscape */
+/* the web's host may keep its badge in the bottom right corner of the screen (web.js) */
+const nfb=()=>document.body.classList.contains('nfb');
 function fit(){const r=TOUCH&&innerHeight>innerWidth&&!!S&&S.phase!=='start',w=r?innerHeight:innerWidth,h=r?innerWidth:innerHeight;
  if(r===ROT&&w===FW&&h===FH)return false;ROT=r;FW=w;FH=h;document.body.classList.toggle('rot',r);
  stage.style.width=w+'px';stage.style.height=h+'px';stage.style.transform=r?`translate(${innerWidth}px,0) rotate(90deg)`:'';
@@ -1162,7 +1355,7 @@ function shotDone(kind){const s=S.shot,p=cur(),hs=!S.practice&&p.hs&&p.hs[S.hi];
 /* a mulligan: the last stroke is played again without counting, from where it was played */
 const mullOK=()=>{const m=S&&S.mull,p=m&&S.players[m.pi];return!!(p&&S.rules&&!S.practice&&!S.reto&&m.hi===S.hi&&p.mull>0&&(S.phase==='aim'||S.phase==='wait'||S.phase==='cart'&&!CT.moved)&&!fx&&!grip)};
 function useMull(){if(!mullOK())return;const m=S.mull,p=S.players[m.pi],left=p.mull-1;
- Object.assign(p,JSON.parse(m.snap));p.mull=left;S.mull=null;S.cur=m.pi;S.shot=null;CT.on=false;CT.auto=null;CT.v=0;
+ Object.assign(p,JSON.parse(m.snap));delete p.ct;p.mull=left;S.mull=null;S.cur=m.pi;S.shot=null;CT.on=false;CT.auto=null;CT.v=0;
  S.phase='aim';sw.st='idle';sw.a=0;sw.r=0;trail.visible=false;setClub(m.club);S.aimA=m.aimA;S.aimP=m.aimP;
  toast(`Mulligan: ${p.name} repite el golpe${left?` (${left===1?'queda 1':'quedan '+left})`:''}`);tone(520,.08,'sine',.1);hud()}
 /* the read of a putt: the ball is rolled on the real green until it stops a little past the hole, so the strength that suits the slope is known,
@@ -1199,6 +1392,9 @@ const renderer=new THREE.WebGLRenderer({canvas:cv,antialias:true,powerPreference
 renderer.outputEncoding=THREE.sRGBEncoding;renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.BasicShadowMap;renderer.setClearColor(0x000000,1);
 const scene=new THREE.Scene(),camera=new THREE.PerspectiveCamera(62,W/H,.05,2200);
 scene.fog=new THREE.Fog(0xdcefff,170,950);
+/* the game updates the matrices itself just before each draw (frame, aside, warm), so that it can first compare what casts a shadow:
+   the sun's shadow map is drawn again only when that changed (shadowCheck) */
+renderer.shadowMap.autoUpdate=false;scene.autoUpdate=false;
 /* picture quality: QL is the detail (2 high, 1 medium, 0 low) and QR the cap on the pixel ratio. Phones start at medium; tuneQ steps both down while frames come too slowly */
 const TOUCH=matchMedia('(pointer:coarse)').matches,PRC=[.8,1,1.35,1.75];let QL=PREF.q==='0'?0:PREF.q==='2'?2:TOUCH?1:2,QR=PREF.q==='0'?1:PREF.q==='2'?3:TOUCH?2:3,LOWQ=PREF.q==='0'||TOUCH&&PREF.q!=='2';
 /* below 30 fps is enough while nothing moves: on phones, and in Ahorro, idle frames are skipped */
@@ -1321,7 +1517,7 @@ const hills=new THREE.Mesh(new THREE.BufferGeometry(),new THREE.ShaderMaterial({
   if(i<n){const k=b+i*2;I.push(k,k+1,k+2,k+1,k+3,k+2)}}});
  const g=hills.geometry;g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('aK',new THREE.Float32BufferAttribute(K,2));g.setIndex(I);hills.frustumCulled=false;scene.add(hills)}
 /* layer 2 holds what shades the course and layer 3 what a pond reflects */
-for(const o of[sky,hills,hemi,sun])o.layers.enable(3);
+for(const o of[sky,hills,hemi,sun])o.layers.enable(3);for(const o of[hemi,sun])o.layers.enable(5);
 /* rain: a box of falling streaks that follows the camera; storms add lightning and thunder */
 const RN=1300,rainA=new Float32Array(RN*6),rdx=new Float32Array(RN),rdy=new Float32Array(RN),rdz=new Float32Array(RN),rainG=new THREE.BufferGeometry();
 rainG.setAttribute('position',new THREE.BufferAttribute(rainA,3));
@@ -1343,7 +1539,7 @@ function syncWeather(dt){
   for(let i=0;i<n;i++){let y=rdy[i]-v*dt;if(y<0){y+=34;rdx[i]=(rnd()-.5)*70;rdz[i]=(rnd()-.5)*70}rdy[i]=y;
    const x=rdx[i],z=rdz[i],o=i*6;rainA[o]=x;rainA[o+1]=y-16;rainA[o+2]=z;rainA[o+3]=x-sx;rainA[o+4]=y-14.5;rainA[o+5]=z-sz}
   rainG.attributes.position.needsUpdate=true;rain.position.copy(camera.position)}
- if(w.storm&&!reduce){if((ltT-=dt)<=0){flash=1;ltT=5+rnd()*10;setTimeout(()=>{tone(58,1.4,'sawtooth',.1);tone(40,1.8,'triangle',.16)},350+rnd()*1400)}
+ if(w.storm&&!reduce){if((ltT-=dt)<=0){flash=1;ltT=5+rnd()*10;thunder(.35+rnd()*1.4)}
   flash=Math.max(0,flash-dt*3);const k=flash*flash*(.7+.3*Math.sin(performance.now()*.07));hemi.intensity=w.hemi[2]*(1+k*2.4);U.uHemiS.value.copy(hemi0).multiplyScalar(1+k*2.4);SK.uFl.value=k}else SK.uFl.value=0;
  if(!reduce){const c=SK.uCo.value,k=(.0011+wk*.00013)*dt;c.x=(c.x-Math.cos(h.wind.a)*k)%1;c.y=(c.y-Math.sin(h.wind.a)*k)%1}}
 
@@ -1369,8 +1565,8 @@ ${GL_SHADOW}
 float ln(float d,float w,float a){return 1.-smoothstep(w-a,w+a,abs(d));}
 void main(){
  vec3 E=cameraPosition-vW;float dc=length(E),k=floor(vQ.x+.5);
- /* seen through the player's own eyes: no head or torso, and nothing right in front of the lens */
- if(uFP>.5&&(dc<.2||k<.5||k==3.||k==4.||k==7.||k==8.||uFP>1.5&&(k==2.||k==6.)))discard;
+ /* seen through the player's own eyes (uFP): no head or torso, and nothing right in front of the lens; in the cart (2, 4) no legs; with the hands full (3, 4) no arms */
+ if(uFP>.5&&(dc<.2||k<.5||k==3.||k==4.||k==7.||k==8.||mod(uFP,2.)<.5&&(k==2.||k==6.)||uFP>2.5&&k==1.))discard;
  vec3 V=E/dc,N=normalize(vN),c=vC;if(!gl_FrontFacing)N=-N;
  float u=vQ.y,x=vQ.z,z=vQ.w,g=.04,cloth=0.,au=fwidth(u)*.8+1e-4,ax=fwidth(x)*.8+1e-4;
  if(k<.5){cloth=1.;
@@ -1491,7 +1687,7 @@ const TUBES=[
  {part:1,seg:28,L:.345,rows:[...SLEEVE,...ARM,[1.76,.034,0,'k'],[1.755,.0395,0,'g'],[1.775,.0415,0,'g'],[1.83,.0405,0,'g'],[1.87,.0395,0,'g'],...ball(2,.05,.345,'g',.92,9)]},
  {part:1,seg:28,L:.345,rows:[...SLEEVE,...ARM,[1.8,.0328,0,'k'],[1.88,.0312,0,'k'],...ball(2,.048,.345,'k',.72,9)]},
  ...[0,1].map(()=>({part:2,seg:22,L:.475,rows:[[-.02,.002,0,'p'],[-.015,.04,0,'p'],[.02,.073,0,'p'],[.1,.0865,0,'p'],[.25,.0885,0,'p'],[.5,.0825,0,'p'],[.75,.0755,0,'p'],[.92,.072,0,'p'],[1,.0715,0,'p'],[1.08,.0705,0,'p'],[1.25,.0685,0,'p'],[1.5,.0645,0,'p'],[1.75,.0615,0,'p'],[1.87,.0615,0,'p'],[1.94,.064,0,'p'],[2.0,.0665,0,'p'],[2.006,.0635,0,'p'],[1.97,.054,0,'p'],[1.9,.047,0,'p']]}))];
-{let v=0;for(const t of TUBES){const R=t.rows,n=R.length;t.v0=v;v+=n*(t.seg+1);t.cs=[...Array(t.seg+1)].map((_,j)=>[Math.cos(j/t.seg*6.28319),Math.sin(j/t.seg*6.28319)]);
+{let v=0,x=0;for(const t of TUBES){const R=t.rows,n=R.length;t.v0=v;v+=n*(t.seg+1);t.i0=x;x+=t.in=(n-1)*t.seg*6;t.cs=[...Array(t.seg+1)].map((_,j)=>[Math.cos(j/t.seg*6.28319),Math.sin(j/t.seg*6.28319)]);
  t.nr=[];t.nt=[];R.forEach((q,i)=>{if(!q[2])q[2]=q[1];const a=R[Math.max(0,i-1)],b=R[Math.min(n-1,i+1)],ds=(b[0]-a[0])*t.L,dr=b[1]-a[1],l=Math.hypot(ds,dr)||1;t.nr.push(ds/l);t.nt.push(-dr/l)})}TUBES.n=v}
 const BODYI=(()=>{const I=[];for(const t of TUBES)for(let i=0;i<t.rows.length-1;i++)for(let j=0;j<t.seg;j++){const a=t.v0+i*(t.seg+1)+j,c=a+t.seg+1;I.push(a,a+1,c,a+1,c+1,c)}return new THREE.Uint16BufferAttribute(I,1)})();
 const BODYQ=(()=>{const Q=[];for(const t of TUBES)for(const q of t.rows)for(const[c,s]of t.cs)Q.push(t.part,q[0],c,-s);return new THREE.Float32BufferAttribute(Q,4)})();
@@ -1548,10 +1744,39 @@ function makeGolfer(i){
  geo.setAttribute('position',dyn(pos));geo.setAttribute('normal',dyn(nor));geo.setAttribute('aC',new THREE.Float32BufferAttribute(C,3));geo.setAttribute('aQ',BODYQ);geo.setIndex(BODYI);
  /* drawn before the ground, which then skips what they cover */
  const add=ge=>{const o=new THREE.Mesh(ge,SOL);o.frustumCulled=false;o.castShadow=true;o.renderOrder=-1;root.add(o);return o},body=add(geo),head=add(headGeo(i)),sg=shoeGeo(i),feet=[add(sg),add(sg)];
- const clubs=CLUBM.map(t=>{const k=t.clone();k.visible=false;k.traverse(o=>{o.castShadow=!o.userData.dec});root.add(k);return k});
- const sh=new THREE.Mesh(blobG,blobM.clone());sh.renderOrder=1;root.add(sh);
+ root.name='golfista'+i;body.name='cuerpo';head.name='cabeza';
+ const hold=new THREE.Group(),clubs=CLUBM.map(t=>{const k=t.clone();k.visible=false;k.traverse(o=>{o.castShadow=!o.userData.dec});hold.add(k);return k});root.add(hold);
+ hold.name='palos';const sh=new THREE.Mesh(blobG,blobM.clone());sh.renderOrder=1;root.add(sh);
  const lm=laidM(),laid=[[body,geo],[head,head.geometry],[feet[0],sg],[feet[1],sg],[clubs[PT],PTG]].map(([o,ge])=>{const s=new THREE.Mesh(ge,lm);s.frustumCulled=false;s.renderOrder=1;s.visible=false;o.add(s);return s});
- return{root,body,head,feet,clubs,sh,laid,lm,pos,nor,geo,ci:0,see(fp){const m=fp?SOLF:SOL;if(body.material!==m)for(const o of[body,head,...feet])o.material=m}}}
+ return{root,body,head,feet,clubs,sh,laid,lm,pos,nor,geo,ci:0,seat:-1,see(fp){const m=fp?SOLF:SOL;if(body.material!==m)for(const o of[body,head,...feet])o.material=m;hold.visible=!(fp&&handsFull())}}}
+/* the card and the rangefinder take both hands: whoever looks from their own eyes has let go of the club or the wheel */
+const handsFull=()=>VIS.on||document.body.classList.contains('nbo');
+/* the hands that hold them are the golfer's own arms (glove, skin and the player's sleeve), drawn by themselves into a picture, once for each player and
+   side. HP: r, the ball of the hand as it is seen, in px of the page (the picture has the pixels of the screen); w, h, the size of the picture and c, the
+   centre of the ball from its corner, all in balls (the CSS of .hand has the same numbers); K, S, the elbow and the shoulder from the ball, in yards: the
+   arm comes down, out and towards whoever looks, D away.
+   The light is that of a clear day, from above on the left, whatever the weather */
+const HANDS=[],HP={r:36,w:10.5,h:6.9,c:1.35,K:[.1027,-.0856,.318],S:[.3048,-.2877,.5201],D:1.6};
+function handPic(i,side){
+ const D=HP.D,r=Math.round(HP.r*clamp(devicePixelRatio||1,1,2.7)),w=Math.round(HP.w*r),h=Math.round(HP.h*r),s=side?1:-1,t=TUBES[2+side],ge=G[i].geo.clone(),at=q=>new THREE.Vector3(s*q[0],300+q[1],q[2]);
+ limb({pos:ge.attributes.position.array,nor:ge.attributes.normal.array},t,at(HP.S),at(HP.K),at([0,0,0]),new THREE.Vector3(s*.5,-1,-.25),.24);ge.setDrawRange(t.i0,t.in);
+ const m=new THREE.Mesh(ge,SOL),c=new THREE.PerspectiveCamera(),n=.6,k=.05*n/D,a=HP.c*k,b=(HP.w-HP.c)*k;m.frustumCulled=false;m.layers.set(5);c.layers.set(5);
+ c.position.set(0,300,D);c.projectionMatrix.makePerspective(side?-a:-b,side?b:a,a,(HP.c-h/r)*k,n,4);
+ const rt=new(renderer.capabilities.isWebGL2?THREE.WebGLMultisampleRenderTarget:THREE.WebGLRenderTarget)(w,h,{encoding:THREE.sRGBEncoding}),px=new Uint8Array(w*h*4);
+ const day=WX.sol,L=(q,f)=>LC(q).multiplyScalar(f),lit={uSun:new THREE.Vector3(-.35,.8,.6).normalize(),uSunC:L(day.sun[0],.7*day.sun[1]),uHemiS:L(day.hemi[0],day.hemi[2]),uHemiG:L('#b9a98c',day.hemi[2]),uTS:null,uWet:0},was={};
+ const sm=renderer.shadowMap,nu=sm.needsUpdate,cc=renderer.getClearColor(new THREE.Color()),ca=renderer.getClearAlpha();
+ for(const q in lit){was[q]=U[q].value;U[q].value=lit[q]}sm.needsUpdate=false;renderer.setClearColor(0,0);scene.add(m);
+ try{aside(()=>{renderer.setRenderTarget(rt);renderer.render(scene,c);renderer.readRenderTargetPixels(rt,0,0,w,h,px)})}
+ finally{for(const q in was)U[q].value=was[q];sm.needsUpdate=nu;renderer.setClearColor(cc,ca);scene.remove(m);ge.dispose();rt.dispose()}
+ /* the rows come from the bottom up and the edges already mixed with the empty background */
+ const e=cnv(w,h),x=e.getContext('2d'),o=x.createImageData(w,h),d=o.data;
+ for(let y=0,p=0;y<h;y++)for(let q=(h-1-y)*w*4,z=q+w*4;q<z;q+=4,p+=4){const f=px[p+3];if(!f)continue;for(let j=0;j<3;j++)d[q+j]=px[p+j]*255/f;d[q+3]=f}
+ x.putImageData(o,0,0);
+ /* behind it, the shadow the hand leaves on what it holds */
+ const cx=(side?HP.c:HP.w-HP.c)*r+.08*r,cy=(HP.c+.12)*r,g=x.createRadialGradient(cx,cy,.75*r,cx,cy,1.22*r);g.addColorStop(0,'rgba(24,20,10,.5)');g.addColorStop(1,'rgba(24,20,10,0)');
+ x.globalCompositeOperation='destination-over';x.fillStyle=g;x.fillRect(cx-1.3*r,cy-1.3*r,2.6*r,2.6*r);e.className='hand '+(side?'hR':'hL');return e}
+/* puts the hands of whoever plays on el, which is what they hold */
+function grasp(el){const i=S.cur,H=HANDS[i]||(HANDS[i]=[handPic(i,0),handPic(i,1)]);for(const o of el.querySelectorAll('.hand'))o.remove();el.append(...H)}
 /* soft dark spot under whatever stands on the ground */
 const blobG=new THREE.PlaneGeometry(2,2).rotateX(-Math.PI/2),blobM=(()=>{const c=cnv(64),g=c.getContext('2d'),q=g.createRadialGradient(32,32,0,32,32,32);q.addColorStop(0,'rgba(0,0,0,1)');q.addColorStop(.35,'rgba(0,0,0,.62)');q.addColorStop(1,'rgba(0,0,0,0)');g.fillStyle=q;g.fillRect(0,0,64,64);
  return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),color:0x06140a,transparent:true,opacity:.4,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})})();
@@ -1606,7 +1831,15 @@ function foot(o,ank,P,F,T,side,yaw,up){
  _z.copy(_d).multiplyScalar(c).addScaledVector(UP,-s);_y.copy(UP).multiplyScalar(c).addScaledVector(_d,s);_x.crossVectors(_y,_z);_m.makeBasis(_x,_y,_z);o.quaternion.setFromRotationMatrix(_m);o.position.copy(ank)}
 /* a = arm angle in the swing plane (+ backswing, - follow-through); r blends into a relaxed stance facing the target */
 const _qb=new THREE.Quaternion(),_u=V(),_w=V();
+/* a golfer's pose is worked out again only when something it depends on has changed since the last time: the stance, the swing,
+   where the golfer looks, the club or the hole. g.pk keeps those numbers, g.pHd the head that pose returned; g.pHd=null forces the next pose */
+let pkA=null,pkI=0,pkS=true;
+const pk=v=>{if(pkA[pkI]!==v){pkA[pkI]=v;pkS=false}pkI++};
+function poseSame(g,ad,a,gaze,r){pkA=g.pk||(g.pk=new Float64Array(26).fill(NaN));pkI=0;pkS=!!g.pHd&&g.pkH===hgrid;g.pkH=hgrid;pk(g.free?NaN:0);
+ const{P,F,T,H0,q0}=ad;pk(g.ci);pk(a||0);pk(r||0);pk(ad.phi);pk(ad.putt?1:0);pk(ad.sw||0);pk(P.x);pk(P.y);pk(P.z);pk(F.x);pk(F.y);pk(F.z);pk(T.x);pk(T.y);pk(T.z);
+ pk(H0.x);pk(H0.y);pk(H0.z);pk(q0.x);pk(q0.y);pk(q0.z);pk(q0.w);pk(gaze.x);pk(gaze.y);pk(gaze.z);return pkS}
 function pose(g,ad,a,gaze,r){
+ if(poseSame(g,ad,a,gaze,r)){g.root.visible=g.sh.visible=g.head.visible=true;return g.pHd}
  const{P,F,T,H0,q0,putt}=ad,e=r?r*r*(3-2*r):0,phi=ad.phi+(.07-ad.phi)*e;
  const beta=putt?0:a>0?Math.min(a*.68,1.55):a*.45,psi=(putt?-a*.12:-clamp(a*.48,-1.45,1.05))*(1-e)+1.3*e;
  A.s.copy(UP).multiplyScalar(Math.cos(phi)).addScaledVector(F,Math.sin(phi));
@@ -1627,9 +1860,11 @@ function pose(g,ad,a,gaze,r){
   _u.copy(A.z).multiplyScalar(-.3).sub(UP);
   _w.copy(_u).addScaledVector(A.x,.35);A.pl.lerp(_w,e);_w.copy(_u).addScaledVector(A.x,-.35);A.pr.lerp(_w,e)}
  A.D.set(0,-1,0).applyQuaternion(_qa);
- g.clubs.forEach((k,i)=>{k.visible=i===g.ci});
+ g.clubs.forEach((k,i)=>{k.visible=!g.free&&i===g.ci});
  const k=g.clubs[g.ci];k.position.copy(A.Hn);k.quaternion.copy(_qa);
  A.lh.copy(A.Hn).addScaledVector(A.D,-.012);A.rh.copy(A.Hn).addScaledVector(A.D,.078);
+ /* free hands (g.free: where each hand goes) for someone who is not holding the club */
+ if(g.free){A.lh.copy(g.free.lh);A.rh.copy(g.free.rh)}
  ik(A.Ls,A.lh,.35,.34,A.pl,A.le);ik(A.Rs,A.rh,.35,.34,A.pr,A.re);
  /* from the waist down: the hips follow the chest by less going back and by more coming through, the weight moves with them, and the right heel comes up in the finish */
  const sw=ad.sw,ps=psi*(psi>0?.82:.42),fin=putt?0:sstep(.35,1.6,-a),up=fin*(1-.45*e),mv=putt?0:a>0?-.03*Math.min(1,a/1.6):.07*fin;
@@ -1641,14 +1876,17 @@ function pose(g,ad,a,gaze,r){
  trunk(g,TUBES[0]);trunk(g,TUBES[1]);limb(g,TUBES[2],A.Ls,A.le,A.lh,A.pl,.24);limb(g,TUBES[3],A.Rs,A.re,A.rh,A.pr,.24);limb(g,TUBES[4],A.lp,A.lk,A.la,A.kl,.2);limb(g,TUBES[5],A.rp,A.rk,A.ra,A.kr,.2);
  g.geo.attributes.position.needsUpdate=g.geo.attributes.normal.needsUpdate=true;
  g.sh.visible=g.head.visible=true;g.sh.position.set(P.x,hAt(P.x,P.z)+.02,P.z);g.sh.scale.set(sw+.34,1,.36);g.sh.rotation.y=-Math.atan2(T.z,T.x);
- g.head.position.copy(A.Hd);g.head.lookAt(gaze);g.root.visible=true;return A.Hd}
+ g.head.position.copy(A.Hd);g.head.lookAt(gaze);g.root.visible=true;(g.pHd||(g.pHd=V())).copy(A.Hd);return A.Hd}
 
-/* ---------- golf carts: one for each player, parked beside the tee. After a shot that goes far you drive yours to the ball; the screen on the dash points at it ---------- */
-const KY=1/.9144,CDRV=.26,CWB=1.6*KY,CWX=.56*KY,CWZ=.8*KY,CWR=.22*KY,WALK=30,CV=10,CACC=4.5,CBRK=10,CDRAG=2.2,CREV=3.5;
-const CT={on:false,v:0,st:0,seated:false,moved:false,auto:null,rv:0,hit:0,rExit:15,near:false};
+/* ---------- the golf cart: one for the whole group, parked beside each tee. After a shot that goes far, whoever plays next drives it to their ball, led by the map on the dash and a blue line on the grass ---------- */
+const KY=1/.9144,CDRV=.26,CZF=.5,CROW=1,CAX=1.3,CWB=2*CAX*KY,CWX=.56*KY,CWZ=CAX*KY,CWR=.22*KY,WALK=30,CV=10,CACC=4.5,CBRK=10,CDRAG=2.2,CREV=3.5;
+const CT={on:false,v:0,st:0,seated:false,moved:false,auto:null,rv:0,hit:0,rExit:15,near:false,pax:[]};
 const wrapA=a=>Math.atan2(Math.sin(a),Math.cos(a)),Q12=g=>()=>[12,g,0,0],Q13=()=>[13,0,0,0];
-/* in metres, in the cart's own frame (+x the driver's left, +y up, +z ahead): the eye, and the steering column rising from the dash to a wheel that faces the driver */
-const CEYE=new THREE.Vector3(CDRV,1.44,-.4),CWC=new THREE.Vector3(CDRV,1,.24),CCB=new THREE.Vector3(CDRV,.8,.5),CWN=new THREE.Vector3().subVectors(CWC,CCB).normalize(),CWU=UP.clone().addScaledVector(CWN,-CWN.y).normalize();
+/* in metres, in the cart's own frame (+x the driver's left, +y up, +z ahead, the origin halfway between the axles): the eye, and the
+   steering column rising from the dash to a wheel that faces the driver. The seats, by [x, z of the hips]: the driver ahead on the left,
+   then the passengers in player order, ahead on the right and behind on the left and the right */
+const SEATS=[[CDRV,CZF-.41],[-CDRV,CZF-.41],[CDRV,CZF-.41-CROW],[-CDRV,CZF-.41-CROW]];
+const CEYE=new THREE.Vector3(CDRV,1.44,CZF-.4),CWC=new THREE.Vector3(CDRV,1,CZF+.24),CCB=new THREE.Vector3(CDRV,.8,CZF+.5),CWN=new THREE.Vector3().subVectors(CWC,CCB).normalize(),CWU=UP.clone().addScaledVector(CWN,-CWN.y).normalize();
 /* a side outline [[z,y],...] pushed across the width of the cart; a box with rounded edges; a rod from a to b */
 function cProf(pts,w,bev){const s=new THREE.Shape();s.moveTo(pts[0][0],pts[0][1]);for(let i=1;i<pts.length;i++)s.lineTo(pts[i][0],pts[i][1]);
  const g=new THREE.ExtrudeGeometry(s,{depth:w-2*bev,bevelEnabled:true,bevelThickness:bev,bevelSize:bev*.5,bevelSegments:4,curveSegments:8});g.rotateY(-Math.PI/2);g.translate((w-2*bev)/2,0,0);return g}
@@ -1663,71 +1901,102 @@ const CWHG=(()=>{const K=kit(),R=Math.PI/2;
  for(const s of[-1,1]){K.add(new THREE.CylinderGeometry(.035,.035,.012,12),'#5d636a',Q12(.5),mat4(s*.091,0,0,1,1,1,0,0,R));
   for(let k=0;k<5;k++){const t=k/5*Math.PI*2;K.add(new THREE.BoxGeometry(.008,.1,.022),'#7c838b',Q12(.6),mat4(s*.09,.055*Math.cos(t),.055*Math.sin(t),1,1,1,t,0,0))}}
  return K.done()})();
-/* the yellow arrow on the dash screen, with a black edge; up on the screen is straight ahead */
-const CARW=(()=>{const s=new THREE.Shape();s.moveTo(0,.068);s.lineTo(.042,.018);s.lineTo(.015,.018);s.lineTo(.015,-.058);s.lineTo(-.015,-.058);s.lineTo(-.015,.018);s.lineTo(-.042,.018);s.lineTo(0,.068);
- const g=new THREE.ShapeGeometry(s),K=kit();K.add(g,'#111111',Q13,mat4(0,-.004,0,1.22));K.add(g,'#ffd23f',Q13,mat4(0,0,.001,1));return K.done()})();
+/* the map on the dash, drawn on a small canvas about 10 times a second while the cart moves: the hole turns under the cart, which stays
+   at the bottom, pointing up, with the way to the ball in blue. path: the way, n its version, pt when it was worked out; base: the hole
+   seen from above, drawn once; t and k: when it was last drawn, and what it showed */
+const MAPS={cv:cnv(256,160),tex:null,t:0,k:'',n:0,path:null,pt:0,base:null,hole:null},RADIO={on:false,i:0,cv:cnv(256,72),tex:null,
+ songs:[{name:'Que Suba La Marea',f:'que-suba-la-marea.ogg'},{name:'Vieja Escuela',f:'vieja-escuela.ogg'},{name:'Playa y Rumba',f:'playa-y-rumba.ogg'},{name:'Fuego en la Disco',f:'fuego-en-la-disco.ogg'},{name:'Golfito Alegre',f:'golfito-alegre.ogg'}]};
+for(const o of[MAPS,RADIO]){o.tex=new THREE.CanvasTexture(o.cv);o.tex.encoding=THREE.sRGBEncoding;o.tex.generateMipmaps=false;o.tex.minFilter=THREE.LinearFilter}
+/* the side mirrors share one picture, half each: what a camera behind the bags sees looking back, small and about 10 times a second
+   (mirrorTick). With no ride on, and always in Ahorro, they show a still one: sky over grass */
+const MIR={rt:new THREE.WebGLRenderTarget(256,128,{encoding:THREE.sRGBEncoding}),cam:new THREE.PerspectiveCamera(26,3.2,.8,2200),t:0,deco:null,mat:null};
+MIR.rt.texture.name='espejos';
+{const c=cnv(64,32),x=c.getContext('2d'),a=x.createLinearGradient(0,0,0,32);for(const[k,q]of[[0,'#8fc0ea'],[.45,'#e3f1fa'],[.47,'#6d9a63'],[.6,'#5f9a49'],[1,'#4c8a38']])a.addColorStop(k,q);x.fillStyle=a;x.fillRect(0,0,64,32);
+ x.fillStyle='rgba(255,255,255,.2)';for(const u of[4,36]){x.beginPath();x.moveTo(u+8,0);x.lineTo(u+17,0);x.lineTo(u+5,32);x.lineTo(u-4,32);x.closePath();x.fill()}
+ MIR.deco=new THREE.CanvasTexture(c);MIR.deco.encoding=THREE.sRGBEncoding;MIR.mat=new THREE.MeshBasicMaterial({map:MIR.deco,toneMapped:false})}
 function cH19(col){const c=cnv(256,128),t=new THREE.CanvasTexture(c),d=()=>{const x=c.getContext('2d');x.clearRect(0,0,256,128);x.font='800 84px Sora, Inter, sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillStyle=col;x.fillText('H19',128,70);t.needsUpdate=true};
  d();t.encoding=THREE.sRGBEncoding;t.anisotropy=4;try{document.fonts.load('800 84px Sora').then(d,()=>{})}catch(_){}return t}
-/* the modern cart of the sketch: body in the player's colour, black roof and seats, LED lights, silver rims; the bag stands on a mat behind the seat, against a bar, held by a strap */
-function cartModel(i){
- const pc=PCOL[i],pcd=new THREE.Color(pc).multiplyScalar(.78),K=kit(),g=new THREE.Group(),TR='#25282c',ST='#1d2024',PO='#17191c',CH='#c9ccd1',WH='#f3f2ee';
+/* the group's cart: white body, black roof and seats, LED lights, silver rims and the H19 on the wheel. Two rows of seats face ahead;
+   behind them the bags stand on a mat against a bar, held by a strap, one for each player in their colour */
+function cartModel(){
+ const K=kit(),g=new THREE.Group(),TR='#25282c',ST='#1d2024',PO='#17191c',CH='#c9ccd1',WH='#f3f2ee',BZ=CZF-CROW;
  g.scale.setScalar(KY);g.visible=false;scene.add(g);
- const box=(w,h,d,col,gl,x,y,z,rx,ry,rz)=>K.add(new THREE.BoxGeometry(w,h,d),col,Q12(gl),mat4(x,y,z,1,1,1,rx,ry,rz)),rbx=(w,h,d,r,col,gl,m)=>K.add(cRbox(w,h,d,r),col,Q12(gl),m);
- K.add(cProf([[.5,.3],[1.14,.3],[1.22,.42],[1.18,.6],[1,.72],[.68,.78],[.5,.72]],1.1,.07),pc,Q12(.5));
- K.add(cProf([[-1.24,.3],[-.35,.3],[-.35,.6],[-.55,.65],[-.82,.65],[-.86,.56],[-1.2,.56],[-1.24,.5]],1.1,.07),pc,Q12(.5));
- box(1.04,.08,.92,TR,.1,0,.32,.08);box(1,.27,.48,pc,.5,0,.46,-.45);
- rbx(1,.1,.5,.04,ST,.15,mat4(0,.65,-.43,1));rbx(1,.42,.1,.04,ST,.15,mat4(0,.95,-.69,1,1,1,-.18,0,0));
- box(1,.1,.1,TR,.1,0,.77,.55);
- /* the bag well, and the bag on it */
- const fy=.595,ba=.26,Bz=-1.115,By=fy+.125*Math.sin(ba)+.002,RY=1.12,R0=.118,R1=.132,BH=.86,bagR=y=>R0+(R1-R0)*y/BH;
- box(.98,.012,.36,TR,.1,0,fy+.006,-1.04);box(.86,.05,.03,TR,.1,0,fy+.025,-1.228);
- const BM=mat4(0,By,Bz,1,1,1,ba,0,0),bg=(geo,col,gl,m)=>K.add(geo,col,Q12(gl),m?BM.clone().multiply(m):BM);
- bg(new THREE.CylinderGeometry(R1,R0,BH,32,1,true),'#2f343c',.12,mat4(0,BH/2,0,1));
- bg(new THREE.CylinderGeometry(R0+.007,R0+.006,.075,32),'#1c1f24',.08,mat4(0,.0375,0,1));
- bg(new THREE.CylinderGeometry(R1+.009,R1+.007,.09,32,1,true),pc,.3,mat4(0,BH-.045,0,1));
- bg(new THREE.TorusGeometry(R1+.008,.013,10,40),pcd,.3,mat4(0,BH,0,1,1,1,Math.PI/2,0,0));
- bg(new THREE.CircleGeometry(R1-.002,32),'#1c1f24',.05,mat4(0,BH-.05,0,1,1,1,-Math.PI/2,0,0));
- bg(new THREE.BoxGeometry(2*R1-.012,.05,.008),'#1c1f24',.05,mat4(0,BH-.03,0,1));bg(new THREE.BoxGeometry(.008,.05,2*R1-.012),'#1c1f24',.05,mat4(0,BH-.03,0,1));
- bg(cRbox(.16,.36,.07,.03),WH,.15,mat4(0,.3,-(bagR(.3)-.002),1));bg(cRbox(.13,.13,.06,.025),pc,.3,mat4(0,.7,-(bagR(.7)-.004),1));
- bg(new THREE.TorusGeometry(.06,.012,8,20,Math.PI),'#1c1f24',.08,mat4(bagR(.35)-.004,.35,0,1,1,1,0,0,-Math.PI/2));
- /* woods in knitted covers with a pompom, irons with their heads up, the putter in its cover */
- [[-.058,-.052,pc,WH],[0,-.078,WH,pc],[.058,-.052,pc,WH]].forEach(([x,z,m1,m2],j)=>{const top=BH+.1+(j===1?.035:0),CVM=mat4(x,top,z,1,1,1,-.12-(j===1?.06:0),0,-x*2.2),cv=(geo,col,gl,m)=>bg(geo,col,gl,CVM.clone().multiply(m));
-  bg(new THREE.CylinderGeometry(.0065,.0065,top-BH+.08,8),CH,.8,mat4(x,(top+BH-.08)/2,z,1));
-  cv(new THREE.CylinderGeometry(.032,.026,.09,14),m1,.1,mat4(0,-.015,0,1));cv(new THREE.SphereGeometry(1,18,14),m1,.1,mat4(0,.09,0,.056,.08,.064));
-  cv(new THREE.TorusGeometry(.049,.008,8,24),m2,.1,mat4(0,.03,0,1,1,1,Math.PI/2,0,0));cv(new THREE.SphereGeometry(.022,10,8),m2,.05,mat4(0,.178,0,1))});
- for(const[x,z,up,yaw]of[[-.075,.025,.07,.4],[-.04,.04,.085,-.3],[-.005,.05,.1,.2],[.03,.045,.09,-.5],[.068,.03,.075,.6],[-.055,.085,.055,-.2],[-.015,.095,.065,.5],[.025,.09,.06,-.1]]){
-  const L=up+.08,HM=mat4(x,BH+up,z,1,1,1,0,yaw,0);bg(new THREE.CylinderGeometry(.006,.006,L,8),CH,.8,mat4(x,BH-.08+L/2,z,1));
-  bg(new THREE.BoxGeometry(.072,.032,.011),CH,.85,HM.clone().multiply(mat4(.03,.008,0,1,1,1,0,0,.28)));bg(new THREE.CylinderGeometry(.009,.007,.03,8),CH,.85,HM)}
- bg(new THREE.CylinderGeometry(.006,.006,.2,8),CH,.8,mat4(.092,BH+.02,-.005,1));
- bg(cRbox(.1,.045,.04,.016),WH,.15,mat4(.1,BH+.13,-.005,1,1,1,0,.5,.1));bg(new THREE.BoxGeometry(.102,.01,.042),pc,.3,mat4(.1,BH+.13,-.005,1,1,1,0,.5,.1));
- const bt=(RY-By)/Math.cos(ba),brr=bagR(bt),zbar=Bz+bt*Math.sin(ba)+brr/Math.cos(ba)+.026;
- cRod(K,[-.5,RY,zbar],[.5,RY,zbar],.022,TR,.1);rbx(.34,.1,.045,.02,TR,.1,mat4(0,RY,zbar,1));
- {const ls=bt+brr*Math.tan(ba),sr=bagR(ls)+.008;bg(new THREE.CylinderGeometry(sr,sr,.045,32,1,true),ST,.08,mat4(0,ls,0,1));bg(new THREE.BoxGeometry(.04,.035,.012),CH,.85,mat4(0,ls,-(sr+.004),1))}
+ const box=(w,h,d,col,gl,x,y,z,rx,ry,rz)=>K.add(new THREE.BoxGeometry(w,h,d),col,Q12(gl),mat4(x,y,z,1,1,1,rx,ry,rz)),rbx=(w,h,d,r,col,gl,m)=>K.add(cRbox(w,h,d,r),col,Q12(gl),m),zs=(P,dz)=>P.map(([z,y])=>[z+dz,y]);
+ K.add(cProf(zs([[.5,.3],[1.14,.3],[1.22,.42],[1.18,.6],[1,.72],[.68,.78],[.5,.72]],CZF),1.1,.07),WH,Q12(.5));
+ K.add(cProf(zs([[-1.24,.3],[-.35,.3],[-.35,.6],[-.55,.65],[-.82,.65],[-.86,.56],[-1.2,.56],[-1.24,.5]],BZ),1.1,.07),WH,Q12(.5));
+ box(1.04,.08,.92,TR,.1,0,.32,CZF+.08);{const z0=BZ-.35,z1=CZF-.69;box(1.04,.08,z1-z0,TR,.1,0,.32,(z0+z1)/2)}
+ box(1,.27,.48,WH,.5,0,.46,CZF-.45);
+ for(const dz of[CZF,BZ]){rbx(1,.1,.5,.04,ST,.15,mat4(0,.65,dz-.43,1));rbx(1,.42,.1,.04,ST,.15,mat4(0,.95,dz-.69,1,1,1,-.18,0,0))}
+ box(1,.1,.1,TR,.1,0,.77,CZF+.55);
+ /* the bag deck behind the back seat, the bar that holds the bags, and the bags */
+ const fy=.595,ba=.26,Bz=BZ-1.115,By=fy+.125*Math.sin(ba)+.002,RY=1.12,R0=.105,R1=.118,BH=.86,bagR=y=>R0+(R1-R0)*y/BH;
+ const bt=(RY-By)/Math.cos(ba),brr=bagR(bt),zbar=Bz+bt*Math.sin(ba)+brr/Math.cos(ba)+.026,bags=[];
+ box(.98,.012,.36,TR,.1,0,fy+.006,BZ-1.04);box(.86,.05,.03,TR,.1,0,fy+.025,BZ-1.228);cRod(K,[-.5,RY,zbar],[.5,RY,zbar],.022,TR,.1);
+ for(let i=0;i<4;i++){const bx=(1.5-i)*.27,m=cartBag(i,mat4(bx,By,Bz,1,1,1,ba,0,0),bagR,R0,R1,BH,(RY-By)/Math.cos(ba)+brr*Math.tan(ba));g.add(m);bags.push(m);rbx(.2,.1,.045,.02,TR,.1,mat4(bx,RY,zbar,1))}
  /* roof on four posts, mudguards, lights, the column and the screen on the dash */
- for(const s of[-1,1]){cRod(K,[s*.5,.76,.6],[s*.52,1.88,.5],.022,PO,.2);cRod(K,[s*.5,.62,zbar+.01],[s*.52,1.88,zbar-.03],.022,PO,.2)}
- rbx(1.22,.06,1.8,.03,PO,.2,mat4(0,1.91,-.22,1));
- for(const sx of[-1,1])for(const sz of[-1,1])K.add(new THREE.TorusGeometry(.27,.045,8,20,Math.PI),TR,Q12(.12),mat4(sx*.56,.22,sz*.8,1,1,1,0,Math.PI/2,0));
- for(const s of[-1,1])K.add(new THREE.BoxGeometry(.22,.035,.02),'#eef6ff',Q13,mat4(s*.3,.56,1.255,1,1,1,0,0,-s*.15));
- box(.5,.1,.02,TR,.1,0,.4,1.265);
+ for(const s of[-1,1]){cRod(K,[s*.5,.76,CZF+.6],[s*.52,1.88,CZF+.5],.022,PO,.2);cRod(K,[s*.5,.62,zbar+.01],[s*.52,1.88,zbar-.03],.022,PO,.2)}
+ {const z0=zbar-.29,z1=CZF+.68;rbx(1.22,.06,z1-z0,.03,PO,.2,mat4(0,1.91,(z0+z1)/2,1))}
+ for(const sx of[-1,1])for(const sz of[-1,1])K.add(new THREE.TorusGeometry(.27,.045,8,20,Math.PI),TR,Q12(.12),mat4(sx*.56,.22,sz*CAX,1,1,1,0,Math.PI/2,0));
+ for(const s of[-1,1]){K.add(new THREE.BoxGeometry(.22,.035,.02),'#eef6ff',Q13,mat4(s*.3,.56,CZF+1.255,1,1,1,0,0,-s*.15));K.add(new THREE.BoxGeometry(.1,.05,.02),'#ff4a3d',Q13,mat4(s*.42,.44,BZ-1.283,1))}
+ box(.5,.1,.02,TR,.1,0,.4,CZF+1.265);
  cRod(K,CCB.toArray(),CWC.toArray(),.02,TR,.15);
- const go=new THREE.Object3D();go.position.set(-.02,.98,.56);go.lookAt(CEYE);go.updateMatrix();const GM=go.matrix;
- K.add(new THREE.BoxGeometry(.3,.21,.035),'#1a1c1f',Q12(.2),GM.clone().multiply(mat4(0,0,-.018,1)));
- K.add(new THREE.CylinderGeometry(.015,.022,.1,10),'#1a1c1f',Q12(.2),GM.clone().multiply(mat4(0,-.1,-.03,1)));
- K.add(new THREE.PlaneGeometry(.26,.17),'#0d2a3b',Q13,GM.clone().multiply(mat4(0,0,.0005,1)));
- const body=new THREE.Mesh(K.done(),SOL);body.castShadow=true;body.renderOrder=-1;g.add(body);
+ const go=new THREE.Object3D();go.position.set(-.17,1,CZF+.49);go.lookAt(CEYE);go.updateMatrix();const GM=go.matrix;
+ K.add(cRbox(.4,.262,.035,.012),'#1a1c1f',Q12(.2),GM.clone().multiply(mat4(0,0,-.0185,1)));
+ cRod(K,[-.17,.97,CZF+.5],[-.17,.8,CZF+.57],.018,'#1a1c1f',.2);
+ /* the radio on the dash, tilted up to be read from the seat: a little screen between two knobs */
+ const ro=new THREE.Object3D();ro.position.set(-.17,.785,CZF+.47);ro.lookAt(-.17,CEYE.y,CEYE.z);ro.updateMatrix();const RM=ro.matrix;
+ K.add(cRbox(.28,.08,.04,.01),'#121416',Q12(.3),RM.clone().multiply(mat4(0,0,-.0205,1)));
+ for(const s of[-1,1])K.add(new THREE.CylinderGeometry(.013,.015,.016,18),'#4a5057',Q12(.6),RM.clone().multiply(mat4(s*.117,0,.008,1,1,1,Math.PI/2,0,0)));
+ /* the side mirrors, on arms from the front posts and turned to the driver */
+ const mo=[1,-1].map(s=>{const o=new THREE.Object3D();o.position.set(s*.655,1.29,CZF+.47);o.lookAt(CEYE);o.updateMatrix();
+  K.add(cRbox(.226,.15,.05,.024),PO,Q12(.4),o.matrix.clone().multiply(mat4(0,0,-.0262,1)));cRod(K,[s*.51,1.2,CZF+.55],new THREE.Vector3(0,-.03,-.045).applyMatrix4(o.matrix).toArray(),.013,PO,.2);return[o,s]});
+ const body=new THREE.Mesh(K.done(),SOL);body.name='carroCuerpo';body.castShadow=true;body.renderOrder=-1;g.add(body);
  const wf=[],wm=[];
- for(const sx of[-1,1])for(const sz of[-1,1]){const w=new THREE.Group();w.position.set(sx*.56,.22,sz*.8);g.add(w);const m=new THREE.Mesh(CWHG,SOL);m.castShadow=true;m.renderOrder=-1;w.add(m);wm.push(m);if(sz>0)wf.push(w)}
+ for(const sx of[-1,1])for(const sz of[-1,1]){const w=new THREE.Group();w.position.set(sx*.56,.22,sz*CAX);g.add(w);const m=new THREE.Mesh(CWHG,SOL);m.castShadow=true;m.renderOrder=-1;w.add(m);wm.push(m);if(sz>0)wf.push(w)}
  const swG=new THREE.Group();swG.position.copy(CWC);swG.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3(1,0,0),CWU,new THREE.Vector3(1,0,0).cross(CWU)));g.add(swG);
- const KS=kit();KS.add(new THREE.TorusGeometry(.17,.016,10,36),'#151618',Q12(.25));KS.add(new THREE.BoxGeometry(.32,.022,.02),'#151618',Q12(.25));KS.add(new THREE.CylinderGeometry(.04,.04,.03,14),'#2a2d31',Q12(.3),mat4(0,0,0,1,1,1,Math.PI/2,0,0));
- const swR=new THREE.Mesh(KS.done(),SOL);swR.castShadow=true;swG.add(swR);
- const gps=new THREE.Group();gps.position.copy(go.position);gps.quaternion.copy(go.quaternion);g.add(gps);
- const piv=new THREE.Group();piv.position.z=.003;gps.add(piv);piv.add(new THREE.Mesh(CARW,SOL));
- const ws=new THREE.Mesh(new THREE.PlaneGeometry(1.02,1),MB({color:0xcfe8ff,transparent:true,opacity:.14,depthWrite:false,side:THREE.DoubleSide}));ws.position.set(0,1.3,.57);ws.rotation.x=-.1;g.add(ws);
- const dc=new THREE.Mesh(new THREE.PlaneGeometry(.12,.06),new THREE.MeshLambertMaterial({map:cH19(pc),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
- dc.matrixAutoUpdate=false;dc.matrix.copy(BM).multiply(mat4(0,.34,-(bagR(.3)+.0345),1,1,1,0,Math.PI,0));g.add(dc);
- const sh=new THREE.Mesh(blobG,blobM.clone());sh.renderOrder=1;sh.material.opacity=.5;sh.scale.set(1.55,1,.85);sh.visible=false;scene.add(sh);
- return{g,wf,wm,swR,piv,sh,spin:0,X:V(),Y:V(),Z:V(),R:new THREE.Matrix4(),k:'',hg:null}}
-const CARTS=[0,1,2,3].map(cartModel);
+ const KS=kit();KS.add(new THREE.TorusGeometry(.17,.016,10,36),'#151618',Q12(.25));KS.add(new THREE.BoxGeometry(.32,.022,.02),'#151618',Q12(.25));KS.add(new THREE.CylinderGeometry(.045,.045,.03,20),'#2a2d31',Q12(.3),mat4(0,0,0,1,1,1,Math.PI/2,0,0));
+ const swR=new THREE.Mesh(KS.done(),SOL);swR.castShadow=true;swG.add(swR);const lg=h19Tag(WH,.075,.0375);lg.position.z=-.0165;lg.rotation.y=Math.PI;swR.add(lg);
+ const face=(o,w,h,z,tex,n,mt)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mt||new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));m.name=n;m.position.copy(o.position);m.quaternion.copy(o.quaternion);m.translateZ(z);g.add(m);return m};
+ face(go,.37,.23125,.0008,MAPS.tex,'pantalla');face(ro,.19,.0534,.0008,RADIO.tex,'radio');
+ /* each mirror has its half of the picture, turned round left to right as a mirror does */
+ for(const[o,s]of mo){const u=face(o,.2,.125,.0008,null,s>0?'espejoI':'espejoD',MIR.mat).geometry.attributes.uv;for(let i=0;i<u.count;i++)u.setX(i,(s>0?1:.5)-u.getX(i)/2)}
+ /* the pedals, hinged on the floor: the tall one on the right goes, the wide one on its left brakes */
+ const pd=[['pedalAcc',CDRV-.1,.066,.16,.13],['pedalFreno',CDRV+.035,.11,.085,.165]].map(([n,x,w,h,d])=>{const q=kit(),M=mat4(0,0,0,1,1,1,.5,0,0),at=(y,z)=>M.clone().multiply(mat4(0,y,z,1));
+  q.add(new THREE.CylinderGeometry(.011,.011,d,10),TR,Q12(.2),at(d/2,.016));q.add(cRbox(w,h,.018,.012),CH,Q12(.7),at(d,0));
+  for(let i=0;i<4;i++)q.add(new THREE.BoxGeometry(w-.018,h*.11,.008),ST,Q12(.1),at(d+h*.84*((i+.5)/4-.5),-.011));
+  const m=new THREE.Mesh(q.done(),SOL);m.name=n;m.renderOrder=-1;m.position.set(x,.385,CZF+.285);g.add(m);return m});
+ const ws=new THREE.Mesh(new THREE.PlaneGeometry(1.02,1),MB({color:0xcfe8ff,transparent:true,opacity:.14,depthWrite:false,side:THREE.DoubleSide}));ws.position.set(0,1.3,CZF+.57);ws.rotation.x=-.1;g.add(ws);
+ /* the soft shadow under it, the shape of the cart: the sun's shadows only reach it when it is being driven */
+ const sh=new THREE.Mesh(blobG,blobM.clone()),sc=cnv(64,32),sq=sc.getContext('2d'),im=sq.createImageData(64,32);
+ for(let j=0;j<32;j++)for(let i=0;i<64;i++)im.data[(j*64+i)*4+3]=255*(1-sstep(.6,1,Math.abs(i-31.5)/32))*(1-sstep(.4,1,Math.abs(j-15.5)/16));
+ sq.putImageData(im,0,0);sh.material.map=new THREE.CanvasTexture(sc);sh.renderOrder=1;sh.material.opacity=.62;sh.scale.set(2.35,1,1.08);sh.visible=false;scene.add(sh);
+ return{g,wf,wm,swR,sh,bags,pd,spin:0,X:V(),Y:V(),Z:V(),R:new THREE.Matrix4(),k:'',hg:null}}
+/* the H19 as a flat tag, w by h, on whatever it lies on */
+const h19Tag=(col,w,h)=>new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshLambertMaterial({map:cH19(col),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));
+/* a player's bag, standing where M puts it (its base at the origin, +y along it): the colour of its player, woods in knitted covers
+   with a pompom, irons with their heads up, the putter in its cover, and the strap ls up it that ties it to the bar */
+function cartBag(i,M,bagR,R0,R1,BH,ls){const pc=PCOL[i],pcd=new THREE.Color(pc).multiplyScalar(.72),DK='#1c1f24',ST='#1d2024',CH='#c9ccd1',WH='#f3f2ee',K=kit(),bg=(geo,col,gl,m)=>K.add(geo,col,Q12(gl),m?M.clone().multiply(m):M);
+ bg(new THREE.CylinderGeometry(R1,R0,BH,32,1,true),pc,.12,mat4(0,BH/2,0,1));
+ bg(new THREE.CylinderGeometry(R0+.007,R0+.006,.075,32),DK,.08,mat4(0,.0375,0,1));
+ bg(new THREE.CylinderGeometry(R1+.009,R1+.007,.09,32,1,true),DK,.3,mat4(0,BH-.045,0,1));
+ bg(new THREE.TorusGeometry(R1+.008,.012,10,40),pcd,.3,mat4(0,BH,0,1,1,1,Math.PI/2,0,0));
+ bg(new THREE.CircleGeometry(R1-.002,32),DK,.05,mat4(0,BH-.05,0,1,1,1,-Math.PI/2,0,0));
+ bg(new THREE.BoxGeometry(2*R1-.012,.05,.008),DK,.05,mat4(0,BH-.03,0,1));bg(new THREE.BoxGeometry(.008,.05,2*R1-.012),DK,.05,mat4(0,BH-.03,0,1));
+ bg(cRbox(.145,.34,.065,.03),WH,.15,mat4(0,.29,-(bagR(.3)-.002),1));bg(cRbox(.115,.12,.055,.022),DK,.15,mat4(0,.68,-(bagR(.68)-.004),1));
+ bg(new THREE.TorusGeometry(.055,.011,8,20,Math.PI),DK,.08,mat4(bagR(.35)-.004,.35,0,1,1,1,0,0,-Math.PI/2));
+ [[-.052,-.047,WH,pc],[0,-.07,pc,WH],[.052,-.047,WH,pc]].forEach(([x,z,m1,m2],j)=>{const top=BH+.1+(j===1?.035:0),CVM=mat4(x,top,z,1,1,1,-.12-(j===1?.06:0),0,-x*2.2),cv=(geo,col,gl,m)=>bg(geo,col,gl,CVM.clone().multiply(m));
+  bg(new THREE.CylinderGeometry(.0065,.0065,top-BH+.08,8),CH,.8,mat4(x,(top+BH-.08)/2,z,1));
+  cv(new THREE.CylinderGeometry(.03,.024,.085,14),m1,.1,mat4(0,-.015,0,1));cv(new THREE.SphereGeometry(1,18,14),m1,.1,mat4(0,.085,0,.052,.075,.06));
+  cv(new THREE.TorusGeometry(.045,.008,8,24),m2,.1,mat4(0,.028,0,1,1,1,Math.PI/2,0,0));cv(new THREE.SphereGeometry(.02,10,8),m2,.05,mat4(0,.167,0,1))});
+ for(const[x,z,up,yaw]of[[-.068,.022,.07,.4],[-.036,.036,.085,-.3],[-.004,.045,.1,.2],[.027,.04,.09,-.5],[.06,.027,.075,.6],[-.05,.076,.055,-.2],[-.013,.085,.065,.5],[.022,.08,.06,-.1]]){
+  const L=up+.08,HM=mat4(x,BH+up,z,1,1,1,0,yaw,0);bg(new THREE.CylinderGeometry(.006,.006,L,8),CH,.8,mat4(x,BH-.08+L/2,z,1));
+  bg(new THREE.BoxGeometry(.066,.03,.01),CH,.85,HM.clone().multiply(mat4(.027,.008,0,1,1,1,0,0,.28)));bg(new THREE.CylinderGeometry(.009,.007,.03,8),CH,.85,HM)}
+ bg(new THREE.CylinderGeometry(.006,.006,.2,8),CH,.8,mat4(.082,BH+.02,-.005,1));
+ bg(cRbox(.092,.042,.038,.015),WH,.15,mat4(.09,BH+.13,-.005,1,1,1,0,.5,.1));bg(new THREE.BoxGeometry(.094,.01,.04),pc,.3,mat4(.09,BH+.13,-.005,1,1,1,0,.5,.1));
+ {const sr=bagR(ls)+.007;bg(new THREE.CylinderGeometry(sr,sr,.04,32,1,true),ST,.08,mat4(0,ls,0,1));bg(new THREE.BoxGeometry(.035,.03,.012),CH,.85,mat4(0,ls,-(sr+.004),1))}
+ const m=new THREE.Mesh(K.done(),SOL),t=h19Tag(pc,.115,.0575);m.name='bolsa'+i;m.castShadow=true;m.renderOrder=-1;
+ t.matrixAutoUpdate=false;t.matrix.copy(M).multiply(mat4(0,.33,-(bagR(.3)+.031),1,1,1,0,Math.PI,0));m.add(t);return m}
+const CART=cartModel();CART.g.name='carro';
 /* the cart sits on its four wheels: its height is theirs and it leans with the ground */
 const _cv=V(),_cw=V(),_cl=V(),_cm=new THREE.Matrix4();
 function cartPlace(c,ct){
@@ -1735,52 +2004,69 @@ function cartPlace(c,ct){
  c.Z.set(ca,(fl+fr-rl-rr)/(4*CWZ),sa).normalize();_cl.set(sa,(fl+rl-fr-rr)/(4*CWX),-ca).normalize();
  c.Y.crossVectors(c.Z,_cl).normalize();c.Z.addScaledVector(c.Y,-c.Z.dot(c.Y)).normalize();c.X.crossVectors(c.Y,c.Z);
  c.R.makeBasis(c.X,c.Y,c.Z);c.g.quaternion.setFromRotationMatrix(c.R);c.g.position.set(ct.x,y,ct.y);c.g.updateMatrixWorld(true);
- c.sh.position.set(ct.x,y+.03,ct.y);c.sh.rotation.y=-ct.a}
+ c.sh.position.set(ct.x,y,ct.y).addScaledVector(c.Y,.035);c.sh.quaternion.setFromRotationMatrix(_cm.makeBasis(c.Z,c.Y,_cl.copy(c.X).negate()))}
 function syncCarts(){
- for(let i=0;i<4;i++){const c=CARTS[i],p=S.players[i],on=!!(p&&p.ct&&!S.practice);if(c.g.visible!==on){c.g.visible=on;c.sh.visible=on}if(!on)continue;
-  const ct=p.ct,k=ct.x+','+ct.y+','+ct.a;if(c.k!==k||c.hg!==hgrid){c.k=k;c.hg=hgrid;cartPlace(c,ct)}
-  const me=S.phase==='cart'&&CT.on&&i===S.cur,st=me?CT.st:0;for(const w of c.wf)w.rotation.y=-st;for(const m of c.wm)m.rotation.x=c.spin;c.swR.rotation.z=st*2.4;
-  c.piv.rotation.z=wrapA(ct.a-Math.atan2(p.y-ct.y,p.x-ct.x));c.piv.visible=!p.done}}
-/* seated: hips on the cushion, leaning a little to the wheel, hands on it at ten to two (they turn with it), feet flat on the floor */
+ const c=CART,ct=S.ct,on=!!(ct&&!S.practice);if(c.g.visible!==on){c.g.visible=on;c.sh.visible=on}if(!on)return;
+ const k=ct.x+','+ct.y+','+ct.a;if(c.k!==k||c.hg!==hgrid){c.k=k;c.hg=hgrid;cartPlace(c,ct)}
+ c.bags.forEach((b,i)=>{b.visible=i<S.players.length});
+ const st=S.phase==='cart'&&CT.on?CT.st:0;for(const w of c.wf)w.rotation.y=-st;for(const m of c.wm)m.rotation.x=c.spin;c.swR.rotation.z=st*2.4}
+/* seated on SEATS[k], in the frame of c: hips on the cushion, feet flat on the floor. The driver leans a little to the wheel, hands on it
+   at ten to two (they turn with it); a passenger sits back, hands on the lap */
 function wheelHand(c,side,ph,out){const cs=Math.cos(ph),sn=Math.sin(ph),ox=side*.15,oy=.035;
  return out.set(ox*cs-oy*sn,0,0).addScaledVector(CWU,ox*sn+oy*cs).add(CWC).addScaledVector(CWN,.02).applyMatrix4(c.g.matrixWorld)}
 function seatFoot(o,ank,c,yaw){_cv.copy(c.Z).multiplyScalar(Math.cos(yaw)).addScaledVector(c.X,Math.sin(yaw));_cw.crossVectors(c.Y,_cv);_cm.makeBasis(_cw,c.Y,_cv);o.quaternion.setFromRotationMatrix(_cm);o.position.copy(ank)}
-function seatPose(g,c){
- const X=c.X,Y=c.Y,Z=c.Z,M=c.g.matrixWorld,ln=.26,me=S.phase==='cart'&&CT.on&&G[S.cur]===g,ph=me?clamp(CT.st*2.4,-.55,.55):0;
+function seatPose(g,c,k=0){g.pHd=null;
+ const X=c.X,Y=c.Y,Z=c.Z,M=c.g.matrixWorld,[hx,hz]=SEATS[k],ln=k?.1:.26,fz=hz+(k>1?.55:.62),ph=!k&&S.phase==='cart'&&CT.on?clamp(CT.st*2.4,-.55,.55):0;
  A.s.copy(Y).multiplyScalar(Math.cos(ln)).addScaledVector(Z,Math.sin(ln));
- A.Hc.set(CDRV,.785,-.41).applyMatrix4(M);A.Hp.copy(A.Hc);A.N.copy(A.Hc).addScaledVector(A.s,.62);A.Hd.copy(A.N).addScaledVector(A.s,.21);
+ A.Hc.set(hx,.785,hz).applyMatrix4(M);A.Hp.copy(A.Hc);A.N.copy(A.Hc).addScaledVector(A.s,.62);A.Hd.copy(A.N).addScaledVector(A.s,.21);
  A.x.copy(X);A.hx.copy(X);A.z.crossVectors(A.x,A.s);
  A.Ls.copy(A.N).addScaledVector(X,.182).addScaledVector(A.s,-.1);A.Rs.copy(A.N).addScaledVector(X,-.182).addScaledVector(A.s,-.1);
- wheelHand(c,1,ph,A.lh);wheelHand(c,-1,ph,A.rh);
- A.pl.copy(X).multiplyScalar(.5).addScaledVector(Y,-1).addScaledVector(Z,-.25);A.pr.copy(X).multiplyScalar(-.5).addScaledVector(Y,-1).addScaledVector(Z,-.25);
- ik(A.Ls,A.lh,.35,.34,A.pl,A.le);ik(A.Rs,A.rh,.35,.34,A.pr,A.re);
  A.lp.copy(A.Hp).addScaledVector(X,.098).addScaledVector(Y,-.012);A.rp.copy(A.Hp).addScaledVector(X,-.098).addScaledVector(Y,-.012);
- A.la.set(CDRV+.13,.424,.21).applyMatrix4(M);A.ra.set(CDRV-.12,.424,.24).applyMatrix4(M);
+ A.la.set(hx+.13,.424,fz).applyMatrix4(M);A.ra.set(hx-.12,.424,fz+.03).applyMatrix4(M);
  A.kl.copy(Z).addScaledVector(Y,.7).addScaledVector(X,.3);A.kr.copy(Z).addScaledVector(Y,.7).addScaledVector(X,-.3);
  ik(A.lp,A.la,.48,.47,A.kl,A.lk);ik(A.rp,A.ra,.48,.47,A.kr,A.rk);
+ if(k){A.lh.lerpVectors(A.lp,A.lk,.62).addScaledVector(Y,.105).addScaledVector(X,-.045);A.rh.lerpVectors(A.rp,A.rk,.62).addScaledVector(Y,.105).addScaledVector(X,.045);
+  A.pl.copy(X).multiplyScalar(.7).addScaledVector(Y,-.6).addScaledVector(Z,-.5);A.pr.copy(X).multiplyScalar(-.7).addScaledVector(Y,-.6).addScaledVector(Z,-.5)}
+ else{wheelHand(c,1,ph,A.lh);wheelHand(c,-1,ph,A.rh);
+  A.pl.copy(X).multiplyScalar(.5).addScaledVector(Y,-1).addScaledVector(Z,-.25);A.pr.copy(X).multiplyScalar(-.5).addScaledVector(Y,-1).addScaledVector(Z,-.25)}
+ ik(A.Ls,A.lh,.35,.34,A.pl,A.le);ik(A.Rs,A.rh,.35,.34,A.pr,A.re);
  seatFoot(g.feet[0],A.la,c,.14);seatFoot(g.feet[1],A.ra,c,-.14);
  trunk(g,TUBES[0]);trunk(g,TUBES[1]);limb(g,TUBES[2],A.Ls,A.le,A.lh,A.pl,.24);limb(g,TUBES[3],A.Rs,A.re,A.rh,A.pr,.24);limb(g,TUBES[4],A.lp,A.lk,A.la,A.kl,.2);limb(g,TUBES[5],A.rp,A.rk,A.ra,A.kr,.2);
  g.geo.attributes.position.needsUpdate=g.geo.attributes.normal.needsUpdate=true;
  for(const k of g.clubs)k.visible=false;g.sh.visible=false;laySh(g,false);
  g.head.position.copy(A.Hd);_cv.copy(A.Hd).addScaledVector(Z,5).addScaledVector(Y,-.8);g.head.lookAt(_cv);g.root.visible=true;return A.Hd}
-/* a ball far from its cart means a drive; carts park in a row beside the tee, facing down the hole */
-const cartFar=p=>!!(S&&!S.practice&&p&&p.ct&&p.k>0&&!p.done&&Math.hypot(p.x-p.ct.x,p.y-p.ct.y)>WALK);
-function cartsPark(h,miss){if(!S||S.practice||h.range)return;
- const T=teeAt(h,S.tee),q=at(h,near(h.pts,h.cs,T.x,T.y).s+30),a=Math.atan2(q.y-T.y,q.x-T.x),ca=Math.cos(a),sa=Math.sin(a),n=S.players.length;let best=null,bb=1e9;
- out:for(const off of[8,11,15,20,26])for(const sd of[1,-1]){const sp=[];let bad=0;
-  for(let j=0;j<n;j++){const l=sd*(off+3.4*j),x=T.x-ca*4+sa*l,y=T.y-sa*4-ca*l;sp.push({x,y,a});bad+=cartHits(h,x,y,a,-1,true)}
-  if(bad<bb){bb=bad;best=sp}if(!bad)break out}
- S.players.forEach((p,j)=>{if(!miss||!p.ct)p.ct=Object.assign({},best[j])})}
-/* what the cart may not touch: water, sand, the green, the edge of the course, trunks and low boughs, other carts and the players standing by them */
-const CPTS=[[1.36,.6],[1.36,-.6],[1.36,0],[-1.36,.6],[-1.36,-.6],[-1.36,0],[.7,.66],[.7,-.66],[-.7,.66],[-.7,-.66]],CCOR=[[1.36,.6],[1.36,-.6],[-1.36,.6],[-1.36,-.6]];
-const inCart=(o,px,py)=>{const dx=px-o.x,dy=py-o.y,ca=Math.cos(o.a),sa=Math.sin(o.a);return Math.abs(dx*ca+dy*sa)<1.42&&Math.abs(dx*sa-dy*ca)<.7};
-function cartHits(h,x,y,a,i,park){const ca=Math.cos(a),sa=Math.sin(a),b=h.box,P=S.players;let n=0;
+/* the passengers: each sits once, in the cart's own frame, and then travels as part of it without being worked out again. On a trip they
+   are those who got in at its start, seated again in player order; otherwise everyone waiting with their ball far from the cart, each in
+   the first free seat, which they keep. On foot, seat is -1 */
+const CFRAME={X:new THREE.Vector3(1,0,0),Y:UP.clone(),Z:new THREE.Vector3(0,0,1),g:{matrixWorld:new THREE.Matrix4().makeScale(KY,KY,KY)}};
+const paxNow=()=>S.phase==='cart'&&CT.on?CT.pax:S.phase==='start'?[]:S.players.map((_,i)=>i).filter(i=>i!==S.cur&&cartFar(S.players[i]));
+function paxIn(g,k){seatPose(g,CFRAME,k);g.seat=k;g.ia=null;CART.g.add(g.root);g.root.scale.setScalar(1/KY);g.root.updateWorldMatrix(true,true);g.see(false)}
+function paxOut(g){scene.add(g.root);g.root.scale.setScalar(1);g.seat=-1;g.pHd=null}
+function seatPax(){const P=paxNow();G.forEach((g,i)=>{if(g.seat>0&&!P.includes(i))paxOut(g)});
+ for(const i of P)if(G[i].seat<0){const k=[1,2,3].find(k=>!G.some(g=>g.seat===k));if(k)paxIn(G[i],k)}}
+/* where a golfer's head is, also riding in the cart */
+const _hw=V(),headW=g=>g.seat>0?_hw.copy(g.head.position).applyMatrix4(g.root.matrixWorld):g.head.position;
+/* a ball far from the cart means a drive; the cart parks beside the tee, facing down the hole. keep: a round opened again keeps
+   its cart, and one saved with a cart for each player (before there was one for all) takes the cart of the player whose turn it was */
+/* around the green everyone is on foot: with the cart within a walk of its edge, a ball on the green or hugging it (fringe, greenside sand) is walked to, also right across it */
+const GSIDE=12,greenWalk=p=>{const g=hole().g;return rim(g,S.ct.x,S.ct.y)>-WALK&&rim(g,p.x,p.y)>-GSIDE};
+const cartFar=p=>!!(S&&!S.practice&&S.ct&&p&&p.k>0&&!p.done&&Math.hypot(p.x-S.ct.x,p.y-S.ct.y)>WALK&&!greenWalk(p));
+/* driving, the player can get out: near the ball, or where they would walk to it anyway */
+const cartNear=p=>Math.hypot(p.x-S.ct.x,p.y-S.ct.y)<=CT.rExit||greenWalk(p);
+function cartsPark(h,keep){if(!S||S.practice||h.range)return;
+ const old=S.players[S.cur]&&S.players[S.cur].ct;for(const p of S.players)delete p.ct;
+ if(keep&&S.ct)return;if(keep&&old){S.ct={x:old.x,y:old.y,a:old.a};return}
+ const T=teeAt(h,S.tee),q=at(h,near(h.pts,h.cs,T.x,T.y).s+30),a=Math.atan2(q.y-T.y,q.x-T.x),ca=Math.cos(a),sa=Math.sin(a);let best=null,bb=1e9;
+ for(const off of[8,11,15,20,26])for(const sd of[1,-1]){const l=sd*off,x=T.x-ca*4+sa*l,y=T.y-sa*4-ca*l,bad=cartHits(h,x,y,a,true);if(bad<bb){bb=bad;best={x,y,a}}if(!bad){S.ct=best;return}}
+ S.ct=best}
+/* what the cart may not touch: water, sand, the green, the edge of the course, trunks and low boughs, and the players standing around */
+const CPTS=[[1.94,.6],[1.94,-.6],[1.94,0],[-1.91,.6],[-1.91,-.6],[-1.91,0],[1,.66],[1,-.66],[0,.66],[0,-.66],[-1,.66],[-1,-.66]];
+function cartHits(h,x,y,a,park){const ca=Math.cos(a),sa=Math.sin(a),b=h.box,P=S.players;let n=0;
  for(const[f,l]of CPTS){const px=x+ca*f+sa*l,py=y+sa*f-ca*l;let hit=px<b.minx+8||px>b.maxx-8||py<b.miny+8||py>b.maxy-8;
   if(!hit){const s=surf(h,px,py);hit=s==='water'||s==='sand'||s==='green'}
   if(!hit)for(const t of h.trees){const r=t.c===0?t.r*.8:.6,dx=px-t.x,dy=py-t.y;if(dx*dx+dy*dy<r*r){hit=true;break}}
-  if(!hit&&!park)for(let j=0;j<P.length;j++){if(j===i)continue;const o=P[j].ct,gi=G[j].ia;if(o&&inCart(o,px,py)||gi&&G[j].root.visible&&Math.hypot(px-gi.P.x,py-gi.P.z)<.45){hit=true;break}}
+  if(!hit&&!park)for(let j=0;j<P.length;j++){if(j===S.cur)continue;const gi=G[j].ia;if(gi&&G[j].root.visible&&Math.hypot(px-gi.P.x,py-gi.P.z)<.45){hit=true;break}}
   if(hit)n++}
- if(!park){const me={x,y,a};for(let j=0;j<P.length;j++){const o=P[j].ct;if(j===i||!o)continue;const oc=Math.cos(o.a),os=Math.sin(o.a);for(const[f,l]of CCOR)if(inCart(me,o.x+oc*f+os*l,o.y+os*f-oc*l))n++}}
  return n}
 /* the autopilot's map of the hole, one cell every 2.5 yd: hazards kept a cell away, trees by their boughs and a margin, and a dearer way next to anything blocked */
 function cartGrid(h){if(h.cg)return h.cg;const b=h.box,st=2.5;let mnx=1e9,mxx=-1e9,mny=1e9,mxy=-1e9;
@@ -1801,7 +2087,7 @@ function cartExitR(h,p){const g=cartGrid(h),{x0,y0,st,nx,ny,blk}=g,r=Math.ceil(4
 const D8=[[1,0,1],[-1,0,1],[0,1,1],[0,-1,1],[1,1,Math.SQRT2],[1,-1,Math.SQRT2],[-1,1,Math.SQRT2],[-1,-1,Math.SQRT2]];
 function cartPath(h,ct,p){const g=cartGrid(h),{x0,y0,st,nx,ny,blk,cost}=g,N=nx*ny,ob=new Uint8Array(N),P=S.players;
  const mark=(x,y,r)=>{const i0=Math.max(0,Math.floor((x-r-x0)/st)),i1=Math.min(nx-1,Math.ceil((x+r-x0)/st)),j0=Math.max(0,Math.floor((y-r-y0)/st)),j1=Math.min(ny-1,Math.ceil((y+r-y0)/st));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(Math.hypot(x0+i*st-x,y0+j*st-y)<r)ob[j*nx+i]=1};
- P.forEach((q,j)=>{if(j===S.cur)return;if(q.ct)mark(q.ct.x,q.ct.y,3.2);const gi=G[j].ia;if(gi&&G[j].root.visible)mark(gi.P.x,gi.P.z,1.6)});
+ P.forEach((q,j)=>{if(j===S.cur)return;const gi=G[j].ia;if(gi&&G[j].root.visible)mark(gi.P.x,gi.P.z,1.6)});
  {const r=2.6,i0=Math.max(0,Math.floor((ct.x-r-x0)/st)),i1=Math.min(nx-1,Math.ceil((ct.x+r-x0)/st)),j0=Math.max(0,Math.floor((ct.y-r-y0)/st)),j1=Math.min(ny-1,Math.ceil((ct.y+r-y0)/st));for(let j=j0;j<=j1;j++)for(let i=i0;i<=i1;i++)if(Math.hypot(x0+i*st-ct.x,y0+j*st-ct.y)<r)ob[j*nx+i]=0}
  const free=k=>!blk[k]&&!ob[k],cell=(x,y)=>{const i=Math.round((x-x0)/st),j=Math.round((y-y0)/st);return i<0||j<0||i>=nx||j>=ny?-1:j*nx+i};
  let s=-1;{const ci=Math.round((ct.x-x0)/st),cj=Math.round((ct.y-y0)/st);let bd=1e9;for(let dj=-3;dj<=3;dj++)for(let di=-3;di<=3;di++){const i=ci+di,j=cj+dj;if(i<0||j<0||i>=nx||j>=ny||!free(j*nx+i))continue;const d=di*di+dj*dj;if(d<bd){bd=d;s=j*nx+i}}}
@@ -1837,35 +2123,117 @@ function cartPilot(dt,h,p,ct){const A0=CT.auto,P=A0.path,X=ct.x,Y=ct.y;
  else{st=Math.atan(2*CWB*Math.sin(al)/Lt);vt=Math.min(CV,Math.sqrt(4.5*Lt/Math.max(.02,2*Math.abs(Math.sin(al)))),Math.sqrt(2*3.2*Math.max(0,rem-.4)))}
  if(vt>1&&Math.abs(CT.v)<.15){if((A0.stk+=dt)>1.2){A0.back=1;A0.bs=CT.st;A0.stk=0}}else A0.stk=0;
  return{v:vt,s:st}}
+/* where (X,Y) is along the way P: how far off it (d), on which stretch (i) and how much of that is behind (t), and how much way is left (rem) */
+function onPath(P,X,Y){let b={d:1e9,i:0,t:0,rem:0};
+ for(let k=0;k<P.length-1;k++){const a=P[k],c=P[k+1],ex=c[0]-a[0],ey=c[1]-a[1],t=clamp(((X-a[0])*ex+(Y-a[1])*ey)/(ex*ex+ey*ey||1e-6),0,1),d=Math.hypot(a[0]+ex*t-X,a[1]+ey*t-Y);if(d<b.d)b={d,i:k,t,rem:0}}
+ let r=Math.hypot(P[b.i+1][0]-P[b.i][0],P[b.i+1][1]-P[b.i][1])*(1-b.t);for(let k=b.i+1;k<P.length-1;k++)r+=Math.hypot(P[k+1][0]-P[k][0],P[k+1][1]-P[k][1]);b.rem=r;return b}
+/* the way to the ball, for the screen and the ground: the autopilot's, or worked out at the start of the trip and again when the cart
+   is more than 3 yd off it, once a second at most */
+function routeTick(now,h,ct,p){
+ if(CT.auto){if(MAPS.path!==CT.auto.path){MAPS.path=CT.auto.path;MAPS.n++}return}
+ if(MAPS.path&&(now-MAPS.pt<1000||onPath(MAPS.path,ct.x,ct.y).d<3))return;
+ MAPS.pt=now;const P=cartPath(h,ct,p);if(P)MAPS.path=P;else if(!MAPS.path)MAPS.path=[[ct.x,ct.y],[p.x,p.y]];else return;MAPS.n++}
+/* the hole from above, 1.2 px a yard: rough, fairway, tee, water, green, bunkers and trees */
+function mapBase(h){const b=h.box,B=1.2,c=cnv(Math.ceil((b.maxx-b.minx)*B),Math.ceil((b.maxy-b.miny)*B)),x=c.getContext('2d');x.scale(B,B);x.translate(-b.minx,-b.miny);
+ const road=(P,w,col)=>{if(!P||P.length<2)return;x.lineCap=x.lineJoin='round';x.lineWidth=w;x.strokeStyle=col;x.beginPath();P.forEach((q,i)=>i?x.lineTo(q.x,q.y):x.moveTo(q.x,q.y));x.stroke()};
+ const blob=(o,col)=>{x.fillStyle=col;x.beginPath();for(let k=0;k<28;k++){const a=k/28*Math.PI*2,u=Math.cos(a),v=Math.sin(a),r=rimF(o,u,v);x.lineTo(o.x+u*r,o.y+v*r)}x.closePath();x.fill()};
+ x.fillStyle='#e6e9ec';x.fillRect(b.minx,b.miny,b.maxx-b.minx,b.maxy-b.miny);road(h.pts,h.half*2,'#d5ead1');road(h.fp,h.fw,'#b3deac');x.fillStyle='#b3deac';x.fillRect(-24,-5,30,10);
+ x.fillStyle='#9cc9f5';for(const w of h.water){x.beginPath();x.ellipse(w.x,w.y,w.rx,w.ry,w.a||0,0,Math.PI*2);x.fill()}
+ blob(h.g,'#79c97d');for(const k of h.bunkers)blob(k,'#f1dfa8');
+ x.fillStyle='#73a66c';for(const t of h.trees){x.beginPath();x.arc(t.x,t.y,t.r*.75,0,Math.PI*2);x.fill()}
+ x.fillStyle='#ffffff';x.beginPath();x.arc(h.pin.x,h.pin.y,1.8,0,Math.PI*2);x.fill();MAPS.base=c;MAPS.hole=h}
+function drawMaps(h,ct,p){if(MAPS.hole!==h)mapBase(h);
+ const x=MAPS.cv.getContext('2d'),W=256,H=160,cx=128,cy=120,b=h.box,B=1.2,ca=Math.cos(ct.a),sa=Math.sin(ct.a),s=clamp(H*.6/Math.max(20,Math.hypot(p.x-ct.x,p.y-ct.y)),.55,1.7);
+ const to=(X,Y)=>{const u=X-ct.x,v=Y-ct.y;return[cx+s*(ca*v-sa*u),cy-s*(ca*u+sa*v)]},line=(L,w,col,dash)=>{x.setLineDash(dash||[]);x.lineCap=x.lineJoin='round';x.lineWidth=w;x.strokeStyle=col;x.beginPath();L.forEach((q,i)=>i?x.lineTo(q[0],q[1]):x.moveTo(q[0],q[1]));x.stroke();x.setLineDash([])};
+ x.setTransform(1,0,0,1,0,0);x.fillStyle='#e6e9ec';x.fillRect(0,0,W,H);
+ x.setTransform(-s*sa/B,-s*ca/B,s*ca/B,-s*sa/B,cx,cy);x.translate((b.minx-ct.x)*B,(b.miny-ct.y)*B);x.drawImage(MAPS.base,0,0);x.setTransform(1,0,0,1,0,0);
+ let left=Math.hypot(p.x-ct.x,p.y-ct.y);const R=MAPS.path;
+ if(R&&R.length>1){const o=onPath(R,ct.x,ct.y),E=R[R.length-1],L=[[cx,cy],...R.slice(o.i+1).map(q=>to(q[0],q[1]))],e=to(E[0],E[1]),q=to(p.x,p.y);left=o.rem+Math.hypot(p.x-E[0],p.y-E[1]);
+  line([e,q],5,'#1a73e8',[.1,8]);line(L,12,'#ffffff');line(L,7.5,'#1a73e8')}
+ const q=to(p.x,p.y),dot=(r,col)=>{x.fillStyle=col;x.beginPath();x.arc(q[0],q[1],r,0,Math.PI*2);x.fill()};dot(9,'#ffffff');dot(7.5,'#ea4335');dot(3,'#ffffff');
+ x.translate(cx,cy);x.beginPath();x.moveTo(0,-16);x.lineTo(13,12);x.lineTo(0,6);x.lineTo(-13,12);x.closePath();x.lineJoin='round';x.lineWidth=6;x.strokeStyle='#ffffff';x.stroke();x.fillStyle='#1a73e8';x.fill();x.setTransform(1,0,0,1,0,0);
+ const T=Math.round(left)+' yd';x.font='800 27px Sora, Inter, sans-serif';const w=x.measureText(T).width+22;x.fillStyle='#ffffff';x.beginPath();x.moveTo(20,7);x.arcTo(7+w,7,7+w,43,12);x.arcTo(7+w,43,7,43,12);x.arcTo(7,43,7,7,12);x.arcTo(7,7,7+w,7,12);x.closePath();x.fill();
+ x.fillStyle='#202124';x.textAlign='left';x.textBaseline='middle';x.fillText(T,18,26)}
+function mapsTick(now){if(!S||S.phase!=='cart'||!CT.on||!S.ct)return;const h=hole(),ct=S.ct,p=cur();routeTick(now,h,ct,p);if(now-MAPS.t<100)return;
+ const k=[Math.round(ct.x*20),Math.round(ct.y*20),Math.round(ct.a*60),S.cur,p.x,p.y,MAPS.n].join();if(k===MAPS.k)return;MAPS.t=now;MAPS.k=k;drawMaps(h,ct,p);MAPS.tex.needsUpdate=true}
+/* the camera of the mirrors has the pose of the cart, so it looks back from behind the bags; only from the driver's eyes, where they are seen
+   up close. Neither the cart with its riders, nor the driver, nor the grass around the ball is drawn for it, nor the shadows again */
+function mirrorTick(now){const m=MIR.mat,rt=MIR.rt,c=MIR.cam;
+ if(!S||S.phase!=='cart'||!CT.on||PREF.q==='0'){if(m.map!==MIR.deco)m.map=MIR.deco;return}
+ if(view!=='ojos'||m.map===rt.texture&&now-MIR.t<100)return;MIR.t=now;
+ CART.g.getWorldQuaternion(c.quaternion);c.position.set(0,1.5,CZF-CROW-1.45).applyMatrix4(CART.g.matrixWorld);c.rotateX(-.05);c.updateMatrixWorld();
+ const sm=renderer.shadowMap,nu=sm.needsUpdate,off=[CART.g,G[S.cur].root,tufts].filter(o=>o.visible);sm.needsUpdate=false;for(const o of off)o.visible=false;
+ try{aside(()=>{renderer.setRenderTarget(rt);renderer.render(scene,c)})}finally{for(const o of off)o.visible=true;sm.needsUpdate=nu}m.map=rt.texture}
+/* the way to the ball on the grass, while riding: a blue ribbon with white chevrons that run to the ball along the route of the screen
+   (MAPS.path), laid on the ground a point a yard, and an arrow that bobs over the ball. What the cart has already driven is left out */
+const GUIN=900,GUIDE=(()=>{
+ const tx=(w,h,f)=>{const c=cnv(w,h),t=new THREE.CanvasTexture(c);f(c.getContext('2d'));t.encoding=THREE.sRGBEncoding;t.anisotropy=Math.min(4,ANI);return t};
+ const T=tx(64,128,x=>{x.fillStyle='#1a73e8';x.fillRect(0,0,64,128);x.fillStyle='#ffffff';x.fillRect(0,0,6,128);x.fillRect(58,0,6,128);x.lineWidth=11;x.lineJoin='round';x.lineCap='round';x.strokeStyle='#ffffff';x.beginPath();x.moveTo(17,78);x.lineTo(32,50);x.lineTo(47,78);x.stroke()});T.wrapT=THREE.RepeatWrapping;
+ const D=tx(128,128,x=>{x.beginPath();for(const[a,b]of[[48,10],[80,10],[80,58],[110,58],[64,118],[18,58],[48,58]])x.lineTo(a,b);x.closePath();x.lineJoin='round';x.lineWidth=16;x.strokeStyle='#ffffff';x.stroke();x.lineWidth=5;x.strokeStyle=x.fillStyle='#1a73e8';x.fill();x.stroke()});
+ const mt=o=>new THREE.MeshBasicMaterial(Object.assign({transparent:true,depthWrite:false,toneMapped:false,fog:false,side:THREE.DoubleSide},o)),g=new THREE.BufferGeometry(),I=new Uint16Array((GUIN-1)*6);
+ for(let i=0;i<GUIN-1;i++)I.set([2*i,2*i+1,2*i+2,2*i+2,2*i+1,2*i+3],i*6);
+ g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(GUIN*6),3));g.setAttribute('uv',new THREE.BufferAttribute(new Float32Array(GUIN*4),2));g.setIndex(new THREE.BufferAttribute(I,1));
+ const mesh=new THREE.Mesh(g,mt({map:T,opacity:.85,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-4})),mark=new THREE.Mesh(new THREE.PlaneGeometry(1,1).translate(0,.5,0),mt({map:D}));
+ mesh.name='guia';mark.name='marcaBola';mesh.renderOrder=1;mark.renderOrder=6;for(const o of[mesh,mark]){o.frustumCulled=false;o.visible=false;scene.add(o)}
+ return{mesh,mark,T,n:-1,pts:0,hg:null}})();
+/* lays the ribbon along R, with its corners rounded */
+function guideSet(R){const L=[0];for(let i=1;i<R.length;i++)L.push(L[i-1]+Math.hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]));
+ const T=L[L.length-1],n=clamp(Math.ceil(T)+1,2,GUIN),Q=[],A=GUIDE.mesh.geometry.attributes,P=A.position.array,U=A.uv.array;
+ for(let j=0,k=0;j<n;j++){const d=T*j/(n-1);while(k<R.length-2&&L[k+1]<d)k++;const u=(d-L[k])/(L[k+1]-L[k]||1);Q.push([R[k][0]+(R[k+1][0]-R[k][0])*u,R[k][1]+(R[k+1][1]-R[k][1])*u])}
+ for(let t=0;t<4;t++){let a=Q[0];for(let j=1;j<n-1;j++){const q=Q[j],b=Q[j+1];Q[j]=[(a[0]+2*q[0]+b[0])/4,(a[1]+2*q[1]+b[1])/4];a=q}}
+ for(let j=0;j<n;j++){const a=Q[Math.max(0,j-1)],b=Q[Math.min(n-1,j+1)],q=Q[j],dx=b[0]-a[0],dy=b[1]-a[1],m=.42/(Math.hypot(dx,dy)||1),v=T*j/(n-1)/1.7;
+  for(const[e,k]of[[1,0],[-1,1]]){const x=q[0]+dy*m*e,y=q[1]-dx*m*e;P.set([x,hAt(x,y)+.06,y],(2*j+k)*3);U.set([k,v],(2*j+k)*2)}}
+ A.position.needsUpdate=A.uv.needsUpdate=true;GUIDE.pts=n}
+function guideTick(now){const G0=GUIDE,on=!!S&&S.phase==='cart'&&CT.on&&!!MAPS.path;if(G0.mesh.visible!==on)G0.mesh.visible=G0.mark.visible=on;if(!on)return;
+ const ct=S.ct,p=cur(),R=MAPS.path;if(G0.n!==MAPS.n||G0.hg!==hgrid){G0.n=MAPS.n;G0.hg=hgrid;guideSet(R)}
+ let T=0;for(let i=1;i<R.length;i++)T+=Math.hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]);
+ const N=G0.pts-1,i0=clamp(Math.floor((T-onPath(R,ct.x,ct.y).rem)/(T||1)*N),0,N-1);G0.mesh.geometry.setDrawRange(i0*6,(N-i0)*6);G0.T.offset.y=-now/900%1;
+ const m=G0.mark,c=camera.position,y=hAt(p.x,p.y),k=Math.max(1.2,30*pxAt(Math.hypot(c.x-p.x,c.y-y,c.z-p.y)));m.scale.setScalar(k);m.rotation.y=Math.atan2(c.x-p.x,c.z-p.y);m.position.set(p.x,y+.2+k*.16*(1+Math.sin(now/260)),p.y)}
+/* the radio's screen: the song that plays, in letters as large as fit to the right of the driver's arm, which covers the first part */
+function radioDraw(){const x=RADIO.cv.getContext('2d'),g=RADIO.songs[RADIO.i],t=!RADIO.on?'Radio':g?g.name:'Sin música';x.fillStyle='#0a1210';x.fillRect(0,0,256,72);x.textAlign='center';x.textBaseline='middle';
+ let z=36;do x.font=`700 ${z}px Sora, Inter, sans-serif`;while(x.measureText(t).width>198&&--z>20);
+ x.fillStyle=RADIO.on?'#ffb43b':'#6f8378';x.fillText(t,150,39,198);RADIO.tex.needsUpdate=true}
+function radioSet(on){RADIO.on=on;radioDraw();$('cRadio').setAttribute('aria-pressed',String(on));$('cNext').disabled=!on||!RADIO.songs.length;if(on&&!RADIO.songs.length)toast('Sin música: aún no hay canciones')}
+function radioNext(){if(!RADIO.on||!RADIO.songs.length)return;RADIO.i=(RADIO.i+1)%RADIO.songs.length;radioDraw()}
+/* how the radio reaches the player: [volume, the highest pitch that gets through]. In the cart it is clean; left on, whoever is on foot near the cart hears it
+   muffled, and lower the farther they are, until it is gone at RFAR yards. In the menus and in practice there is no cart to hear */
+const RFAR=60,RCLR=20000,RMUF=1300;
+/* a song that did not come. The app carries them, so there are none; on the web, the next one, and after a whole round without any the radio goes off */
+function radioMiss(d){if(!self.H19WEB){RADIO.songs.length=0;radioSet(RADIO.on);return}
+ d.f=null;if(!RADIO.on)return;if(++d.miss<RADIO.songs.length)return radioNext();d.miss=0;radioSet(false);toast('La radio necesita internet para bajar las canciones')}
+function radioMix(){if(!RADIO.on||!RADIO.songs.length||!S.ct||S.practice||S.phase==='start')return[0,RMUF];if(S.phase==='cart')return[1,RCLR];
+ const p=cur();return[.7*clamp(1-Math.hypot(p.x-S.ct.x,p.y-S.ct.y)/RFAR,0,1),RMUF]}
+radioDraw();try{document.fonts.load('700 36px Sora').then(()=>{radioDraw();MAPS.k=''},()=>{})}catch(_){}
 /* driving: throttle, brake (which backs up once stopped), steering that tightens at low speed; the rough and the trees slow it down */
 function cartUpdate(dt){
- if(!S||S.phase!=='cart'||!CT.on)return;const p=cur(),ct=p.ct,h=hole(),c=CARTS[S.cur];if(!ct)return;
+ if(!S||S.phase!=='cart'||!CT.on)return;const p=cur(),ct=S.ct,h=hole(),c=CART;if(!ct)return;
  const hold=!CT.seated||VIS.on||!!document.querySelector('.modal.on');
  if(!hold&&CT.auto&&(held.up||held.dn||held.l||held.r)){CT.auto=null;hud()}
  let thr=0,brk=0,str=0,vt=null,sT=null;
  if(hold)brk=1;else if(CT.auto){const o=cartPilot(dt,h,p,ct);if(CT.auto){vt=o.v;sT=o.s}else brk=1}
  else{thr=held.up?1:0;brk=held.dn?1:0;str=(held.r?1:0)-(held.l?1:0)}
  const sf=surf(h,ct.x,ct.y),vmax=CV*(sf==='rough'?.72:sf==='ob'?.55:1);let v=CT.v;
+ {const f=1-Math.exp(-25*dt),dn=hold?[0,0]:vt!=null?[v<=vt+.2&&vt>.3?.6:0,v>vt+.4?1:0]:[brk?0:thr,brk];dn.forEach((q,i)=>{const r=c.pd[i].rotation;r.x+=(.35*q-r.x)*f})}
  if(vt!=null)v+=clamp(Math.min(vt,vmax)-v,-CBRK*.6*dt,CACC*dt);
  else if(brk){if(v>.05){v=Math.max(0,v-CBRK*dt);CT.rv=0}else if(v<-.05&&hold)v=Math.min(0,v+CBRK*dt);else if(!hold){CT.rv+=dt;if(CT.rv>.3)v=Math.max(-CREV,v-CACC*.6*dt)}else v=0}
  else if(thr){CT.rv=0;v=v<0?Math.min(0,v+CBRK*dt):Math.min(vmax,v+CACC*dt)}
  else{CT.rv=0;v-=Math.sign(v)*Math.min(Math.abs(v),CDRAG*dt)}
  if(v>vmax&&vt==null)v=Math.max(vmax,v-CDRAG*2*dt);
  const sm=.55/(1+Math.abs(v)/8),tg=sT!=null?clamp(sT,-sm,sm):str*sm,rt=sT!=null?2.5:str?2:3;CT.st+=clamp(tg-CT.st,-rt*dt,rt*dt);
- if(v){const a1=ct.a+v/CWB*Math.tan(CT.st)*dt,am=(ct.a+a1)/2,x1=ct.x+Math.cos(am)*v*dt,y1=ct.y+Math.sin(am)*v*dt,n1=cartHits(h,x1,y1,a1,S.cur);
-  if(n1&&n1>=cartHits(h,ct.x,ct.y,ct.a,S.cur)){if(Math.abs(v)>1.5&&CT.hit<=0){vib(18);tone(80,.16,'triangle',.08);CT.hit=.5}v=0}
+ if(v){const a1=ct.a+v/CWB*Math.tan(CT.st)*dt,am=(ct.a+a1)/2,x1=ct.x+Math.cos(am)*v*dt,y1=ct.y+Math.sin(am)*v*dt,n1=cartHits(h,x1,y1,a1);
+  if(n1&&n1>=cartHits(h,ct.x,ct.y,ct.a)){if(Math.abs(v)>1.5&&CT.hit<=0){vib(18);tone(80,.16,'triangle',.08);CT.hit=.5}v=0}
   else{ct.x=x1;ct.y=y1;ct.a=wrapA(a1);CT.moved=true;c.spin+=v*dt/CWR}}
  CT.hit-=dt;CT.v=v;
- const nr=Math.hypot(p.x-ct.x,p.y-ct.y)<=CT.rExit;if(nr!==CT.near){CT.near=nr;hud()}}
+ const nr=cartNear(p);if(nr!==CT.near){CT.near=nr;hud()}}
 const cartBusy=()=>!!(S&&S.phase==='cart'&&CT.on&&(CT.v||CT.st||CT.auto||!CT.seated||held.up||held.dn||held.l||held.r));
-function cartStart(){const p=cur(),h=hole();Object.assign(CT,{on:true,v:0,st:0,seated:false,moved:false,auto:null,rv:0,hit:0});held.up=held.dn=0;
- S.phase='cart';sw.st='idle';sw.a=0;sw.r=0;trail.visible=false;CT.rExit=cartExitR(h,p);CT.near=Math.hypot(p.x-p.ct.x,p.y-p.ct.y)<=CT.rExit;setClub(autoClub(surf(h,p.x,p.y),dPin(p)))}
-function cartExit(){const p=cur(),h=hole();Object.assign(CT,{on:false,v:0,st:0,auto:null});held.up=held.dn=held.l=held.r=0;
+function cartStart(){const p=cur(),h=hole();for(const g of G)if(g.seat>0)paxOut(g);Object.assign(CT,{on:true,v:0,st:0,seated:false,moved:false,auto:null,rv:0,hit:0,pax:S.players.map((_,i)=>i).filter(i=>i!==S.cur&&cartFar(S.players[i]))});held.up=held.dn=0;MAPS.path=null;MAPS.k='';
+ S.phase='cart';sw.st='idle';sw.a=0;sw.r=0;trail.visible=false;CT.rExit=cartExitR(h,p);CT.near=cartNear(p);setClub(autoClub(surf(h,p.x,p.y),dPin(p)))}
+function cartExit(){const p=cur(),h=hole();Object.assign(CT,{on:false,v:0,st:0,auto:null});for(const m of CART.pd)m.rotation.x=0;held.up=held.dn=held.l=held.r=0;
  S.phase='aim';sw.st='idle';sw.a=0;sw.r=0;setClub(autoClub(surf(h,p.x,p.y),dPin(p)))}
 function cartGo(){if(!S||S.phase!=='cart'||!CT.on||!CT.seated||VIS.on||document.querySelector('.modal.on'))return;
  if(CT.near)return cartExit();
  if(CT.auto){CT.auto=null;hud();return}
- const p=cur(),path=cartPath(hole(),p.ct,p);if(!path){toast('No encuentro camino: conduce tú');return}
+ const p=cur(),path=cartPath(hole(),S.ct,p);if(!path){toast('No encuentro camino: conduce tú');return}
  CT.auto={path,i:0,tries:0,stk:0,back:0,bs:0};hud()}
 function cartKey(e,dn){const c=e.code,k=e.key,v=dn?1:0;
  if(c==='KeyW'||k==='ArrowUp')held.up=v;else if(c==='KeyS'||k==='ArrowDown')held.dn=v;else if(c==='KeyA'||k==='ArrowLeft')held.l=v;else if(c==='KeyD'||k==='ArrowRight')held.r=v;
@@ -1873,16 +2241,16 @@ function cartKey(e,dn){const c=e.code,k=e.key,v=dn?1:0;
  if(dn)e.preventDefault();return true}
 const cartVisMsg=()=>{if(CT.v||CT.auto)toast('Para el carrito para usar el visor')};
 /* the camera: from the seat, looking ahead and a little down over the dash; or from behind and above the cart */
-function cartTarget(){const c=CARTS[S.cur],ct=cur().ct;
+function cartTarget(){const c=CART,ct=S.ct;
  if(view==='aerea'){const dx=Math.cos(ct.a),dy=Math.sin(ct.a);tPos.copy(c.g.position).add(_cv.set(-dx*13,7.5,-dy*13));look.copy(c.g.position).add(_cv.set(dx*10,.5,dy*10));return}
  tPos.copy(CEYE).applyMatrix4(c.g.matrixWorld);look.copy(c.Z).multiplyScalar(.978).addScaledVector(c.Y,-.208).multiplyScalar(10).add(tPos)}
-function cartCam(dt){const on=S.phase==='cart'&&CT.on;SOLF.uniforms.uFP.value=on?2:1;if(!on)return false;
+function cartCam(dt){const on=S.phase==='cart'&&CT.on;SOLF.uniforms.uFP.value=(on?2:1)+(handsFull()?2:0);if(!on)return false;
  if(camSnap){camPos.copy(tPos);camDir.subVectors(look,camPos).normalize();camSnap=false;if(!CT.seated){CT.seated=true;hud()}}
  else if(!CT.seated){const d=camPos.distanceTo(tPos);camPos.lerp(tPos,1-Math.exp(-dt*(d>1.5?3:10)));_cw.subVectors(look,camPos).normalize();camDir.lerp(_cw,1-Math.exp(-dt*7)).normalize();camMv=true;if(d<.05&&camDir.dot(_cw)>.9995){CT.seated=true;hud()}}
  else if(view==='ojos'){camPos.copy(tPos);camDir.subVectors(look,camPos).normalize();camMv=false}
  else{camPos.lerp(tPos,1-Math.exp(-dt*5));_cw.subVectors(look,camPos).normalize();camDir.lerp(_cw,1-Math.exp(-dt*6)).normalize();camMv=camPos.distanceTo(tPos)>.05}
  camPos.y=Math.max(camPos.y,hAt(camPos.x,camPos.z)+.3);camera.position.copy(camPos);_cw.copy(camPos).add(camDir);camera.lookAt(_cw);camera.updateMatrixWorld();
- for(const g of G){const d=g.head.position.distanceTo(camera.position);g.see(d<.5);g.head.visible=d>.6}return true}
+ for(const g of G){const d=headW(g).distanceTo(camera.position),r=g.seat>0;g.see(!r&&d<.5);g.head.visible=r||d>.6}return true}
 
 /* ---------- balls, aim marks, trail ---------- */
 const ballGeo=new THREE.SphereGeometry(BR,26,18),ballOf=c=>kit().add(ballGeo,c,10).done();
@@ -2219,7 +2587,16 @@ function plantTrees(h,grp){
 const shadeT=new THREE.WebGLRenderTarget(LOWQ?1024:2048,LOWQ?512:1024,{minFilter:THREE.LinearMipmapLinearFilter,generateMipmaps:true,depthBuffer:false,stencilBuffer:false}),shadeC=new THREE.OrthographicCamera(-1,1,1,-1,1,3000);
 shadeT.texture.anisotropy=Math.min(2,ANI);shadeC.layers.set(2);for(const o of[hemi,sun])o.layers.enable(2);
 /* a picture taken apart from the main one: no new golfer shadows and leaves cut out */
-function aside(f){const a=renderer.shadowMap.autoUpdate,c=U.uCut.value;renderer.shadowMap.autoUpdate=false;U.uCut.value=.5;try{f()}finally{renderer.shadowMap.autoUpdate=a;U.uCut.value=c;renderer.setRenderTarget(null)}}
+function aside(f){const a=renderer.shadowMap.autoUpdate,c=U.uCut.value;renderer.shadowMap.autoUpdate=false;U.uCut.value=.5;scene.updateMatrixWorld();try{f()}finally{renderer.shadowMap.autoUpdate=a;U.uCut.value=c;renderer.setRenderTarget(null)}}
+/* everything that can be drawn is drawn once, off screen, when a hole is built, so that no shader compiles and no texture uploads in the middle of play:
+   hidden things are shown for that draw, nothing is culled, every layer is on and the shadow map is drawn too. The target is sRGB like the screen:
+   with another encoding the programs would be built for another output and compiled again for the screen */
+const warmT=new THREE.WebGLRenderTarget(16,16,{encoding:THREE.sRGBEncoding});
+function warm(){const shown=[],culled=[],mask=camera.layers.mask;
+ scene.traverse(o=>{if(o.isLight)return;if(!o.visible){o.visible=true;shown.push(o)}if(o.frustumCulled){o.frustumCulled=false;culled.push(o)}});
+ camera.layers.enableAll();
+ try{scene.updateMatrixWorld();renderer.shadowMap.needsUpdate=true;renderer.setRenderTarget(warmT);renderer.render(scene,camera)}
+ finally{for(const o of shown)o.visible=false;for(const o of culled)o.frustumCulled=true;camera.layers.mask=mask;renderer.setRenderTarget(null);renderer.shadowMap.needsUpdate=true}}
 function bakeShade(h){
  const b=h.box,d=U.uSun.value,c=shadeC,cx=(b.minx+b.maxx)/2,cz=(b.miny+b.maxy)/2,wide=b.maxx-b.minx>=b.maxy-b.miny;
  c.up.set(wide?0:1,0,wide?-1:0);if(Math.abs(d.dot(c.up))>.95)c.up.set(0,1,0);c.position.set(cx,0,cz).addScaledVector(d,1400);c.lookAt(cx,0,cz);c.updateMatrixWorld();
@@ -2274,7 +2651,7 @@ function bakePonds(){const h=hole();if(!holeGrp)return;const done=new Set();
   q.c.position.set(x,wl(w)+1.5,y);q.m.uniforms.uPc.value.set(x,wl(w)+1.5,y);const vis=holeGrp.children.filter(o=>o.visible&&o.material===q.m);vis.forEach(o=>o.visible=false);
   aside(()=>q.c.update(renderer,scene));vis.forEach(o=>o.visible=true)}}
 /* a phone may take the graphics away from a page left in the background: what is drawn once per hole is drawn again when they come back */
-cv.addEventListener('webglcontextrestored',()=>{if(holeGrp){bakeShade(hole());bakePonds()}});
+cv.addEventListener('webglcontextrestored',()=>{if(holeGrp){bakeShade(hole());bakePonds()}renderer.shadowMap.needsUpdate=true;HANDS.length=0});
 
 /* ---------- grass that stands up: tufts around the player, clumps in the wild grass and along the lips ---------- */
 function tuftGeo(n,sd,wide){
@@ -2403,7 +2780,7 @@ function buildHole(){
   gArr=new THREE.Mesh(ag,new THREE.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.92,depthWrite:false,side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-4,polygonOffsetUnits:-4}));gArr.renderOrder=4;gArr.visible=false;gArr.frustumCulled=false;grp.add(gArr)}
  /* flagstick, cup and flag with the number of the hole; the practice green flies the 19 */
  cupM=own(new THREE.Mesh(CUPG,SOL),2);poleM=own(new THREE.Mesh(POLEG,SOL),2);poleS=own(new THREE.Mesh(poleSG,poleSM),2,0);poleS.frustumCulled=false;poleS.renderOrder=2;
- flag=own(makeFlag(.74,.48,pinCol(h),h.range?'19':String(h.i+1)),0);tflags=[];
+ flag=own(makeFlag(.74,.48,pinCol(h),h.range?'19':String(h.i+1)),0);flag.name='bandera';tflags=[];
  flagO=new THREE.Mesh(FLAGOG,FLAGOM);flagO.frustumCulled=false;flagO.userData.keep=2;flag.add(flagO);poleO=own(new THREE.Mesh(POLEOG,POLEOM),2,0);
  if(h.tg)for(const t of h.tg){const y0=hAt(t.x,t.y),pl=own(new THREE.Mesh(POLEG,SOL),2),f=own(makeFlag(1.15,.74,t.c,String(t.d),t.d*.07),0);pl.scale.set(2.6,1.34,2.6);pl.position.set(t.x,y0-.02,t.y);f.position.set(t.x,y0+2.8,t.y);tflags.push(f)}
  /* tee markers, and white stakes where the hole ends */
@@ -2413,7 +2790,7 @@ function buildHole(){
   for(let s=h.range?0:-8;s<=h.total;s+=26)for(const sd of[-1,1]){const q=at(h,s),e=s<0?s:0;add(q.x+q.ny*e+q.nx*h.half*sd,q.y-q.nx*e+q.ny*h.half*sd)}
   const R=h.range?Gr.r+h.gRough:Gr.r+24;for(let a=0;a<24;a++)add(Gr.x+Math.cos(a/24*6.283)*R,Gr.y+Math.sin(a/24*6.283)*R);
   own(copies(STAKEG,SOLI,K.length,i=>[K[i][0],hAt(K[i][0],K[i][1]),K[i][1],(i*1.7)%6,1,1,WHITE]))}
- applyWeather();tuftK=''}
+ applyWeather();tuftK='';warm()}
 
 /* ---------- per-frame: golfers, balls, aim ---------- */
 const eye=V(),gz=V(),_t=V();
@@ -2426,30 +2803,114 @@ const gviewOn=()=>!!(gview&&S&&!(S.practice&&S.practice.zone==='range')&&(S.phas
 const lookUp=()=>view==='ojos'&&!gviewOn()&&(held.shift||held.look)&&(S.phase==='aim'||S.phase==='swing');
 function syncModels(){
  const h=hole(),p=cur(),ph=S.phase,active=ph!=='hole'&&ph!=='final';
- syncCarts();
- if(active&&ph==='cart'&&CT.on){seatPose(G[S.cur],CARTS[S.cur]);eye.copy(CEYE).applyMatrix4(CARTS[S.cur].g.matrixWorld)}
+ syncCarts();seatPax();
+ if(ph==='start'&&HS&&HS.k>1){homeModels();syncSun();return}
+ if(active&&ph==='cart'&&CT.on){seatPose(G[S.cur],CART);eye.copy(CEYE).applyMatrix4(CART.g.matrixWorld)}
  else if(active){const g=G[S.cur];
   if(ph==='aim'||ph==='start')address(g,p,S.aimA,CLUBS[S.club]);
   if(ph==='start')gz.copy(camera.position);else if(lookUp())targetPoint(p,gz);else ball3(p,gz);
   const hd=pose(g,g.ad,sw.a,gz,sw.r);_t.subVectors(gz,hd).normalize();eye.copy(hd).addScaledVector(_t,.085).addScaledVector(UP,.015);laySh(g,false)}
- S.players.forEach((pl,i)=>{if(active&&i===S.cur)return;const g=G[i];let x,y;
+ S.players.forEach((pl,i)=>{if(active&&i===S.cur)return;const g=G[i];if(g.seat>0)return;let x,y;
   if(pl.done){const a=Math.atan2(h.pts[0].y-h.g.y,h.pts[0].x-h.g.x)+(i-1.5)*.45;x=h.g.x+Math.cos(a)*(h.g.r+3.5);y=h.g.y+Math.sin(a)*(h.g.r+3.5)}
-  else if(cartFar(pl)){const c=pl.ct;x=c.x+Math.sin(c.a)*1.55;y=c.y-Math.cos(c.a)*1.55}
   else{const a=S.practice&&S.practice.zone==='range'?0:Math.atan2(h.pin.y-pl.y,h.pin.x-pl.x);x=pl.x-Math.cos(a)*2.4-Math.sin(a)*1.3;y=pl.y-Math.sin(a)*2.4+Math.cos(a)*1.3}
   ball3(p,gz);pose(g,idleAd(g,x,y,Math.atan2(gz.z-y,gz.x-x)),0,gz,0);laySh(g,true)});
  for(let i=S.players.length;i<4;i++)G[i].root.visible=false;
  syncSun();
  const sh=S.shot;teeL.visible=!!(sh&&sh.tee&&(ph==='play'||ph==='wait'));if(teeL.visible)teeL.position.set(sh.sx,hAt(sh.sx,sh.sy)+.025,sh.sy);
- S.players.forEach((pl,i)=>{const bl=balls[i],show=!pl.done;bl.b.visible=bl.sh.visible=show;bl.tee.visible=bl.o.visible=false;if(!show)return;
-  const gy=hAt(pl.x,pl.y),tu=teeUp(pl);ball3(pl,bl.b.position);const d=camera.position.distanceTo(bl.b.position),sc=Math.max(1,d*.1);bl.b.scale.setScalar(sc);
-  bl.sh.position.set(pl.x,gy+.02,pl.y);bl.sh.scale.setScalar(BR*1.7*sc*(1+(pl.z||0)*.02));bl.sh.material.opacity=.6/(1+(pl.z||0)*.08);
-  if(!(i===S.cur&&(ph==='play'||ph==='swing'))){bl.o.visible=true;bl.o.position.copy(bl.b.position);bl.o.scale.setScalar(sc+1.7*pxAt(d)/BR)}
-  if(tu){bl.tee.visible=true;bl.tee.position.set(pl.x,gy+.025,pl.y)}});
- for(let i=S.players.length;i<4;i++){const bl=balls[i];bl.b.visible=bl.sh.visible=bl.tee.visible=bl.o.visible=false}}
+ S.players.forEach((pl,i)=>{const bl=balls[i];if(pl.done)ballOff(bl);else drawBall(bl,pl,!(i===S.cur&&(ph==='play'||ph==='swing')))});
+ for(let i=S.players.length;i<4;i++)ballOff(balls[i])}
+const ballOff=bl=>{bl.b.visible=bl.sh.visible=bl.tee.visible=bl.o.visible=false};
+/* one ball where pl says (x, y and its height z above the ground), on its tee if it has one, with its outline (ol) */
+function drawBall(bl,pl,ol){
+ bl.b.visible=bl.sh.visible=true;bl.tee.visible=bl.o.visible=false;
+ const gy=hAt(pl.x,pl.y),tu=teeUp(pl);ball3(pl,bl.b.position);const d=camera.position.distanceTo(bl.b.position),sc=Math.max(1,d*.1);bl.b.scale.setScalar(sc);
+ bl.sh.position.set(pl.x,gy+.02,pl.y);bl.sh.scale.setScalar(BR*1.7*sc*(1+(pl.z||0)*.02));bl.sh.material.opacity=.6/(1+(pl.z||0)*.08);
+ if(ol){bl.o.visible=true;bl.o.position.copy(bl.b.position);bl.o.scale.setScalar(sc+1.7*pxAt(d)/BR)}
+ if(tu){bl.tee.visible=true;bl.tee.position.set(pl.x,gy+.025,pl.y)}}
+/* ---------- the welcome scenes (homeScene): 2, two golfers chat on the tee; 3, a putt on the green ---------- */
+const HSF={lh:V(),rh:V()},hsC=V(),hsD=V(),hsL=V(),hsA=V(),hsG=V(),hsP=[V(),V(),V(),V()],_hq=new THREE.Quaternion();
+/* a point in a golfer's own frame: x to the left (T), y up, z ahead (F) */
+const hsAt=(o,ad,x,y,z)=>o.copy(ad.P).addScaledVector(ad.T,x).addScaledVector(UP,y).addScaledVector(ad.F,z);
+/* where the scene goes across the screen, as a share of the width: in the middle of the gap between the title and the card,
+   or further left when the gap is narrower than the scene (hw pixels each side), so the card does not hide it; with right, against the card */
+function homeFx(hw,right){const m=$('mHome'),t=m.querySelector('.hero>div:first-child'),c=$('homeBox'),x=e=>{let v=0;for(;e&&e!==m;e=e.offsetParent)v+=e.offsetLeft;return v};
+ if(!m.offsetWidth||!c.offsetWidth)return .45;const cl=x(c);return clamp((right?cl-hw-8:Math.min((x(t)+t.offsetWidth+cl)/2,cl-hw-8))/m.offsetWidth,.22,.62)}
+/* the camera at c looking at the point g, turned so g shows at the share fx of the screen's width and fy of its height */
+function homeLook(c,g,fx,fy){const tv=Math.tan(camera.fov*Math.PI/360),v=camera.view,fh=v?v.fullHeight:H,oy=v?v.offsetY:0,yn=1-2*(fy*H+oy)/fh;
+ look.subVectors(g,c);const hl=Math.hypot(look.x,look.z),el=Math.atan2(look.y,hl)-Math.atan(yn*tv);look.set(look.x/hl*Math.cos(el),Math.sin(el),look.z/hl*Math.cos(el));
+ look.applyAxisAngle(UP,Math.atan((2*fx-1)*tv*camera.aspect)).add(c);tPos.copy(c)}
+/* the talker's hands: 0 explains with both hands, 1 rests, 2 points down the hole, 3 beats the words with one hand, 4 shrugs */
+const CHAT=[[0,2.4],[1,.7],[2,1.9],[3,2],[4,1.5],[1,.9]],CHATT=CHAT.reduce((a,c)=>a+c[1],0);
+function chatHands(k,t,ad,d,l,r){const w=Math.sin(t*5.7),v=Math.sin(t*4.1+1.3);
+ hsAt(l,ad,.21,.84,.05);hsAt(r,ad,-.21,.84,.05);
+ if(k===0){hsAt(l,ad,.16+.07*w,1.1+.045*v,.3);hsAt(r,ad,-.16+.07*w,1.08-.045*v,.3)}
+ else if(k===2){const o=d.x*ad.T.x+d.z*ad.T.z>0?l:r;hsAt(o,ad,o===l?.18:-.18,1.48,0).addScaledVector(d,.6).addScaledVector(UP,.1)}
+ else if(k===3)hsAt(r,ad,-.1,1.16+.085*Math.sin(t*8),.34);
+ else if(k===4){const u=.03*Math.sin(t*6);hsAt(l,ad,.34,1+u,.17);hsAt(r,ad,-.34,1+u,.17)}}
+function homeModels(){
+ for(const g of G){g.root.visible=false;laySh(g,false)}for(const bl of balls)ballOff(bl);teeL.visible=false;
+ if(HS.k===3)homePutt();else homeChat()}
+function homeChat(){
+ const t=performance.now()/1000-HS.t0,p=cur(),a=S.aimA,d=hsD.set(Math.cos(a),0,Math.sin(a)),sx=-d.z,sy=d.x,mx=p.x-d.x*2.4,my=p.y-d.z*2.4,gA=G[0],gB=G[1];
+ const ax=mx-sx*.6,ay=my-sy*.6,bx=mx+sx*.6,by=my+sy*.6;
+ /* the talker (B): the gesture of the moment, blending from the last one over 0.45 s; he looks at A, nodding, or down the hole when he points */
+ const adB=idleAd(gB,bx,by,Math.atan2(ay-by,ax-bx));
+ let u=t%CHATT,i=0;while(u>CHAT[i][1]){u-=CHAT[i][1];i++}
+ const k=CHAT[i][0],k0=CHAT[(i+CHAT.length-1)%CHAT.length][0],e=sstep(0,.45,u);
+ chatHands(k0,t,adB,d,hsP[0],hsP[1]);chatHands(k,t,adB,d,hsP[2],hsP[3]);HSF.lh.lerpVectors(hsP[0],hsP[2],e);HSF.rh.lerpVectors(hsP[1],hsP[3],e);
+ const nod=k===0||k===3?.04*Math.sin(t*6.3):0,pt=k===2?sstep(0,.45,u)*(1-sstep(CHAT[i][1]-.45,CHAT[i][1],u)):0;
+ hsG.set(ax,hAt(ax,ay)+1.6+nod,ay).lerp(hsA.set(mx+d.x*60,hAt(mx,my)+3,my+d.z*60),pt);
+ gB.free=HSF;pose(gB,adB,0,hsG,0);gB.free=null;
+ /* his driver lies on the grass at his right */
+ {const c=gB.clubs[0];c.visible=true;hsAt(c.position,adB,-.34,.025,.25);hsA.copy(adB.F).multiplyScalar(-.95).addScaledVector(adB.T,-.3).normalize();clubQ(hsA,UP,c.quaternion)}
+ /* the listener (A) leans on his driver, its head on the grass, and looks at B */
+ const adA=idleAd(gA,ax,ay,Math.atan2(by-ay,bx-ax)),Le=CLUBS[0].L-.08;gA.ci=0;
+ adA.H0.copy(adA.P).addScaledVector(UP,1).addScaledVector(adA.F,.22);
+ hsA.copy(adA.F).multiplyScalar(.75).addScaledVector(adA.T,.66).normalize().multiplyScalar(Math.sqrt(Math.max(.01,Le*Le-.94*.94))).addScaledVector(UP,-.94).normalize();
+ clubQ(hsA,adA.T,adA.q0);
+ pose(gA,adA,0,hsA.set(bx,hAt(bx,by)+1.62,by),0);
+ /* the ball waits on the tee */
+ drawBall(balls[S.cur],p,true);
+ /* the camera: behind them, down the hole, a little to A's side so the talker shows his face */
+ HS.at=hsL.set(mx,hAt(mx,my)+.9,my);
+ const cd=3.1;if(HS.fx==null)HS.fx=homeFx(.95*W/2/(cd*Math.tan(camera.fov*Math.PI/360)*camera.aspect));
+ hsC.set(mx-d.x*3-sx*.75,hAt(mx,my)+1.25,my-d.z*3-sy*.75);
+ homeLook(hsC,hsA.set(mx,hAt(mx,my)+.95,my),HS.fx,.6);
+}
+/* scene 3: a putt of 2.4 yd on the first green, from where the line to the hole is all green and the camera, behind the hole,
+   is clear of the trees. The golfer looks at the flag and at the ball in turn; on Empezar he putts it in (HS.putt) */
+const PUTT={d:2.4,back:.2,t0:.25,t1:.85,t2:1.05,t3:1.35,roll:1.7,drop:.25,wait:1};
+function puttSpot(h){const pn=h.pin,q=at(h,Math.max(0,h.total-30)),a0=Math.atan2(q.y-pn.y,q.x-pn.x);
+ for(let i=0;i<16;i++){const a=a0+(i%2?1:-1)*Math.ceil(i/2)*.4,ux=Math.cos(a),uy=Math.sin(a),bx=pn.x+ux*PUTT.d,by=pn.y+uy*PUTT.d,pa=Math.atan2(-uy,-ux),Fx=-Math.sin(pa),Fy=Math.cos(pa),cx=pn.x-ux*2.4-Fx*.65,cy=pn.y-uy*2.4-Fy*.65;
+  let ok=surf(h,bx-Fx*.8,by-Fy*.8)!=='water'&&surf(h,bx-Fx*.8,by-Fy*.8)!=='sand';for(let j=0;ok&&j<=12;j++)ok=surf(h,bx-ux*PUTT.d*j/12,by-uy*PUTT.d*j/12)==='green';
+  if(ok&&!h.trees.some(t=>Math.hypot(cx-t.x,cy-t.y)<t.r+1.5))return{x:bx,y:by,a:pa,cx,cy}}
+ const ux=Math.cos(a0),uy=Math.sin(a0),pa=Math.atan2(-uy,-ux);return{x:pn.x+ux*PUTT.d,y:pn.y+uy*PUTT.d,a:pa,cx:pn.x-ux*2.4+Math.sin(pa)*.65,cy:pn.y-uy*2.4-Math.cos(pa)*.65}}
+const hsBall={x:0,y:0,z:0},hsBp={x:0,y:0,z:0};
+function homePutt(){
+ const h=hole(),pn=h.pin,g=G[0],now=performance.now()/1000;
+ const sp=HS.sp||(HS.sp=puttSpot(h)),ux=Math.cos(sp.a),uy=Math.sin(sp.a);
+ /* the stroke and the ball: back, through and held; the ball rolls slowing down to the hole and drops */
+ let a=0,s=0,z=0;const tp=HS.putt?now-HS.putt.t0:-1,P=PUTT,tr=tp-P.t2;
+ if(tp>=0){a=tp<P.t0?0:tp<P.t1?P.back*sstep(P.t0,P.t1,tp):tp<P.t2?P.back*(1-((tp-P.t1)/(P.t2-P.t1))**2):-.16*sstep(P.t2,P.t3,tp);
+  if(tr>=0){if(!HS.putt.hit){HS.putt.hit=1;tone(520,.06,'sine',.2)}const u=Math.min(1,tr/P.roll),ve=.25;s=(P.d+CUP*.4)*((2-ve)*u-(1-ve)*u*u)/1;
+   if(tr>P.roll){const v=Math.min(1,(tr-P.roll)/P.drop);z=-.11*v*v;if(!HS.putt.cup){HS.putt.cup=1;tone(880,.12,'sine',.18);tone(1320,.22,'sine',.14,.1);HS.putt.end=tp+P.drop+P.wait}}}}
+ hsBall.x=sp.x+ux*s;hsBall.y=sp.y+uy*s;hsBall.z=z;
+ /* where he looks: the flag and the ball in turn (4 s), the ball once Empezar is pressed, and then the ball as it rolls */
+ hsBp.x=sp.x;hsBp.y=sp.y;const ad=address(g,hsBp,sp.a,CLUBS[PT]);
+ ball3(hsBall,hsG);
+ if(tp<0){const c=(now-HS.t0+1.2)%4,w=sstep(0,.5,c)*(1-sstep(2,2.5,c));hsA.set(pn.x,hAt(pn.x,pn.y)+1.1,pn.y);hsG.lerp(hsA,w)}
+ else if(tp<P.t0){const c=(HS.putt.t0-HS.t0+1.2)%4,w=sstep(0,.5,c)*(1-sstep(2,2.5,c));hsA.set(pn.x,hAt(pn.x,pn.y)+1.1,pn.y);hsG.lerp(hsA,w*(1-sstep(0,P.t0,tp)))}
+ pose(g,ad,a,hsG,0);
+ if(!(HS.putt&&HS.putt.cup&&z<-.1))drawBall(balls[0],hsBall,false);
+ /* the camera: behind the hole, off the line on the side of the golfer's back, low; the golfer framed in the gap */
+ HS.at=hsL.set(sp.x,hAt(sp.x,sp.y)+.9,sp.y);
+ const cd=Math.hypot(sp.cx-sp.x,sp.cy-sp.y);if(HS.fx==null)HS.fx=homeFx(.5*W/2/(cd*Math.tan(camera.fov*Math.PI/360)*camera.aspect),true);
+ hsC.set(sp.cx,hAt(sp.cx,sp.cy)+1,sp.cy);
+ homeLook(hsC,hsA.copy(ad.P).addScaledVector(UP,.8),HS.fx,.5)}
 /* the live shadow follows the players: a small square around the one who plays, a wider one at the end of a hole, when they stand around the green */
 const sunAt=V();
-function syncSun(){const h=hole(),ph=S.phase,end=ph==='hole'||ph==='final',s=sun.shadow,c=s.camera,k=end?19:S.phase==='cart'&&CT.on?3.6:G[S.cur].body.material===SOLF?2.4:5.2;
- if(S.phase==='cart'&&CT.on)sunAt.copy(CARTS[S.cur].g.position).addScaledVector(UP,.9);else if(end)sunAt.set(h.g.x,hAt(h.g.x,h.g.y),h.g.y);else if(G[S.cur].ad){const a=G[S.cur].ad;sunAt.copy(a.P).addScaledVector(a.F,.45).addScaledVector(UP,.9)}
+function syncSun(){const h=hole(),ph=S.phase,end=ph==='hole'||ph==='final',s=sun.shadow,c=s.camera,k=end?19:S.phase==='cart'&&CT.on?4.6:G[S.cur].body.material===SOLF?2.4:5.2;
+ if(S.phase==='start'&&HS&&HS.at)sunAt.copy(HS.at);else if(S.phase==='cart'&&CT.on)sunAt.copy(CART.g.position).addScaledVector(UP,.9);else if(end)sunAt.set(h.g.x,hAt(h.g.x,h.g.y),h.g.y);else if(G[S.cur].ad){const a=G[S.cur].ad;sunAt.copy(a.P).addScaledVector(a.F,.45).addScaledVector(UP,.9)}
  if(c.right!==k){c.left=c.bottom=-k;c.right=c.top=k;c.updateProjectionMatrix();U.uSr.value=(end?.035:.013)/(2*k)}
  /* steps of one texel, so the edge of a shadow does not crawl */
  sun.target.position.copy(sunAt);sun.position.copy(sunAt).addScaledVector(U.uSun.value,30);sun.target.updateMatrixWorld();sun.updateMatrixWorld()}
@@ -2485,8 +2946,8 @@ function syncAimL(){
   const txt=S.practice?fmtYd(dp)+' yd · '+sl+(rd?`<small>juega como ${fmtYd(rd.pl)} yd · ${rd.br<.15?'recto':`cae ${fmtYd(rd.br)} yd a la ${sd}`}</small>`:''):
    sl[0].toUpperCase()+sl.slice(1)+(rd?`<small>${rd.br<.15?'recto':rd.br<.5?`cae poco a la ${sd}`:rd.br<1.2?`cae a la ${sd}`:`cae mucho a la ${sd}`}</small>`:'');
   if(_t.z<1&&Math.abs(_t.x)<1.05&&Math.abs(_t.y)<1.05){lblShow=true;lblAt=[(_t.x+1)/2*W,(1-_t.y)/2*H];setLbl(txt);lblDock(false);lbl.style.transform=`translate(${((_t.x+1)/2*W).toFixed(1)}px,${((1-_t.y)/2*H).toFixed(1)}px) translate(-50%,-130%)`}
-  /* looking down at the ball the flag is out of sight: the read waits above the controls */
-  else{lblShow=true;setLbl(txt);lblDock(true);lbl.style.transform=`translate(${(W/2).toFixed(1)}px,${(botTop-10).toFixed(1)}px) translate(-50%,-100%)`}
+  /* looking down at the ball the flag is out of sight: the read waits above the controls. The view of the green flies to the flag, and has its notice there */
+  else if(!gv){lblShow=true;setLbl(txt);lblDock(true);lbl.style.transform=`translate(${(W/2).toFixed(1)}px,${(botTop-10).toFixed(1)}px) translate(-50%,-100%)`}
   return}
  for(let i=0;i<16;i++){const u=.12+i*.42,x=p.x+dx*u,y=p.y+dy*u;alPos[i*3]=x;alPos[i*3+1]=hAt(x,y)+.012;alPos[i*3+2]=y}
  alGeo.attributes.position.needsUpdate=true;aimLine.computeLineDistances();aimLine.visible=true;
@@ -2520,6 +2981,7 @@ function syncTg(){
 const camPos=V(),camDir=new THREE.Vector3(1,0,0),tPos=V(),look=V(),_fb=V();let camSnap=true,camFol=false,camMv=true;
 function camTarget(){
  const h=hole(),p=cur(),ph=S.phase,g=G[S.cur];camFol=false;
+ if(ph==='start'&&HS&&HS.k>1)return;
  if(ph==='start'&&g.ad){const ad=g.ad,wide=W>=1000;tPos.copy(ad.P).addScaledVector(ad.F,2.8).addScaledVector(ad.T,1.05).addScaledVector(UP,1.25);look.copy(ad.P).addScaledVector(UP,1.02).addScaledVector(ad.T,wide?1.35:.4);return}
  if(ph==='cart'&&CT.on){cartTarget();return}
  if(ph==='hole'||ph==='final'){const q=at(h,h.total-20);tPos.set(q.x,hAt(q.x,q.y)+4.5,q.y);look.set(h.pin.x,hAt(h.pin.x,h.pin.y)+.8,h.pin.y);return}
@@ -2538,7 +3000,7 @@ function camUpdate(dt){
  else{const d=camPos.distanceTo(tPos);camPos.lerp(tPos,1-Math.exp(-dt*(camFol?5:d>1.5?3:14)));_t.subVectors(look,camPos).normalize();camDir.lerp(_t,1-Math.exp(-dt*(camFol?9:7))).normalize();camMv=d>.01||camDir.dot(_t)<.99995}
  camPos.y=Math.max(camPos.y,hAt(camPos.x,camPos.z)+.3);
  camera.position.copy(camPos);_t.copy(camPos).add(camDir);camera.lookAt(_t);camera.updateMatrixWorld();
- for(const g of G)g.see(g.head.position.distanceTo(camera.position)<.5)
+ for(const g of G)g.see(headW(g).distanceTo(camera.position)<.5)
 }
 
 /* ---------- the club rack: the heads seen from behind, toe to the right, fanned so each number shows ---------- */
@@ -2588,10 +3050,10 @@ function hud(){
  $('bView').setAttribute('aria-pressed',String(view==='aerea'));
  {const b=$('bCard'),t=P?'Zonas de práctica':'Tarjeta';b.title=t+' (C)';b.setAttribute('aria-label',t)}
  $('hint').hidden=gv;$('hintG').hidden=!gv;
- $('tc').hidden=ph!=='aim'||gv;$('tLook').textContent=rg?'Mirar a la diana':'Mirar al hoyo';
+ $('tc').hidden=ph!=='aim'||gv;{const b=$('tLook'),t=rg?'Mirar a la diana':'Mirar al hoyo';if(b.title!==t){b.title=t;b.setAttribute('aria-label',t)}}
  {const m=mullOK(),b=$('bMull');b.hidden=!m;if(m){const q=S.players[S.mull.pi];$('mullN').textContent=q.mull;b.title=`Mulligan: repetir el último golpe de ${q.name} (M)`;b.setAttribute('aria-label',`Mulligan: repetir el último golpe de ${q.name}. Quedan ${q.mull}`)}}
  {const t=$('tClub'),c=CLUBS[S.club],on=!p.done&&['aim','swing','play','wait'].includes(ph);t.hidden=!on;if(on){const v=`${c.n} · máx. ${c.max} yd`;if(t.textContent!==v)t.textContent=v}}
- {const on=ph==='cart'&&CT.on&&CT.seated;$('cartw').hidden=!on;if(on){const b=$('cGo'),ex=CT.near,t=ex?'Bajar del carrito':'Ir a la bola';b.classList.toggle('off',ex);if(b.textContent!==t)b.textContent=t;b.setAttribute('aria-pressed',String(!ex&&!!CT.auto))}}
+ {const on=ph==='cart'&&CT.on&&CT.seated;$('cartw').hidden=!on;const b=$('cGo');b.hidden=!on;if(on){const ex=CT.near,t=ex?'Bajar del carrito':'Ir a la bola';b.classList.toggle('off',ex);b.title=t+' (Enter)';b.setAttribute('aria-label',t);b.setAttribute('aria-pressed',String(!ex&&!!CT.auto))}}
  hudClubs();hudWind();hudStats()}
 function hudPrac(h,p){
  const P=S.practice,z=P.zone,st=P.st,ph=S.phase,lie=surf(h,p.x,p.y),d=Math.round(dPin(p)),tg=$('hTg');
@@ -2684,7 +3146,7 @@ function retoEnd(){
  show('mEnd');hud();$('eMenu').onclick=()=>toMenu();$('eRetry').onclick=()=>{hide('mEnd');startReto(false);hud()}}
 
 /* ---------- welcome, menu, setup, challenge, statistics and settings ---------- */
-const MODALS=['mHome','mMenu','mStart','mReto','mStats','mSet','mHow','mEnd','mCard','mZone'];
+const MODALS=['mHome','mMenu','mStart','mReto','mStats','mSet','mHow','mIns','mEnd','mCard','mZone'];
 const hideAll=()=>MODALS.forEach(hide);
 const kpi=(l,v,s)=>`<div class="kpi"><small>${l}</small><b>${v}</b>${s?`<em>${s}</em>`:''}</div>`;
 const STAR='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.7 6.3.9-4.6 4.4 1.1 6.2L12 17l-5.6 3 1.1-6.2-4.6-4.4 6.3-.9z"/></svg>';
@@ -2695,11 +3157,20 @@ const cfgKey=()=>JSON.stringify([setupNames(),setup,ACC.act]);
 /* the scene behind the menus: the first hole of the day's course */
 function bgGame(){makeGame(setupNames(),'dia-'+today(),+setup.n,setup.diff,setup.wx,gameOpts());S.bg=true;S.key=cfgKey()}
 function begin(){S.bg=false;S.key=null;S.phase='aim';camSnap=false;hideAll();hud()}
-function demo(){bgGame();S.phase='start';homeMode=null;renderHome();show('mHome');hud()}
-function toMenu(){if(grip)gripCancel();visReset();hideAll();CT.on=false;CT.auto=null;held.up=held.dn=0;fx=null;if(!S||!S.bg)bgGame();S.phase='start';renderMenu();show('mMenu');hud()}
+function demo(){bgGame();S.phase='start';homeMode=null;homeScene();renderHome();show('mHome');hud()}
+function toMenu(){if(HS){HS=null;delete $('mHome').dataset.escena;$('mHome').classList.remove('putt');camSnap=true}if(grip)gripCancel();visReset();hideAll();CT.on=false;CT.auto=null;held.up=held.dn=0;fx=null;if(!S||!S.bg)bgGame();S.phase='start';renderMenu();show('mMenu');hud()}
 
 /* welcome: the name of whoever plays, or a new account */
 let homeMode=null;
+/* the welcome screen shows one of three scenes, picked at random each time it opens (?escena=N picks it): 1 the golfer on the tee,
+   2 two golfers chatting on the tee, 3 a golfer lining up a putt, who holes it when Empezar is pressed. The round behind (S) is never touched */
+let HS=null;
+const HSQ=+new URLSearchParams(location.search).get('escena')||0;
+function homeScene(){const k=HSQ>=1&&HSQ<=3?HSQ:1+Math.floor(rnd()*3);HS={k,t0:performance.now()/1000,putt:null};$('mHome').dataset.escena=k;$('mHome').classList.remove('putt');camSnap=true}
+/* Empezar: in scene 3 the putt plays first (the menu opens once it drops, or at the next tap), elsewhere the menu opens at once */
+function leaveHome(){if(HS&&HS.k===3&&!HS.putt){HS.putt={t0:performance.now()/1000};$('mHome').classList.add('putt');return}toMenu()}
+function homeTick(){if(HS&&HS.putt&&performance.now()/1000-HS.putt.t0>(HS.putt.end||6))toMenu()}
+$('mHome').addEventListener('click',e=>{if(e.target===e.currentTarget&&HS&&HS.putt)toMenu()});
 function renderHome(){const u=me(),L=Object.entries(ACC.users);let o;
  if(homeMode==='list')o=`<h2>¿Quién juega?</h2><div class="acl">${L.map(([id,x])=>`<button data-acc="${esc(id)}" aria-pressed="${id===ACC.act}"><span class="av s">${esc(ini(x.name))}</span>${esc(x.name)}<small>${x.st.rounds} ${x.st.rounds===1?'vuelta':'vueltas'}</small></button>`).join('')}</div><button class="ghost wfull" id="hNew">+ Nueva cuenta</button><div class="links"><button class="lnk" id="hGuest">Jugar como invitado</button><button class="lnk" id="hBack">Volver</button></div>`;
  else if(!u||homeMode==='new')o=`<h2>${L.length?'Nueva cuenta':'Crea tu cuenta'}</h2><p>Tus vueltas, récords, hándicap y logros se guardan en este dispositivo.</p><input class="field" id="hName" maxlength="14" placeholder="Tu nombre" autocomplete="nickname" aria-label="Tu nombre"><button class="hit" id="hGo">Empezar</button><div class="links">${L.length?'<button class="lnk" id="hList">Elegir una cuenta</button>':''}<button class="lnk" id="hGuest">Jugar como invitado</button></div>`;
@@ -2708,10 +3179,10 @@ function renderHome(){const u=me(),L=Object.entries(ACC.users);let o;
 $('homeBox').onclick=e=>{const t=e.target.closest('button');if(!t)return;au();
  if(t.dataset.acc){ACC.act=t.dataset.acc;accSave();homeMode=null;renderHome();return}
  if(t.id==='hGo'){if(!me()||homeMode==='new'){const f=$('hName'),n=f.value.trim();if(!n){f.focus();toast('Escribe tu nombre');return}
-  if(Object.values(ACC.users).some(x=>x.name.toLocaleLowerCase('es')===n.toLocaleLowerCase('es'))){f.focus();toast(`Ya hay una cuenta llamada ${n}: elígela en «Elegir una cuenta»`);return}newUser(n)}homeMode=null;toMenu()}
+  if(Object.values(ACC.users).some(x=>x.name.toLocaleLowerCase('es')===n.toLocaleLowerCase('es'))){f.focus();toast(`Ya hay una cuenta llamada ${n}: elígela en «Elegir una cuenta»`);return}newUser(n)}homeMode=null;leaveHome()}
  else if(t.id==='hList'){homeMode='list';renderHome()}
  else if(t.id==='hNew'){homeMode='new';renderHome();$('hName').focus()}
- else if(t.id==='hGuest'){ACC.act=null;accSave();homeMode=null;toMenu()}
+ else if(t.id==='hGuest'){ACC.act=null;accSave();homeMode=null;leaveHome()}
  else if(t.id==='hBack'){homeMode=null;renderHome()}};
 $('homeBox').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='hName')$('hGo').click()});
 
@@ -2728,7 +3199,9 @@ $('mStat').onclick=()=>{au();openStats()};
 $('mAcc').onclick=()=>{au();if(me())openStats();else{hideAll();homeMode='new';renderHome();show('mHome');$('hName').focus()}};
 $('mHowB').onclick=()=>{hideAll();show('mHow')};
 $('mSetB').onclick=()=>openSet('menu');
-$('mHomeB').onclick=()=>{hideAll();homeMode=null;renderHome();show('mHome')};
+/* in a browser, how to install the game (web.js says where it runs) */
+$('mInsB').hidden=!self.H19WEB||H19WEB.installed;$('mInsB').onclick=()=>{hideAll();show('mIns')};
+$('mHomeB').onclick=()=>{hideAll();homeMode=null;homeScene();renderHome();show('mHome')};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-to]');if(t&&t.dataset.to==='menu')toMenu()});
 
 /* a new round: players, course and rules */
@@ -2802,7 +3275,7 @@ let setFrom='menu';
 const SETS={sCam:'cam',sSen:'sens',sQ:'q',sSnd:'snd',sVib:'vib'};
 function renderSet(){for(const id in SETS)$(id).querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===PREF[SETS[id]]));$('vibRow').hidden=!('vibrate' in navigator)}
 function openSet(from){setFrom=from;MODALS.forEach(id=>{if(id!=='mEnd')hide(id)});renderSet();show('mSet')}
-for(const id in SETS)$(id).onclick=e=>{const b=e.target.closest('button'),k=SETS[id];if(!b||b.dataset.v==null)return;PREF[k]=b.dataset.v;accSave();if(k==='q')applyQPref();if(k==='vib'&&PREF.vib==='1')vib(20);renderSet()};
+for(const id in SETS)$(id).onclick=e=>{const b=e.target.closest('button'),k=SETS[id];if(!b||b.dataset.v==null)return;PREF[k]=b.dataset.v;accSave();if(k==='q')applyQPref();if(k==='snd')au();if(k==='vib'&&PREF.vib==='1')vib(20);renderSet()};
 const closeSet=()=>{hide('mSet');if(setFrom==='menu')toMenu()};
 $('setX').onclick=closeSet;$('setOk').onclick=closeSet;
 
@@ -2811,7 +3284,6 @@ const VZ=6,VGROW=157/28,vDir=new THREE.Vector3(),vTo=new THREE.Vector3(),vP=new 
 const visOK=()=>!!(S&&(S.phase==='aim'||S.phase==='cart'&&CT.on&&CT.seated&&!CT.v&&!CT.auto)&&!grip&&!document.querySelector('.modal.on'));
 const vEase=t=>t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2,RMO=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 const vTween=(ms,f)=>new Promise(r=>{if(RMO()){f(1);r();return}const t0=performance.now(),s=()=>{const t=Math.min(1,(performance.now()-t0)/ms);f(t);t<1?requestAnimationFrame(s):r()};requestAnimationFrame(s)});
-const shade=(c,f)=>'#'+[1,3,5].map(i=>Math.round(parseInt(c.slice(i,i+2),16)*f).toString(16).padStart(2,'0')).join('');
 function visSize(){const k=Math.max(.8,Math.min(2.4,Math.min(W,H)*.46/157)),v=$('vis');v.style.setProperty('--vk',k.toFixed(3));v.style.setProperty('--vr',(157*k).toFixed(1)+'px');VIS.k=k}
 /* the eyepiece's field of view, in radians: a drag across the whole screen turns the view by that much */
 const visFz=()=>2*Math.atan(Math.tan(VIS.fov0*Math.PI/360)*H/(H+VIS.pb)/VZ);
@@ -2848,7 +3320,7 @@ async function visRaise(){
  const tk=++VIS.tok;VIS.busy=VIS.on=true;VIS.e=VIS.b=0;VIS.drag=null;VIS.locked=false;
  VIS.eye.copy(camera.position);VIS.d0.copy(camDir);VIS.fov0=camera.fov;VIS.pb=camera.view&&camera.view.enabled?camera.view.fullHeight-H:0;
  const h=hole(),P=h.pin,o=VIS.eye;VIS.yaw=S.phase==='cart'?Math.atan2(camDir.z,camDir.x):S.aimA;VIS.pitch=clamp(Math.atan2(hAt(P.x,P.y)+.8-o.y,Math.max(8,Math.hypot(P.x-o.x,P.y-o.z))),-.5,.3);
- const pc=PCOL[S.cur],v=$('vis'),dv=$('vDvi'),ey=$('vEye');v.style.setProperty('--pc',pc);v.style.setProperty('--pcd',shade(pc,.78));
+ const dv=$('vDvi'),ey=$('vEye');grasp(dv);
  visSize();$('vNum').textContent='---';$('vLock').classList.remove('on');document.body.classList.add('vis');hud();dv.style.display='block';
  await vTween(300,t=>{const e=vEase(t);VIS.b=e;dv.style.transform=`translateY(${(1-e)*260}px) scale(${.85+.15*e})`});if(tk!==VIS.tok)return;
  ey.style.opacity=0;document.body.classList.add('veye');
@@ -2867,13 +3339,13 @@ const visToggle=()=>VIS.up?visLower():visRaise();
 
 /* ---------- the scorecard notebook: out of the pocket and opened with both hands; the map of the hole on the left, the card on the right ---------- */
 const nbWait=ms=>new Promise(r=>setTimeout(r,RMO()?0:ms));
-function nbSize(){const k=Math.max(.5,Math.min(1.55,(W-30)/690,(H-20)/330));NB.nk=k;$('mCard').style.setProperty('--nk',k.toFixed(3))}
+function nbSize(){const k=Math.max(.5,Math.min(1.55,(W-30-(ROT&&nfb()?63:0))/690,(H-20)/330));NB.nk=k;$('mCard').style.setProperty('--nk',k.toFixed(3))}
 function nbReset(){NB.tok++;NB.open=NB.busy=false;$('mCard').classList.remove('nbo');document.body.classList.remove('nbo');$('nb').className='nb out'}
 async function openNB(){
  const m=$('mCard'),nb=$('nb');if(!S||S.practice)return;if(!m.classList.contains('on')){NB.open=NB.busy=false}
  if(NB.busy||NB.open)return;if(grip)gripCancel();if(VIS.on)visReset();
  const tk=++NB.tok;NB.busy=true;NB.nine=S.n>9&&S.hi>=9?1:0;
- const pc=PCOL[S.cur];m.style.setProperty('--pc',pc);m.style.setProperty('--pcd',shade(pc,.78));
+ m.style.setProperty('--pc',PCOL[S.cur]);grasp(nb);
  nbSize();nbCard();nb.className='nb out';m.classList.add('on');nbMap();void nb.offsetWidth;m.classList.add('nbo');document.body.classList.add('nbo');
  await nbWait(40);if(tk!==NB.tok)return;nb.className='nb closed';await nbWait(480);if(tk!==NB.tok)return;
  nb.className='nb open';await nbWait(560);if(tk!==NB.tok)return;NB.open=true;NB.busy=false}
@@ -2945,7 +3417,9 @@ function nbMap(){
 /* ---------- input ---------- */
 const cycleView=()=>{view=view==='ojos'?'aerea':'ojos';if(S&&S.phase==='cart')camSnap=true;hud()};
 $('bCard').onclick=()=>{if(!S)return;if(S.practice)return openZones();openNB()};
-function openZones(){const z=S.practice.zone;$('zList').innerHTML=Object.keys(ZONES).map(k=>`<button data-z="${k}" aria-pressed="${k===z}"><b>${ZONES[k].n}</b><small>${ZONES[k].d}</small></button>`).join('');$('zWx').textContent='Clima: '+WX[S.practice.wk||'sol'].n;show('mZone')}
+const ZCLUB={range:[[0,0]],putt:[[8,0]],chip:[[7,0]],sand:[[6,-46],[7,30]]};
+const zoneArt=k=>`<svg viewBox="-60 -26 180 126" aria-hidden="true">${ZCLUB[k].map(([i,dx])=>{const[n,t]=RACK[i];return`<g transform="translate(${dx} 0)">${rackHead(n,t)}</g>`}).join('')}</svg>`;
+function openZones(){const z=S.practice.zone;$('zList').innerHTML=Object.keys(ZONES).map(k=>`<button data-z="${k}" aria-pressed="${k===z}">${zoneArt(k)}<b>${ZONES[k].n}</b><small>${ZONES[k].d}</small></button>`).join('');$('zWx').textContent='Clima: '+WX[S.practice.wk||'sol'].n;show('mZone')}
 $('zList').onclick=e=>{const b=e.target.closest('[data-z]');if(!b||!S||!S.practice)return;if(grip)gripCancel();hide('mZone');au();pracZone(b.dataset.z)};
 $('zMenu').onclick=()=>toMenu();
 $('zWx').onclick=()=>{if(!S||!S.practice)return;const k=WXK[(WXK.indexOf(S.practice.wk||'sol')+1)%WXK.length];S.practice.wk=k;setWx(hole(),k,S.seed);applyWeather();$('zWx').textContent='Clima: '+WX[k].n;hud()};
@@ -2991,20 +3465,76 @@ addEventListener('keyup',e=>{if(e.key==='Shift')held.shift=false;else if(e.key==
 addEventListener('blur',()=>{held.l=held.r=0;held.shift=held.look=false});
 function holdBtn(el,on,off){el.addEventListener('pointerdown',e=>{e.preventDefault();au();try{el.setPointerCapture(e.pointerId)}catch(_){}el.classList.add('on');on()});
  const up=()=>{el.classList.remove('on');off()};['pointerup','pointercancel','lostpointercapture'].forEach(t=>el.addEventListener(t,up));el.addEventListener('contextmenu',e=>e.preventDefault())}
-holdBtn($('tL'),()=>held.l=1,()=>held.l=0);holdBtn($('cL'),()=>held.l=1,()=>held.l=0);holdBtn($('cR'),()=>held.r=1,()=>held.r=0);holdBtn($('cAcc'),()=>held.up=1,()=>held.up=0);holdBtn($('cBrk'),()=>held.dn=1,()=>held.dn=0);$('cGo').onclick=()=>{au();cartGo()};
+holdBtn($('tL'),()=>held.l=1,()=>held.l=0);holdBtn($('cL'),()=>held.l=1,()=>held.l=0);holdBtn($('cR'),()=>held.r=1,()=>held.r=0);holdBtn($('cAcc'),()=>held.up=1,()=>held.up=0);holdBtn($('cBrk'),()=>held.dn=1,()=>held.dn=0);$('cGo').onclick=()=>{au();cartGo()};$('cRadio').onclick=()=>{au();radioSet(!RADIO.on)};$('cNext').onclick=()=>{au();radioNext()};
 addEventListener('keyup',e=>{if(/^Key[WASD]$/.test(e.code)||e.key==='ArrowUp'||e.key==='ArrowDown')cartKey(e,0)});addEventListener('blur',()=>{held.up=held.dn=0});
 holdBtn($('tR'),()=>held.r=1,()=>held.r=0);holdBtn($('tLook'),()=>held.look=true,()=>held.look=false);
 addEventListener('keydown',e=>{const on=$('mCard').classList.contains('on');if(e.key==='Escape'){if(on)closeNB();hide('mZone')}else if(on&&e.code==='KeyC'&&e.target.tagName!=='INPUT')closeNB()});
 
 /* ---------- vibration and audio ---------- */
 const vib=p=>{if(PREF.vib==='1'&&navigator.vibrate)try{navigator.vibrate(p)}catch(e){}};
-let ac=null;function au(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}}
-function tone(f,d,type='sine',v=.15,w=0){if(!ac||PREF.snd==='0')return;try{const o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime+w;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+d+.02)}catch(e){}}
+/* ---------- sound ----------
+   Songs play through <audio>, each from a blob: the app serves whole files, not pieces of them, and a whole song decoded would take 70 MB.
+   The weather loops and the thunder are short and decoded. Everything meets in BUS.out, which is 0 with the sound off:
+   fx (strokes and other tones), amb (birds, rain, thunder), mus (the soundtrack) and rad (the cart's radio, through the filter that muffles it). sndTick decides ten times a second what should be heard.
+   Without the audio folder (a loose index.html) only the tones are left */
+const VOL={mus:.5,radio:.6,birds:.9,rain:.5,storm:.5,thunder:.8},PAD=.5,LOOPS={'pajaros.ogg':13,'lluvia.ogg':20,'tormenta.ogg':16},THUNDER=['trueno.ogg','trueno-lejano.ogg'],
+ TRACK={home:'fairway-breeze.mp3',menu:'green-horizon.ogg'},
+ /* what each weather sounds like, and how much of it: fewer birds with wind or fog */
+ AIR={sol:['pajaros.ogg',1],nub:['pajaros.ogg',.7],vie:['pajaros.ogg',.5],nie:['pajaros.ogg',.5],ata:['pajaros.ogg',.8],llu:['lluvia.ogg',1],tor:['tormenta.ogg',1]},
+ LVOL={'pajaros.ogg':VOL.birds,'lluvia.ogg':VOL.rain,'tormenta.ogg':VOL.storm};
+let ac=null,BUS=null;const SND={t:0,on:true,mus:{},air:{},thunder:[null,null],asked:false},DECKS=[];
+/* the sound engine starts with the game in the app; a browser waits for a tap (wake). With the sound off it does not run at all */
+function au(){if(PREF.snd==='0')return;try{
+ if(!ac){ac=new(window.AudioContext||window.webkitAudioContext)();const bus=(v,to)=>{const g=ac.createGain();g.gain.value=v;g.connect(to);return g},out=bus(1,ac.destination);BUS={out,fx:bus(1,out),amb:bus(1,out),mus:bus(VOL.mus,out),rad:ac.createBiquadFilter()};
+  BUS.rad.type='lowpass';BUS.rad.Q.value=.5;BUS.rad.frequency.value=RCLR;BUS.rad.connect(bus(VOL.radio,out));
+  for(const n in TRACK)SND.mus[n]=deck(BUS.mus,true);const d=SND.rad=deck(BUS.rad);d.el.onended=radioNext;d.bad=radioMiss}
+ if(ac.state!=='running')ac.resume()}catch(e){}}
+/* a browser lets a page sound only from a tap, wherever it falls, and Safari wants one for each <audio>: loaded again inside the tap, a player is open for good.
+   So the players are all made with the engine, and a tap opens those that have not played yet */
+const wake=e=>{if(e.repeat)return;au();for(const d of DECKS)if(!d.free){d.el.load();d.wait=0}};
+for(const e of['touchend','click','keydown'])addEventListener(e,wake,true);
+function tone(f,d,type='sine',v=.15,w=0){if(!ac||PREF.snd==='0')return;try{const o=ac.createOscillator(),g=ac.createGain(),t0=ac.currentTime+w;o.type=type;o.frequency.value=f;g.gain.setValueAtTime(v,t0);g.gain.exponentialRampToValueAtTime(.001,t0+d);o.connect(g).connect(BUS.fx);o.start(t0);o.stop(t0+d+.02)}catch(e){}}
+/* Safari gets the M4A copies that the web version has: it plays Ogg only since iOS 18.4 */
+const M4A=/^Apple/.test(navigator.vendor||''),sndFile=(n,as)=>fetch('audio/'+(M4A?n.replace('.ogg','.m4a'):n)).then(r=>r.ok?r[as]():Promise.reject(Error(n)));
+/* a player: one <audio> into a bus. was: it was playing when last looked at, so a pause since then came from outside (a call, another app). free: the browser let it play */
+function deck(bus,loop){const el=new Audio(),d={el,g:ac.createGain(),f:null,url:null,ok:false,v:0,was:false,wait:0,free:false,miss:0};el.loop=!!loop;d.g.gain.value=0;ac.createMediaElementSource(el).connect(d.g).connect(bus);DECKS.push(d);return d}
+const deckHush=d=>{d.was=false;d.el.pause()};
+/* puts song f in the player, from its beginning. On the web it may not come: the radio tries another, and the rest ask again in a while.
+   An M4A says what it is, as a host may not know it */
+function deckLoad(d,f){if(d.f===f)return;d.f=f;d.ok=false;d.wait=0;deckHush(d);sndFile(f,'blob').then(b=>{if(d.f!==f)return;if(d.url)URL.revokeObjectURL(d.url);d.el.src=d.url=URL.createObjectURL(M4A&&/ogg$/.test(f)?new Blob([b],{type:'audio/mp4'}):b);d.ok=true;d.miss=0},
+  ()=>{if(d.f!==f)return;if(d.bad)d.bad(d);else if(self.H19WEB)setTimeout(()=>{if(d.f===f&&!d.ok)d.f=null},5000)})}
+/* its volume, reached in about 3 k seconds; once it cannot be heard it stops, and with rew it goes back to the beginning. Stopped from outside, it waits before it plays again */
+function deckTick(d,v,k,rew){if(v!==d.v){d.v=v;d.g.gain.cancelScheduledValues(ac.currentTime);d.g.gain.setTargetAtTime(v,ac.currentTime,k)}
+ const t=performance.now();if(v>0){if(!d.el.paused)d.was=true;else if(d.was){d.was=false;d.wait=t+3000}else if(d.ok&&ac.state==='running'&&t>d.wait)d.el.play().then(()=>{d.free=true},()=>{d.wait=performance.now()+1000})}
+ else if(!d.el.paused&&d.g.gain.value<.003){deckHush(d);if(rew)d.el.currentTime=0}}
+/* a weather loop at volume v. The birds are two voices of the same recording, out of step and each to one side, so that it does not repeat itself */
+function airTick(n,v){let l=SND.air[n];if(!l){if(!v)return;l=SND.air[n]={g:ac.createGain(),src:[],v:0,buf:null};l.g.gain.value=0;l.g.connect(BUS.amb);sndFile(n,'arrayBuffer').then(b=>ac.decodeAudioData(b)).then(b=>l.buf=b).catch(()=>{})}
+ if(v!==l.v){l.v=v;l.g.gain.cancelScheduledValues(ac.currentTime);l.g.gain.setTargetAtTime(v,ac.currentTime,.6)}
+ if(v>0&&l.buf&&!l.src.length)l.src=(n==='pajaros.ogg'?[[1,0,-.45],[.93,.5,.45]]:[[1,0,0]]).map(([rate,at,pan])=>{const o=ac.createBufferSource(),L=LOOPS[n];o.buffer=l.buf;o.loop=true;o.loopStart=PAD;o.loopEnd=PAD+L;o.playbackRate.value=rate;
+  if(pan&&ac.createStereoPanner){const p=ac.createStereoPanner();p.pan.value=pan;o.connect(p).connect(l.g)}else o.connect(l.g);o.start(0,PAD+at*L);return o});
+ else if(!v&&l.src.length&&l.g.gain.value<.003){for(const o of l.src)o.stop();l.src=[]}}
+/* the thunder of a flash that struck s seconds away: the clap from close by, the rumble from farther; tones where the recordings are missing */
+function thunder(s){if(!ac||PREF.snd==='0'||S.phase==='start')return;const far=s>1,b=SND.thunder[+far];
+ if(b){const o=ac.createBufferSource(),g=ac.createGain();o.buffer=b;o.playbackRate.value=.9+rnd()*.2;g.gain.value=VOL.thunder;o.connect(g).connect(BUS.amb);o.start(ac.currentTime+s)}
+ else{tone(58,1.4,'sawtooth',.1,s);tone(40,1.8,'triangle',.16,s)}}
+/* the soundtrack: the welcome screen has its own song; the menu with its screens and the practice field share another, which goes on from one to the next. A round has none */
+const track=()=>S.phase==='start'?$('mHome').classList.contains('on')?'home':'menu':S.practice?'menu':null;
+function sndTick(t){if(!ac||!S||Math.abs(t-SND.t)<100)return;SND.t=t;const on=PREF.snd!=='0';
+ if(on!==SND.on){SND.on=on;BUS.out.gain.setTargetAtTime(on?1:0,ac.currentTime,.04)}
+ if(!on){if(ac.state==='running'&&BUS.out.gain.value<.01){DECKS.forEach(deckHush);ac.suspend()}return}
+ /* the welcome song is made ready behind the opening animation, and comes in when that goes */
+ const k=track(),io=$('intro'),hush=io&&!io.classList.contains('out');
+ for(const n in TRACK){const d=SND.mus[n];if(n===k)deckLoad(d,TRACK[n]);deckTick(d,n===k&&!hush?1:0,.5,true)}
+ {const[v,f]=radioMix();if(v)deckLoad(SND.rad,RADIO.songs[RADIO.i].f);deckTick(SND.rad,v,.2);if(f!==SND.cut){SND.cut=f;BUS.rad.frequency.setTargetAtTime(f,ac.currentTime,.15)}}
+ const a=S.phase==='start'?null:AIR[hole().wk||'sol'];for(const n in LOOPS)airTick(n,a&&a[0]===n?a[1]*LVOL[n]:0);
+ if(a&&a[0]==='tormenta.ogg'&&!SND.asked){SND.asked=true;THUNDER.forEach((n,i)=>sndFile(n,'arrayBuffer').then(b=>ac.decodeAudioData(b)).then(b=>SND.thunder[i]=b).catch(()=>{}))}}
+/* out of sight nothing plays (the app stops the engine too); sndTick starts the songs again where they were */
+document.addEventListener('visibilitychange',()=>{if(!ac)return;if(document.hidden){DECKS.forEach(deckHush);ac.suspend()}else au()});
 
 /* ---------- loop and boot ---------- */
-function resize(){fit();W=FW;H=FH;renderer.setPixelRatio(Math.min(devicePixelRatio||1,PRC[QR]));renderer.setSize(W,H,false);
- /* the rack keeps its drawing size, smaller only on a narrow screen */
- const rs=Math.min(H>=700&&W>=1100?1.12:1,(W-16)/612),bs=document.body.style;bs.setProperty('--rs',rs.toFixed(3));bs.setProperty('--rh',Math.round(104*rs+2)+'px');
+function resize(){fit();W=FW;H=FH;if(HS)HS.fx=null;renderer.setPixelRatio(Math.min(devicePixelRatio||1,PRC[QR]));renderer.setSize(W,H,false);
+ /* the rack keeps its drawing size, smaller only on a narrow screen; the web's host may have a badge in the other corner (.nfb) */
+ const rs=Math.min(H>=700&&W>=1100?1.12:1,(W-16-(!ROT&&nfb()?206:0))/612),bs=document.body.style;bs.setProperty('--rs',rs.toFixed(3));bs.setProperty('--rh',Math.round(104*rs+2)+'px');
  document.body.classList.toggle('sm',H<560);document.body.classList.toggle('nar',W<1000);botTop=H-104*rs-8;hud();
  {const k=Math.min(devicePixelRatio||1,2);swc.width=Math.round(W*k);swc.height=Math.round(H*k);sx.setTransform(k,0,0,k,0,0);ovOn=true}
  /* the view is aimed a little higher, clear of the rack */
@@ -3022,23 +3552,39 @@ function tuneQ(){const now=performance.now(),d=now-qt.last;qt.last=now;if(qt.off
  if((qt.w+=d)<2500)return;const n=qt.a.push(d);qt.s+=d;if(n<45&&(n<10||qt.s<4000))return;
  const k=n-(n/9|0),m=qt.a.sort((a,b)=>a-b).slice(0,k).reduce((a,b)=>a+b)/k;qt.a=[];qt.s=0;
  if(qt.undo&&m>qt.prev*.94){[QR,QL]=qt.undo;qt.off=true;return applyQ()}
- qt.undo=null;if(m<23||!QR&&!QL)return;qt.undo=[QR,QL];qt.prev=m;qt.w=1200;if(QR>QL||!QL)QR--;else QL--;applyQ()}
+ qt.undo=null;if(m<23||!QR&&!QL)return;qt.undo=[QR,QL];qt.prev=m;qt.w=1200;if(QL)QL--;else QR--;applyQ()}
+/* what the sun's shadow map was last drawn from: the map size, the shadow camera, the sun and, for everything that casts a shadow,
+   its id, material, place, pose (the mesh version) and instances. Any difference, or something appearing or going, draws it again */
+const shSig=[];let shI=0,shD=false;
+const shPut=v=>{if(shSig[shI]!==v){shSig[shI]=v;shD=true}shI++};
+const shObj=o=>{if(!o.castShadow||!o.isMesh)return;shPut(o.id);shPut(o.material.id);for(const e of o.matrixWorld.elements)shPut(e);const p=o.geometry.attributes.position;shPut(p?p.version:-1);if(o.isInstancedMesh){shPut(o.count);shPut(o.instanceMatrix.version)}};
+function shadowCheck(){const s=sun.shadow,c=s.camera;shI=0;shD=false;
+ shPut(s.mapSize.x);shPut(c.left);shPut(c.right);shPut(c.top);shPut(c.bottom);for(const e of sun.matrixWorld.elements)shPut(e);for(const e of sun.target.matrixWorld.elements)shPut(e);
+ scene.traverseVisible(shObj);
+ if(shI!==shSig.length){shSig.length=shI;shD=true}
+ if(shD)renderer.shadowMap.needsUpdate=true}
 let prevBusy=false;
-const busy=()=>!!(cartBusy()||grip||fx||ovG||held.l||held.r||held.look||camMv||camSnap||sw.st!=='idle'&&sw.st!=='rest');
+const busy=()=>!!(HS&&HS.putt||cartBusy()||grip||fx||ovG||held.l||held.r||held.look||camMv||camSnap||sw.st!=='idle'&&sw.st!=='rest');
+/* on a phone (CAP) a round is drawn at most 60 times a second while something moves and 30 when still, whatever the screen offers:
+   acc collects the time since the last frame drawn and a frame is drawn when it reaches the gap (2 ms early is fine, for an uneven 60 Hz);
+   what is left over carries to the next, so that 90 Hz gives 60 on average; it never holds more than one gap, so after a pause frames do not rush */
+let tick=0,acc=0;
 function frame(t){requestAnimationFrame(frame);
- const b=S&&busy();if(S&&!b&&CAP()&&t-last<30)return;
+ const b=S&&busy(),gap=S&&CAP()?(b?1000/60:1000/30):0;
+ acc+=tick?t-tick:gap;tick=t;if(acc<gap-2)return;acc=Math.min(Math.max(acc-gap,0),gap);
  const dt=Math.min(.05,(t-last)/1000||0);last=t;
- if(S){syncWeather(dt);aimKeys(dt);update(dt);swingUpdate(dt);cartUpdate(dt);syncModels();camUpdate(dt);visCam();if(VIS.up&&VIS.dirty)visMeasure();syncAim();syncTg();syncFx();syncChunks(dt);if(S.phase==='aim'||S.phase==='start')plantTufts();if(fx&&(statT+=dt)>.12){statT=0;hudStats()}renderer.render(scene,camera);drawOv(dt);
+ if(S){if(HS)homeTick();sndTick(t);syncWeather(dt);aimKeys(dt);update(dt);swingUpdate(dt);cartUpdate(dt);syncModels();mapsTick(t);camUpdate(dt);visCam();guideTick(t);if(VIS.up&&VIS.dirty)visMeasure();syncAim();syncTg();syncFx();syncChunks(dt);if(S.phase==='aim'||S.phase==='start')plantTufts();if(fx&&(statT+=dt)>.12){statT=0;hudStats()}scene.updateMatrixWorld();shadowCheck();mirrorTick(t);renderer.render(scene,camera);drawOv(dt);
   if(!CAP()||b&&prevBusy)tuneQ();else qt.last=performance.now();prevBusy=b}}
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>S&&S.phase!=='start'?JSON.parse(JSON.stringify(S)):null);
 function boot(d){
  buildClubs();$('load').remove();
- if(d&&d.v===2&&d.players&&d.n){S=d;holes=[];S.players.forEach((p,i)=>{p.z=0;p.color=PCOL[i]});buildHole();cartsPark(hole(),true);camSnap=true;
+ /* a damaged round is left where it was: the game always opens */
+ let on=false;if(d&&d.v===2&&d.players&&d.n)try{S=d;holes=[];S.players.forEach((p,i)=>{p.z=0;p.color=PCOL[i]});buildHole();cartsPark(hole(),true);camSnap=true;
   if(['play','wait','swing','cart'].includes(S.phase)){S.phase='aim';fx=null;nextTurn()}
-  if(S.phase==='hole')endHole();else if(S.phase==='final')final()}
- else demo();
- resize();requestAnimationFrame(frame)}
+  if(S.phase==='hole')endHole();else if(S.phase==='final')final();on=true}catch(e){hideAll();holes=[];fx=null}
+ if(!on)demo();
+ resize();au();requestAnimationFrame(frame)}
 hot?.ready?hot.ready(boot):boot(hot?.data??{});
 }
 }
