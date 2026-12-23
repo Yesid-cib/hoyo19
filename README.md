@@ -8,7 +8,7 @@ Golf en 3D en primera persona, para el móvil y el ordenador: ves el campo desde
 
 | Dónde | Cómo |
 |---|---|
-| Navegador | Abre [hoyo19-uern.netlify.app](https://hoyo19-uern.netlify.app). No hay que instalar nada. |
+| Ordenador | [Descarga el juego](https://github.com/Yesid-cib/hoyo19/releases/latest/download/19Banderas.html): un solo archivo de 17 MB que se abre con doble clic. No hay que instalar nada y funciona sin internet. [Jugar en el ordenador](#ordenador). |
 | Android | [Descarga la app](https://github.com/Yesid-cib/hoyo19/releases/latest/download/19Banderas.apk): unos 13 MB, para Android 7 o más nuevo. [Instalar en Android](#android). |
 | iPhone y iPad | Se instala desde Safari, sin App Store. [Instalar en iPhone y iPad](#iphone-y-ipad). |
 
@@ -17,6 +17,17 @@ En el móvil se juega con la pantalla en horizontal.
 ## Instalar
 
 Los nombres de los botones cambian según el móvil. Si no ves el mismo, busca el más parecido.
+
+### Ordenador
+
+1. Descarga [19Banderas.html](https://github.com/Yesid-cib/hoyo19/releases/latest/download/19Banderas.html). Lleva dentro el juego entero, con su música.
+2. Ábrelo con doble clic. Se abre en tu navegador.
+
+Ten en cuenta:
+
+- **Tu cuenta se guarda en ese navegador.** Para llevarla a otro sitio, usa «Exportar» e «Importar», en «Mis estadísticas».
+- **Para actualizar**, exporta tu cuenta, descarga el archivo nuevo y, si no la ves en él, impórtala.
+- **Está probado** con el motor que usan Chrome, Edge y Brave. En Firefox y en Safari, todavía no.
 
 ### Android
 
@@ -36,14 +47,14 @@ Con cada versión nueva, Play Protect puede volver a preguntar. Google explica [
 
 ### iPhone y iPad
 
-Hace falta iOS 15 o más nuevo, con las actualizaciones al día.
+Hace falta iOS 15 o más nuevo, con las actualizaciones al día. La web desde la que se instala tiene todavía la versión 1.0, con el nombre anterior, «Hoyo 19». Se juega igual.
 
 1. Abre [hoyo19-uern.netlify.app](https://hoyo19-uern.netlify.app) en Safari. No crees tu cuenta todavía.
 2. Toca Compartir, el cuadrado con una flecha hacia arriba. Desde iOS 26 puede estar dentro del botón de los tres puntos.
 3. Baja por la lista y toca «Agregar a Inicio». En España sale como «Añadir a pantalla de inicio».
 4. Si sale «Abrir como app web», déjalo activado.
 5. Toca «Agregar» (en España, «Añadir»).
-6. Abre 19 Banderas desde su icono, con internet, y crea ahí tu cuenta. Déjalo abierto un momento para que se descargue entero. Después funciona sin conexión.
+6. Abre el juego desde su icono, con internet, y crea ahí tu cuenta. Déjalo abierto un momento para que se descargue entero. Después funciona sin conexión.
 
 Apple lo explica en [su guía del iPhone](https://support.apple.com/es-lamr/guide/iphone/iphea86e5236/ios).
 
@@ -131,7 +142,7 @@ El menú «Cómo se juega» lo explica con más detalle.
 - Si borras los datos del navegador o desinstalas la app, lo pierdes. Exporta antes la cuenta.
 - La app de Android no tiene permiso de internet. El único que usa es el de vibrar.
 - Si tienes activada la copia de seguridad de Android, el sistema puede incluir en ella los datos de la app.
-- La web la sirve Netlify: tu navegador se conecta a sus servidores para cargar el juego.
+- La web para iPhone y iPad la sirve Netlify: tu navegador se conecta a sus servidores para cargar el juego.
 
 Está todo en la [política de privacidad](docs/privacidad.md).
 
@@ -203,4 +214,4 @@ En WebKit, el motor de Safari, con Linux, Xvfb y Flatpak:
   - Lluvia: donrain
   - Pájaros: freesound_community
 
-Los sonidos se incluyen como parte del juego, no para repartirlos sueltos. Los textos de las licencias van dentro de la app y de la web, en [licencias.txt](android/www-src/licencias.txt).
+Los sonidos se incluyen como parte del juego, no para repartirlos sueltos. Los textos de las licencias van dentro de la app y de la web. También están aquí, en [licencias.txt](android/www-src/licencias.txt).

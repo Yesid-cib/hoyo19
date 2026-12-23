@@ -2,7 +2,7 @@
 
 Fecha: 23 de diciembre de 2026.
 
-Esta política vale para el juego **19 Banderas**, en su app para Android (`io.github.yesidcib.golf`) y en su versión web. El responsable es el desarrollador del proyecto [Yesid-cib/hoyo19](https://github.com/Yesid-cib/hoyo19).
+Esta política vale para el juego **19 Banderas**, en su app para Android (`io.github.yesidcib.golf`), en el archivo para el ordenador (`19Banderas.html`) y en su versión web. El responsable es el desarrollador del proyecto [Yesid-cib/hoyo19](https://github.com/Yesid-cib/hoyo19).
 
 ## En pocas palabras
 
@@ -27,6 +27,8 @@ Quien use tu dispositivo. El desarrollador no los recibe, no puede verlos y no l
 
 **La app de Android no usa internet.** No tiene permiso para conectarse. El único permiso que pide es el de vibrar.
 
+**El archivo para el ordenador tampoco usa internet.** Lleva dentro todo lo que necesita, y lo que guardas se queda en el navegador donde lo abres.
+
 **Copia de seguridad de Android.** Si la tienes activada en tu teléfono, Android puede incluir los datos del juego en la copia que guarda en tu cuenta de Google o pasarlos a tu teléfono nuevo. Lo hace el sistema, no el juego, y el desarrollador no tiene acceso a esa copia. Se activa y se desactiva en los ajustes del teléfono.
 
 ## La versión web
@@ -47,6 +49,7 @@ Los datos se quedan en tu dispositivo hasta que los borras:
 - **La vuelta a medias**: se borra sola al volver al menú, la hayas terminado o no.
 - **Todo, en Android**: borra los datos de la app en los ajustes del teléfono, o desinstálala.
 - **La copia de seguridad de Android**: si la tienes activada, los datos pueden volver al instalar la app otra vez. Para que una cuenta no vuelva, bórrala en el juego y espera a la copia siguiente antes de desinstalar. Android suele hacerla cada noche, y la nueva sustituye a la anterior. Google explica [cómo funciona la copia](https://support.google.com/android/answer/2819582?hl=es-419). **Cuidado:** la opción de Google para eliminar las copias borra las de todo el teléfono y la de WhatsApp, no solo la del juego.
+- **Todo, en el archivo para el ordenador**: borra los datos de sitios en los ajustes del navegador donde lo abres. Borrar el archivo no los quita.
 - **Todo, en la web**: borra los datos de este sitio en los ajustes del navegador.
 - **Los archivos que hayas exportado**: bórralos tú, en el lugar donde los guardaste.
 
