@@ -55,7 +55,7 @@ Ten en cuenta:
 - **Si no suena**, quita el modo silencio y toca la pantalla una vez.
 - **Se actualiza sola** al abrirla con internet.
 
-Todavía no se ha probado en muchos modelos de iPhone. Si algo falla, cuéntalo con un [issue](https://github.com/Yesid-cib/hoyo19/issues), un mensaje público en este proyecto, y di tu modelo y tu versión de iOS. Se agradece.
+Todavía no se ha probado en un iPhone de verdad, solo en un ordenador con el motor de Safari. Si algo falla, cuéntalo con un [issue](https://github.com/Yesid-cib/hoyo19/issues), un mensaje público en este proyecto, y di tu modelo y tu versión de iOS. Se agradece.
 
 ## Cómo se juega
 
