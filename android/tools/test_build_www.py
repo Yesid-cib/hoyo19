@@ -129,7 +129,9 @@ class BuildWww(unittest.TestCase):
         seen = [f for f in WWW.rglob('*') if f.suffix in ('.html', '.css', '.js', '.txt')] + list((ANDROID / 'app' / 'src').rglob('*.xml'))
         self.assertGreater(len(seen), 5)
         for f in seen:
-            self.assertEqual(old.findall(f.read_text(encoding='utf8')), [], f.name)
+            # the extra hole and its achievement are called so because the user asked for it; as the name of the game it is still caught
+            text = re.sub(r"\bel hoyo 19\b|«HOYO 19»|'HOYO 19'|'Hoyo 19: '", '', f.read_text(encoding='utf8'), flags=re.I)
+            self.assertEqual(old.findall(text), [], f.name)
 
     def test_the_identifier_does_not_carry_the_name(self):
         """The identifier is for ever and the name is not. The BETA keeps the one it had, to go on updating the one already installed."""
@@ -150,16 +152,33 @@ class BuildWww(unittest.TestCase):
         self.assertIn('if (p.endsWith(".mp3")) return "audio/mpeg";', java)
         self.assertIn("inputs.dir(rootProject.file('../audio'))", (ANDROID / 'app' / 'build.gradle').read_text(encoding='utf8'))
 
+    def test_the_poster_of_the_news_is_bundled(self):
+        """The picture of the letter with the news travels inside the app, not too heavy, and the phone serves it as a picture. The letter is what back closes first after the opening."""
+        src = {f.name: f.read_bytes() for f in (ROOT / 'img').iterdir()}
+        self.assertEqual({f.name: f.read_bytes() for f in (WWW / 'img').iterdir()}, src)
+        self.assertEqual(set(re.findall(r"img/([a-z0-9-]+\.webp)", SRC.read_text(encoding='utf8'))), set(src))
+        for name, b in src.items():
+            self.assertEqual((b[:4], b[8:12]), (b'RIFF', b'WEBP'), name)
+            self.assertLess(len(b), 260e3, name)
+        java = (ANDROID / 'app' / 'src' / 'main' / 'java' / 'io' / 'github' / 'yesidcib' / 'hoyo19' / 'MainActivity.java').read_text(encoding='utf8')
+        self.assertIn('if (p.endsWith(".webp")) return "image/webp";', java)
+        self.assertIn("inputs.dir(rootProject.file('../img'))", (ANDROID / 'app' / 'build.gradle').read_text(encoding='utf8'))
+        self.assertIn("__introSkip())return true;\n if($('mNews').classList.contains('on')){newsEnd();return true}\n", HOOK.findall(out)[0])
+
     def test_audio_files_match_the_game(self):
-        """Every file the game names is there, none is there for nothing, and the loops last what the game thinks."""
+        """Every file the game names is there, none is there for nothing, the loops last what the game thinks, and every song of the birds is inside its recording."""
         html = SRC.read_text(encoding='utf8')
         self.assertEqual(set(re.findall(r"'([a-z0-9-]+\.(?:ogg|mp3))'", html)), {f.name for f in (ROOT / 'audio').iterdir()})
         pad = float(re.search(r'\bPAD=([\d.]+)', html)[1])
         loops = dict(re.findall(r"'([a-z-]+\.ogg)':(\d+)", re.search(r'\bLOOPS=\{([^}]*)\}', html)[1]))
-        self.assertEqual(len(loops), 3)
+        self.assertEqual(set(loops), {'lluvia.ogg', 'tormenta.ogg'})
+        last = lambda name: float(subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(ROOT / 'audio' / name)], capture_output=True, text=True, check=True).stdout)
         for name, sec in loops.items():
-            d = subprocess.run(['ffprobe', '-v', 'error', '-show_entries', 'format=duration', '-of', 'csv=p=0', str(ROOT / 'audio' / name)], capture_output=True, text=True, check=True).stdout
-            self.assertAlmostEqual(float(d), int(sec) + 2 * pad, delta=.02, msg=name)
+            self.assertAlmostEqual(last(name), int(sec) + 2 * pad, delta=.02, msg=name)
+        songs = re.findall(r'\[([\d.]+),([\d.]+),[\d.]+\]', re.search(r'\bBIRDS=\[(.*?)\]\]', html)[1] + ']')
+        self.assertGreater(len(songs), 5)
+        for at, sec in songs:
+            self.assertLessEqual(float(at) + float(sec), last('pajaros.ogg'), (at, sec))
 
     def test_the_app_does_not_offer_itself(self):
         self.assertIn('<div class="modal" id="mIns"></div>', out)

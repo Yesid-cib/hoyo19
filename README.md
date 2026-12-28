@@ -2,7 +2,28 @@
 
 Golf en 3D en primera persona, para el móvil y el ordenador: ves el campo desde los ojos de tu golfista, y tu dedo o el ratón es el palo. Es una versión **beta**: puede tener errores y todavía va a cambiar.
 
-![19 Banderas](docs/portada.jpg)
+<p align="center">
+  <img src="img/poster.webp" width="360" alt="Póster de la Update Ropero: cuatro golfistas en el green del hoyo 19, cada uno con ropa distinta y el de delante con el guante dorado">
+</p>
+
+<p align="center">
+  <b><a href="https://github.com/Yesid-cib/hoyo19/releases/latest/download/19Banderas.apk">Descargar para Android</a></b> · <b><a href="https://github.com/Yesid-cib/hoyo19/releases/latest/download/19Banderas.html">Descargar para el ordenador</a></b>
+</p>
+
+## Lo nuevo: Update Ropero (versión 1.2)
+
+https://github.com/user-attachments/assets/4fd25011-a819-44b0-bea9-8162e1a75c06
+
+- **Personalización.** Entra en el ropero y viste a tu jugador: camisa, buso, pantalón, cinturón, zapatos, gorra o sombrero, gafas, guante y tono de piel. También el carrito, la talega y las canciones de la radio.
+- **Amigos con su cuenta.** Cada uno sale con su ropa y su talega, y suma en sus estadísticas y sus logros.
+- **Campo oficial.** Los 18 hoyos de 19 Banderas, par 72, con la ventaja de cada hoyo. Y un hándicap de 0 a 36 que te pone el juego.
+- **Palos con nivel.** Empiezan más cortos y suben hasta el nivel 19 en el campo de práctica.
+- **Caddie.** En azul, el golpe que él pegaría. En el green, un punto amarillo al que apuntar.
+- **Scramble.** Por parejas: pegan los dos y en la tarjeta eligen de qué bola seguir.
+- **Dos logros nuevos.** «¿19 hoyos?» y «HOYO 19». Quien consiga los dos se lleva un premio de oro, para siempre.
+- **Y además:** carrito más rápido y con suspensión, botones que puedes mover, swing desde la bola, viento en yardas y avisos de colores.
+
+Si ya tenías el juego, mira antes [cómo actualizar](#actualizar-sin-perder-tu-cuenta). Las versiones anteriores siguen en [su página](https://github.com/Yesid-cib/hoyo19/releases).
 
 ## Jugar
 
@@ -10,7 +31,7 @@ Golf en 3D en primera persona, para el móvil y el ordenador: ves el campo desde
 |---|---|
 | Ordenador | [Descarga el juego](https://github.com/Yesid-cib/hoyo19/releases/latest/download/19Banderas.html): un solo archivo de 17 MB que se abre con doble clic. No hay que instalar nada y funciona sin internet. [Jugar en el ordenador](#ordenador). |
 | Android | [Descarga la app](https://github.com/Yesid-cib/hoyo19/releases/latest/download/19Banderas.apk): unos 13 MB, para Android 7 o más nuevo. [Instalar en Android](#android). |
-| iPhone y iPad | Se instala desde Safari, sin App Store. [Instalar en iPhone y iPad](#iphone-y-ipad). |
+| iPhone y iPad | Se instala desde Safari, sin App Store. Es todavía la versión 1.0, sin lo nuevo. [Instalar en iPhone y iPad](#iphone-y-ipad). |
 
 En el móvil se juega con la pantalla en horizontal.
 
@@ -43,7 +64,17 @@ Con cada versión nueva, Play Protect puede volver a preguntar. Google explica [
 
 **Al terminar**, puedes quitarle ese permiso al navegador. En Ajustes, busca «Instalar apps desconocidas».
 
-**Para actualizar**, descarga la versión nueva e instálala encima. Tu cuenta se conserva, pero termina antes la vuelta que tengas a medias. No desinstales la versión anterior: la cuenta se borraría con ella. La app no avisa cuando hay versión nueva: mira la página de [versiones](https://github.com/Yesid-cib/hoyo19/releases).
+La app no avisa cuando hay versión nueva: mira la página de [versiones](https://github.com/Yesid-cib/hoyo19/releases).
+
+#### Actualizar sin perder tu cuenta
+
+1. Termina la vuelta que tengas a medias: al actualizar no se conserva.
+2. Guarda una copia de tu cuenta. En el juego, entra en «Mis estadísticas», baja hasta el final y toca «Exportar». Elige dónde guardar el archivo.
+3. Descarga la versión nueva e instálala encima. No desinstales antes la anterior: la cuenta se borraría con ella.
+4. Abre el juego. Si sale tu cuenta, ya está: no importes el archivo, porque la tendrías repetida.
+5. Si no sale, toca «Jugar como invitado», entra en «Mis estadísticas», toca «Importar cuenta» y elige el archivo.
+
+Si lo que tenías era «BETA 19 Banderas» o «HOYO19 BETA», la nueva es otra app y se instala al lado. Ahí sí hace falta importar la cuenta. Cuando la veas en la nueva, puedes desinstalar la BETA.
 
 ### iPhone y iPad
 
@@ -74,11 +105,11 @@ Al entrar, crea tu cuenta con un nombre o juega como invitado, sin guardar estad
 
 El swing se hace con el dedo o con el ratón:
 
-1. Apoya el dedo en la pantalla, o mantén pulsado el ratón, para agarrar el palo.
+1. Apoya el dedo en la bola, o mantén pulsado el ratón sobre ella, para agarrar el palo.
 2. Llévalo a la derecha. Cuanto más lejos, más distancia. La marca blanca es el recorrido completo.
 3. Vuelve rápido a la izquierda por la misma línea, hasta pasar por donde empezaste. Ahí golpeas la bola.
 
-Si vuelves lento, la bola sale baja y corta. Si te apartas de la línea, le pegas mal o sale torcida.
+Si vuelves lento, la bola sale baja y corta. Si te apartas de la línea, le pegas mal o sale torcida. En «Ajustes» puedes hacer que el swing empiece en cualquier parte de la pantalla.
 
 | En el campo | Ordenador | Móvil |
 |---|---|---|
@@ -91,6 +122,7 @@ Si vuelves lento, la bola sale baja y corta. Si te apartas de la línea, le pega
 | Vista desde arriba | V | Botón del mapa |
 | Tarjeta, ajustes y menú | C | Botón de la tarjeta |
 | Mulligan | M | Botón de la flecha circular |
+| Elegir bola, en el scramble | 1 o 2, o clic en «1ra» o «2da» | Toca «1ra» o «2da» |
 
 | En el carrito | Ordenador | Móvil |
 |---|---|---|
@@ -107,13 +139,19 @@ En el ordenador también puedes hacer clic en los botones de la pantalla.
 
 Conviene saber:
 
-- **Palo.** El juego te da uno según la distancia. Puedes cambiarlo.
-- **Cabeza abajo.** Si golpeas mientras miras al hoyo, el golpe sale mal. Suelta antes.
-- **Distancia.** Durante la vuelta, la distancia al hoyo no sale en pantalla: se mide con el visor. Arrastra para apuntar y lee las yardas. Si la bandera queda dentro del círculo y nada la tapa, se engancha a ella.
+- **Elegir palo.** El juego te da uno según la distancia. Puedes cambiarlo.
+- **Cabeza abajo.** Mirando al hoyo no se golpea bien. Suelta el botón antes.
+- **Viento.** Arriba a la derecha pone cuántas yardas alarga o acorta el tiro, y cuántas lo mueve a un lado, con el palo que llevas y la fuerza que pide la distancia.
+- **Distancia.** Durante la vuelta, la distancia al hoyo no sale en pantalla: se mide con el visor, que sube ya apuntado a la bandera si desde ahí se ve. Arrastra para medir otra cosa. Si el círculo toca la bandera, se engancha a ella.
 - **Bandera.** Roja, el hoyo está en la parte de delante del green; blanca, en medio; amarilla, al fondo.
 - **Green.** Una etiqueta dice si el putt va cuesta arriba o abajo y hacia dónde cae. La vista del green añade flechas que apuntan cuesta abajo.
 - **Carrito.** Si tu bola queda lejos, conduces tú y los demás viajan sentados. Si queda cerca, vas a pie. La línea azul del césped te lleva hasta ella.
 - **Mulligan.** Repite el último golpe sin contarlo. Solo sale si lo activas en «Reglas», al preparar la vuelta.
+- **El hoyo 19.** Se abre con tres birdies o mejor en una vuelta de 18 hoyos en Difícil, en «Campo nuevo» y con tu cuenta. Se juega desde los logros, en «Mis estadísticas».
+- **Caddie.** Se pide al preparar la vuelta, y con amigos cada uno decide si lo lleva. Desde tu segundo golpe marca en azul el tiro que él pegaría y hasta dónde echar el palo atrás. En el green pone un punto amarillo a donde apuntaría, contando con la caída. Son recomendaciones: el golpe es tuyo.
+- **Scramble.** Los dos de la pareja pegan desde el mismo sitio, eligen en la tarjeta una de las dos bolas y siguen desde ella, con los mismos golpes.
+- **Palos.** Empiezan cortos, en el nivel 1, y llegan hasta el 19. Se suben en la cancha de tiro del campo de práctica: eliges Recto, Draw o Fade y sigues con el swing la línea verde. Cuentan los golpes limpios con la precisión que pide el nivel. El putter no tiene nivel.
+- **Ventaja.** En el campo de 19 Banderas, dice lo difícil que es cada hoyo: la 1, el que más.
 - **Práctica.** Ahí la distancia sí sale en pantalla, y el botón de la tarjeta sirve para cambiar de zona.
 
 ![El green con la cuadrícula que enseña las caídas](docs/green.jpg)
@@ -122,16 +160,23 @@ El menú «Cómo se juega» lo explica con más detalle.
 
 ## Qué tiene
 
-- **Vueltas** de 3, 9 o 18 hoyos, de 1 a 4 jugadores por turnos en el mismo dispositivo. En el campo del día o en uno nuevo, con la dificultad que elijas.
-- **Reto del día**: un hoyo y un objetivo, el mismo para todos. Lo puedes repetir.
+- **Vueltas** de 3, 9 o 18 hoyos, de 1 a 4 jugadores por turnos en el mismo dispositivo.
+- **El campo de 19 Banderas**: siempre los mismos 18 hoyos, par 72, cada uno con su ventaja y con el clima de cada día. O un campo nuevo cada vez, con la dificultad que elijas.
+- **Dos modalidades**: la normal, cada uno con su bola, y el scramble, por parejas. El scramble no cuenta para las estadísticas, el hándicap ni los logros.
+- **Caddie**: recomienda el golpe en el campo y la línea en el green, y de vez en cuando opina. En el reto del día y en la práctica no hay.
+- **Palos que suben de nivel**, del 1 al 19, entrenando el swing en el campo de práctica.
+- **El hoyo 19**: tres birdies en una vuelta de 18 en Difícil abren un par 3 escondido, y hacerle par da un objeto dorado de cuatro, con su efecto y para siempre.
+- **Reto del día**: un hoyo y un objetivo, el mismo para todos y con los mismos palos. Lo puedes repetir.
 - **Práctica**: cancha de tiro, putt, approach y búnker.
 - **Reglas**: caer al agua o fuera de límites cuesta un golpe, y el máximo por hoyo es par + 5. Tú eliges la salida, los mulligans, los putts cortos dados y el juego con hándicap.
 - **Carrito compartido**: uno para todos, de cuatro plazas.
 - **Música y radio**: música en los menús, una radio con cinco canciones en el carrito, y pájaros, lluvia y truenos en el campo.
 - **Clima**: despejado, nublado, ventoso, lluvia, tormenta, niebla y atardecer. Cambia el viento, los botes y lo que rueda la bola.
-- **Cuenta y estadísticas**: vueltas, récords, hándicap, racha del reto y 16 logros. En una vuelta con amigos solo cuenta lo que hace el dueño de la cuenta.
+- **Cuenta y estadísticas**: vueltas, récords, hándicap de 0 a 36, racha del reto y 18 logros.
+- **Con amigos**: cada uno puede jugar con su propia cuenta de ese dispositivo. Lleva su ropa y se le apuntan sus vueltas, sus récords y sus logros. Quien no tenga cuenta juega como invitado.
+- **Personalización**: la ropa, la gorra o el sombrero, las gafas, el guante, el tono de piel, el color del carrito, la talega y qué canciones suenan en la radio.
 - **Exportar e importar**: en «Mis estadísticas», para llevar la cuenta a otro dispositivo.
-- **Ajustes**: cámara del golpe, recorrido del swing, calidad gráfica, sonido y vibración. Si el móvil va lento o se calienta, prueba la calidad «Ahorro».
+- **Ajustes**: cámara del golpe, recorrido del swing y dónde empieza, posición de los botones del carrito en el móvil, calidad gráfica, sonido y vibración. Si el móvil va lento o se calienta, prueba la calidad «Ahorro».
 
 ![La tarjeta abierta como una libreta: el mapa del hoyo a la izquierda y los golpes a la derecha](docs/tarjeta.jpg)
 
@@ -148,7 +193,7 @@ Está todo en la [política de privacidad](docs/privacidad.md).
 
 ## Para desarrolladores
 
-`index.html` es la única fuente del juego, hecho con Three.js y sin más librerías. La web (`web/`) y la app (`android/`) salen de ese archivo y de los sonidos de `audio/`, con un poco de código propio de cada una.
+`index.html` es la única fuente del juego, hecho con Three.js y sin más librerías. La web (`web/`) y la app (`android/`) salen de ese archivo y de los sonidos de `audio/`, con un poco de código propio de cada una. La app lleva además el póster de la carta de novedades, `img/poster.webp`, que dibuja el propio juego con `node android/tools/make_poster.js`.
 
 Ese archivo también se abre tal cual en un navegador. Necesita internet, y así no suena la música.
 
@@ -193,8 +238,13 @@ Con Node, sin navegador:
 En un navegador, con Node y `agent-browser`:
 
 - `android/tools/app_test.js`: lo propio de la app, como el botón atrás, la vibración y la vuelta a medias.
+- `android/tools/caddie_test.js`: el caddie y el scramble.
+- `android/tools/campo_test.js`: los palos y sus niveles, el campo oficial y el hándicap.
 - `android/tools/cart_test.js`: el carrito.
+- `android/tools/hoyo19_test.js`: el hoyo 19, el regalo, los objetos dorados y la carta de novedades.
 - `android/tools/perf_test.js`: el rendimiento.
+- `android/tools/play_test.js`: el swing, el vuelo de la bola, el viento y la cámara.
+- `android/tools/ropero_test.js`: la personalización y las cuentas de los amigos.
 - `android/tools/sound_test.js`: la música, el clima y la radio.
 - `android/tools/ui_test.js`: los menús, la animación de entrada, la tarjeta y el visor.
 - `web/tools/web_test.js`: la web sin conexión, instalada y al actualizarse.

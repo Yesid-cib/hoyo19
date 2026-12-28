@@ -2,7 +2,7 @@
 /* Tests for the sound, in a real browser and by what comes out of the speaker: the soundtrack of each screen, the weather, the thunder,
    the cart's radio (clean in the cart, muffled out of it), the sound switch and the app in the background.
    It builds the bundle, serves it with a fake phone bridge, drives agent-browser and checks. The browser is muted: nothing is heard here.
-   Run: node android/tools/sound_test.js   (ONLY=<regexp> runs the tests whose name matches) */
+   Run: node android/tools/sound_test.js   (ONLY=<regexp> runs the tests whose name matches; PART=1/3 the first of three shares) */
 'use strict';
 const {execFileSync, spawn} = require('child_process');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -10,8 +10,9 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const TOOLS = __dirname, ANDROID = path.dirname(TOOLS), ASSETS = path.join(ANDROID, 'app', 'src', 'main', 'assets');
 const SESSION = 'hoyo19-soundtest-' + process.pid;
 /* the app lets the page play sound without a tap (setMediaPlaybackRequiresUserGesture) */
-process.env.AGENT_BROWSER_ARGS = '--mute-audio,--autoplay-policy=no-user-gesture-required';
+process.env.AGENT_BROWSER_ARGS = '--mute-audio,--autoplay-policy=no-user-gesture-required' + (process.env.GPU_ARGS ? ',' + process.env.GPU_ARGS : '');
 const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg'};
+const DOOR = 'const hot=window.claude?.hot;';   // where the game's own names are at hand: from there the tests learn where the ball is on the screen
 
 /* test-only, first thing in <head>: page errors, the phone bridge, with ?coarse a touch screen as the phone reports it,
    the game's snapshot function, and what the game draws: its renderer and scene, how many times it draws the screen,
@@ -21,6 +22,8 @@ const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 const PRELUDE = `<script>
 (() => {
   const q = new URLSearchParams(location.search);
+  /* the letter with the news has been read, but with ?carta */
+  if (!q.has('carta')) try { localStorage.setItem('hoyo19-novedades', 'ropero') } catch (e) { /* no storage */ }
   window.__errs = [];
   addEventListener('error', e => __errs.push(String(e.message)));
   addEventListener('unhandledrejection', e => __errs.push('rejection: ' + String(e.reason && e.reason.message || e.reason)));
@@ -37,11 +40,11 @@ const PRELUDE = `<script>
   const Au = window.Audio; window.Audio = function (...a) { const e = new Au(...a); S.els.push(e); return e }; window.Audio.prototype = Au.prototype;
   const dec = BaseAudioContext.prototype.decodeAudioData; BaseAudioContext.prototype.decodeAudioData = function (b, ...r) { const n = tag.get(b); return dec.call(this, b, ...r).then(x => { tag.set(x, n); return x }) };
   const go = AudioBufferSourceNode.prototype.start; AudioBufferSourceNode.prototype.start = function (when = 0, ...r) {
-    const o = {n: tag.get(this.buffer) || '?', loop: this.loop, a: this.loopStart, b: this.loopEnd, wait: Math.max(0, when - this.context.currentTime), at: performance.now(), on: true};
+    const o = {n: tag.get(this.buffer) || '?', loop: this.loop, a: this.loopStart, b: this.loopEnd, from: r[0] || 0, len: r[1], rate: this.playbackRate.value, wait: Math.max(0, when - this.context.currentTime), at: performance.now(), on: true};
     S.src.push(o); this.addEventListener('ended', () => { o.on = false }); return go.call(this, when, ...r) };
   const osc = OscillatorNode.prototype.start; OscillatorNode.prototype.start = function (...a) { S.src.push({n: 'tone:' + this.type, on: false}); return osc.apply(this, a) };
   const con = AN.connect, tap = n => { const a = n.context.createAnalyser(); a.fftSize = 8192; a.smoothingTimeConstant = 0; con.call(n, a); return a };
-  AN.connect = function (to, ...r) { if (to === this.context.destination) { S.ctx = this.context; S.an = tap(this) } if (this instanceof BiquadFilterNode) S.rad = tap(this); return con.call(this, to, ...r) };
+  AN.connect = function (to, ...r) { if (to === this.context.destination) { S.ctx = this.context; S.an = tap(this) } if (this instanceof BiquadFilterNode && this.type === 'lowpass') S.rad = tap(this); return con.call(this, to, ...r) };
   if (q.has('hold')) addEventListener('animationstart', e => { if (e.target.id === 'intro') for (const a of document.getAnimations()) { const el = a.effect && a.effect.target; if (el && el.closest && el.closest('#intro')) a.pause() } }, true);
   let real;
   Object.defineProperty(window, 'claude', {configurable: true, get: () => real, set: v => {
@@ -93,9 +96,10 @@ const snap = () => window.__snapFn ? __snapFn() : null;
 const phase = () => { const s = snap(); return s ? s.phase : null };
 const cv = $('c');
 const ev = (t, x, y) => cv.dispatchEvent(new PointerEvent(t, {pointerId: 9, pointerType: 'mouse', isPrimary: true, button: 0, buttons: t === 'pointerup' ? 0 : 1, clientX: x, clientY: y, bubbles: true, cancelable: true}));
-const X0 = innerWidth * .45, Y0 = innerHeight * .6;
+/* the swing starts on the ball, as a player does it */
+async function onBall() { for (let i = 0; i < 40; i++) { const b = window.__ball(); if (b) return b; await sleep(50) } throw new Error('the ball is out of the picture') }
 /* the swing of a 640 px wide screen, on this one */
-async function shot() { const k = innerWidth / 640;
+async function shot() { const {x: X0, y: Y0} = await onBall(), k = innerWidth / 640;
   ev('pointerdown', X0, Y0); for (let i = 1; i <= 10; i++) { await sleep(20); ev('pointermove', X0 + i * 16 * k, Y0) }
   for (let i = 1; i <= 10; i++) { await sleep(16); ev('pointermove', X0 + (160 - i * 24) * k, Y0) } ev('pointerup', X0 - 80 * k, Y0) }
 const key = (type, k) => dispatchEvent(new KeyboardEvent(type, {key: k, code: k.length === 1 ? 'Key' + k.toUpperCase() : k, bubbles: true, cancelable: true}));
@@ -106,6 +110,7 @@ async function settle() { const r0 = __perf.renders; await waitFor(() => __perf.
 const songs = () => __snd.els.filter(e => !e.paused && !e.ended && e.currentTime > 0).map(e => __snd.name(e));
 const song = n => __snd.els.find(e => __snd.name(e) === n);
 const loops = () => [...new Set(__snd.src.filter(o => o.loop && o.on).map(o => o.n))];
+const birds = () => __snd.src.filter(o => o.n === 'pajaros.ogg');
 async function heard(an = __snd.an, ms = 1200) { if (!an) return {db: -120, hi: 0}; const b = new Float32Array(an.fftSize), f = new Float32Array(an.frequencyBinCount), k = an.context.sampleRate / an.fftSize; let s = 0, n = 0, all = 0, hi = 0;
   for (let t = 0; t < ms; t += 150) { await sleep(150); an.getFloatTimeDomainData(b); for (const v of b) s += v * v; n += b.length; an.getFloatFrequencyData(f); f.forEach((d, i) => { const e = 10 ** (d / 10); all += e; if (i * k > 2500) hi += e }) }
   return {db: Math.round(10 * Math.log10(s / n + 1e-12)), hi: Math.round(10 * Math.log10(hi / all + 1e-12))} }
@@ -157,6 +162,8 @@ function serveForever() {
     let body = fs.readFileSync(f);
     if (rel === path.join('www', 'index.html')) {
       let t = body.toString('utf8').replace('<head>', '<head>\n' + PRELUDE);
+      if (!t.includes(DOOR)) throw new Error('no place for the door in the game');
+      t = t.replace(DOOR, 'window.__ball=()=>ballScr();' + DOOR);
       if (u.searchParams.has('coarse')) t = t.replace(/@media\s*\(pointer:\s*coarse\)/g, '@media all');
       body = Buffer.from(t);
     }
@@ -180,6 +187,7 @@ const BROWSER = /CDP|load state|Resource temporarily unavailable|(__raf|__perf) 
 const viewport = () => { for (let i = 0; ; i++) { try { ab('set', 'viewport', '640', '360', '1'); return } catch (e) { if (i === 3) throw e; sleepSync(3000) } } };
 function test(name, fn) {
   if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return;
+  if (process.env.PART) { const [k, n] = process.env.PART.split('/'); if (test.seen++ % n !== k - 1) return }
   for (let again = false; ; again = true) {
     try { fn(); results.push([true, name]); console.log('ok   - ' + name); return }
     catch (e) {
@@ -191,6 +199,7 @@ function test(name, fn) {
     }
   }
 }
+test.seen = 0;
 
 /* a new page with nothing saved */
 function fresh(url) {
@@ -291,9 +300,9 @@ async function main() {
       const t0 = js(`return song('${MENU}').currentTime`);
       js(`$('mPrac').click(); return 1`); until(`snap() && snap().practice`, 90000);
       weather('Despejado');
-      until(`loops().length === 1`, 30000);
-      const r = js(`await sleep(1500); return [songs(), loops(), song('${MENU}').currentTime]`);
-      eq(r.slice(0, 2), [[MENU], ['pajaros.ogg']], '[songs, weather]');
+      until(`birds().length > 0 && !loops().length`, 30000);
+      const r = js(`return [songs(), loops(), song('${MENU}').currentTime]`);
+      eq(r.slice(0, 2), [[MENU], []], '[songs, loops]');
       yes(r[2] > t0, 'the song started over');
       noErrors();
     });
@@ -302,10 +311,10 @@ async function main() {
     test('rain and storm each with their sound, one at a time', () => {
       practice();
       const w = {};
-      for (const n of ['Lluvia', 'Tormenta', 'Niebla']) { weather(n); js(`await sleep(6000); return 1`); w[n] = js(`return loops()`) }
-      eq(w, {Lluvia: ['lluvia.ogg'], Tormenta: ['tormenta.ogg'], Niebla: ['pajaros.ogg']}, 'what sounds with each weather');
+      for (const n of ['Lluvia', 'Tormenta', 'Niebla']) { weather(n); w[n] = js(`await sleep(1000); const b = birds().length; await sleep(6000); return [loops(), birds().length > b || birds().some(o => o.on)]`) }
+      eq(w, {Lluvia: [['lluvia.ogg'], false], Tormenta: [['tormenta.ogg'], false], Niebla: [[], true]}, 'what sounds with each weather [loops, birds]');
       const L = js(`return __snd.src.filter(o => o.loop).map(o => [o.n, o.a, o.b])`);
-      yes(L.every(o => o[1] === .5 && o[2] === .5 + {'pajaros.ogg': 13, 'lluvia.ogg': 20, 'tormenta.ogg': 16}[o[0]]), 'where the loops turn: ' + JSON.stringify(L));
+      yes(L.every(o => o[1] === .5 && o[2] === .5 + {'lluvia.ogg': 20, 'tormenta.ogg': 16}[o[0]]), 'where the loops turn: ' + JSON.stringify(L));
       noErrors();
     });
     test('storm: thunder after each flash, recorded and not made of tones', () => {
@@ -321,10 +330,26 @@ async function main() {
     });
     test('a round: no soundtrack, only its weather', () => {
       toMenu();
-      js(`$('mPlay').click(); await waitFor(() => screen() === 'mStart'); $('go').click(); return 1`);
+      /* a clear day, whatever today's course has: with rain there are no birds */
+      js(`$('mPlay').click(); await waitFor(() => screen() === 'mStart'); $('segW').querySelector('[data-v="sol"]').click(); await sleep(300); $('go').click(); return 1`);
       until(`snap() && snap().phase === 'aim'`, 90000);
-      until(`songs().length === 0 && loops().length === 1`, 30000);
-      yes(js(`return heard()`).db > -62, 'the weather cannot be heard');
+      until(`songs().length === 0 && birds().length > 0`, 30000);
+      eq(js(`return loops()`), [], 'loops');
+      noErrors();
+    });
+    test('the birds sing now and then: one song or another, with silence between them', () => {
+      toMenu();
+      js(`$('mPlay').click(); await waitFor(() => screen() === 'mStart'); $('segW').querySelector('[data-v="sol"]').click(); await sleep(300); $('go').click(); return 1`);
+      until(`snap() && snap().phase === 'aim'`, 90000);
+      until(`songs().length === 0 && birds().length > 0`, 30000);
+      /* the level of what is heard, ten times a second for 32 s */
+      js(`const an = __snd.an, b = new Float32Array(an.fftSize), L = window.__lv = []; window.__n0 = birds().length; setInterval(() => { an.getFloatTimeDomainData(b); let s = 0; for (const v of b) s += v * v; L.push(Math.round(10 * Math.log10(s / b.length + 1e-12))) }, 100); return 1`);
+      sleepSync(32000);
+      const r = js(`return {L: __lv, calls: birds().slice(__n0 - 1).map(o => [o.loop, o.from, o.len, Math.round(o.rate * 100) / 100])}`);
+      const quiet = r.L.filter(d => d < -65).length / r.L.length; let run = 0, longest = 0; for (const d of r.L) { run = d < -65 ? run + 1 : 0; longest = Math.max(longest, run) }
+      const say = `${r.calls.length} songs, ${Math.round(quiet * 100)}% silence, the longest ${longest / 10} s, the loudest ${Math.max(...r.L)} dB`;
+      yes(r.calls.every(c => !c[0]), 'the recording goes round and round'); yes(r.calls.length >= 3 && r.calls.length <= 12, say); yes(quiet > .4 && quiet < .95 && longest >= 20, say); yes(Math.max(...r.L) > -45, say);
+      yes(new Set(r.calls.map(c => c[1])).size > 1 && new Set(r.calls.map(c => c[3])).size > 1, 'always the same song: ' + JSON.stringify(r.calls));
       noErrors();
     });
 
@@ -413,7 +438,8 @@ async function main() {
       until(`!$('cartw').hidden`, 60000); radioOn(); const clean = radioHeard(); ride(false);
       const d = js(`const s = snap(), p = s.players[0]; return Math.hypot(p.x - s.ct.x, p.y - s.ct.y)`), far = radioHeard(), what = `${d.toFixed(0)} yd away ${JSON.stringify(far)}, in the cart ${JSON.stringify(clean)}`;
       if (process.env.SHOW) console.log('       ' + what);
-      yes(d > 34 && far.db <= clean.db - 13 && far.db > -66, what);
+      /* the cart stops 38 or 45 yd away, as the frames fall: the farther, the fainter */
+      yes(d > 34 && far.db <= clean.db - (d - 12) * .4 && far.db > -66, what);
       noErrors();
     });
     test('to the menu with the radio on: it stops and the soundtrack comes in', () => {

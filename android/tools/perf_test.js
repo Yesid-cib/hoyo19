@@ -2,7 +2,7 @@
 /* Tests that the game keeps its work per frame down, in a real browser: no shader compiles while playing, golfers and the
    sun's shadow redrawn only when they change, at most 60 fps on a phone, and the automatic quality lowering detail first.
    It builds the bundle, serves it with a fake phone bridge, drives agent-browser and checks.
-   Run: node android/tools/perf_test.js   (ONLY=<regexp> runs the tests whose name matches) */
+   Run: node android/tools/perf_test.js   (ONLY=<regexp> runs the tests whose name matches; PART=1/3 the first of three shares) */
 'use strict';
 const {execFileSync, spawn} = require('child_process');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -10,6 +10,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const TOOLS = __dirname, ANDROID = path.dirname(TOOLS), ASSETS = path.join(ANDROID, 'app', 'src', 'main', 'assets');
 const SESSION = 'hoyo19-perftest-' + process.pid;
 const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2'};
+const DOOR = 'const hot=window.claude?.hot;';   // where the game's own names are at hand: from there the tests learn where the ball is on the screen
 
 /* test-only, first thing in <head>: page errors, the phone bridge, with ?coarse a touch screen as the phone reports it,
    the game's snapshot function, and what the game draws: its renderer and scene, how many times it draws the screen,
@@ -17,6 +18,8 @@ const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 const PRELUDE = `<script>
 (() => {
   const q = new URLSearchParams(location.search);
+  /* the letter with the news has been read, but with ?carta */
+  if (!q.has('carta')) try { localStorage.setItem('hoyo19-novedades', 'ropero') } catch (e) { /* no storage */ }
   window.__errs = [];
   addEventListener('error', e => __errs.push(String(e.message)));
   addEventListener('unhandledrejection', e => __errs.push('rejection: ' + String(e.reason && e.reason.message || e.reason)));
@@ -51,10 +54,11 @@ const PRELUDE = `<script>
   }});
   /* __raf: a clock the test drives. After fake(), requestAnimationFrame queues and run(hz, ms, jitter) calls the queue at hz (with jitter,
      the gaps alternate 1000/hz - jitter and + jitter) for ms, returning the screens drawn; step(dt) moves the clock once. The fake clock
-     starts from the last real frame, so time never goes backwards for the game; it never goes back to the real clock either */
+     starts from the last real frame, so time never goes backwards for the game; it never goes back to the real clock either.
+     __slow: so many ms more in every real frame, for a slow phone */
   const realRaf = window.requestAnimationFrame.bind(window);
   let queue = [], fake = false, now = 0, lastT = 0;
-  window.requestAnimationFrame = cb => fake ? queue.push(cb) : realRaf(t => { if (t > lastT) lastT = t; cb(t) });
+  window.requestAnimationFrame = cb => fake ? queue.push(cb) : realRaf(t => { if (t > lastT) lastT = t; cb(t); if (window.__slow) { const end = performance.now() + __slow; while (performance.now() < end); } });
   const tick = t => { lastT = t; const q = queue; queue = []; for (const cb of q) cb(t) };
   window.__raf = {
     fake() { fake = true },
@@ -75,8 +79,9 @@ const snap = () => window.__snapFn ? __snapFn() : null;
 const phase = () => { const s = snap(); return s ? s.phase : null };
 const cv = $('c');
 const ev = (t, x, y) => cv.dispatchEvent(new PointerEvent(t, {pointerId: 9, pointerType: 'mouse', isPrimary: true, button: 0, buttons: t === 'pointerup' ? 0 : 1, clientX: x, clientY: y, bubbles: true, cancelable: true}));
-const X0 = innerWidth * .45, Y0 = innerHeight * .6;
-async function shot() {
+/* the swing starts on the ball, as a player does it */
+async function onBall() { for (let i = 0; i < 40; i++) { const b = window.__ball(); if (b) return b; await sleep(50) } throw new Error('the ball is out of the picture') }
+async function shot() { const {x: X0, y: Y0} = await onBall();
   ev('pointerdown', X0, Y0); for (let i = 1; i <= 10; i++) { await sleep(20); ev('pointermove', X0 + i * 16, Y0) }
   for (let i = 1; i <= 10; i++) { await sleep(16); ev('pointermove', X0 + 160 - i * 24, Y0) } ev('pointerup', X0 - 80, Y0) }
 const key = (type, k) => dispatchEvent(new KeyboardEvent(type, {key: k, code: k.length === 1 ? 'Key' + k.toUpperCase() : k, bubbles: true, cancelable: true}));
@@ -118,6 +123,8 @@ function serveForever() {
     let body = fs.readFileSync(f);
     if (rel === path.join('www', 'index.html')) {
       let t = body.toString('utf8').replace('<head>', '<head>\n' + PRELUDE);
+      if (!t.includes(DOOR)) throw new Error('no place for the door in the game');
+      t = t.replace(DOOR, 'window.__ball=()=>ballScr();' + DOOR);
       if (u.searchParams.has('coarse')) t = t.replace(/@media\s*\(pointer:\s*coarse\)/g, '@media all');
       body = Buffer.from(t);
     }
@@ -137,9 +144,11 @@ function serve() {
 const results = [];
 function test(name, fn) {
   if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return;
+  if (process.env.PART) { const [k, n] = process.env.PART.split('/'); if (test.seen++ % n !== k - 1) return }
   try { fn(); results.push([true, name]); console.log('ok   - ' + name) }
   catch (e) { results.push([false, name]); console.log('FAIL - ' + name + ': ' + String(e.stderr ? `${e.stderr}`.trim() : e.message).split('\n')[0].slice(0, 300)) }
 }
+test.seen = 0;
 
 /* a new page with nothing saved */
 function fresh(url) {
@@ -284,26 +293,32 @@ async function main() {
     /* ---- frames: on a phone at most 60 a second while something moves and 30 when still; on a computer, every one the screen offers.
        The scene is hidden so that SwiftShader draws fast, and the clock is the test's (__raf); ArrowLeft held keeps the game moving */
     const fakeClock = `__perf.scene.visible = false; __raf.fake(); await sleep(200); return 1`;
+    /* the four that follow share a round; whichever comes first opens it, so that each one also works in a share of its own (PART) */
+    let onTee = false;
+    const phoneRound = () => { if (!onTee) { fresh(PHONE); startRound(1); js(fakeClock); onTee = true } };
     test('phone, still at 120 Hz: 30 a second', () => {
-      fresh(PHONE); startRound(1);
-      js(fakeClock);
+      phoneRound();
       /* the camera takes a second of play to come to rest on the tee: counted after that, however slow this computer is */
       const n = js(`__raf.run(120, 2000); return __raf.run(120, 1000)`);
       yes(n >= 29 && n <= 31, `${n} frames`);
     });
     test('phone, moving at 120 Hz: 60 a second', () => {
+      phoneRound();
       const n = js(`key('keydown', 'ArrowLeft'); return __raf.run(120, 1000)`);
       yes(n >= 59 && n <= 61, `${n} frames`);
     });
     test('phone, moving at 90 Hz: 60 a second on average', () => {
-      const n = js(`return __raf.run(90, 1000)`);
+      phoneRound();
+      const n = js(`key('keydown', 'ArrowLeft'); return __raf.run(90, 1000)`);
       yes(n >= 59 && n <= 61, `${n} frames`);
     });
     test('phone, moving at an uneven 60 Hz: no frame lost', () => {
-      const n = js(`return [__raf.run(60, 1000, 0.75), __raf.ticks(60, 1000)]`);
+      phoneRound();
+      const n = js(`key('keydown', 'ArrowLeft'); return [__raf.run(60, 1000, 0.75), __raf.ticks(60, 1000)]`);
       yes(n[0] >= n[1] - 1, `${n[0]} frames for ${n[1]} ticks`);
     });
     test('phone: after 5 s without frames the first one is drawn', () => {
+      phoneRound();
       const n = js(`key('keyup', 'ArrowLeft'); __raf.run(120, 2000); return __raf.step(5000)`);
       eq(n, 1, 'frames drawn');
       noErrors();
@@ -317,7 +332,7 @@ async function main() {
     });
 
     /* ---- automatic picture quality: with slow frames it gives up detail (shadow map, grass) before sharpness (pixel ratio).
-       Frames in this browser take more than the tuner's 23 ms, so it acts by itself while the aim keeps moving */
+       Every frame is given 45 ms, more than the tuner's 23, so it acts by itself while the aim keeps moving */
     test('slow frames: the first step lowers the detail', () => {
       fresh(PHONE);
       /* watched from the first screen on: on a slow computer the tuner may act before the round is on the tee */
@@ -325,7 +340,7 @@ async function main() {
         const rd = () => [+__perf.R.getPixelRatio().toFixed(2), L.shadow.mapSize.x];
         window.__q0 = rd(); window.__q = [];
         window.__qi = setInterval(() => { const v = rd(), w = __q.length ? __q[__q.length - 1] : __q0; if (v[0] !== w[0] || v[1] !== w[1]) __q.push(v) }, 300);
-        return __q0`);
+        window.__slow = 45; return __q0`);
       eq(q0, [1.35, 1024], '[pixel ratio, shadow map] at the start');
       startRound(1); js(`key('keydown', 'ArrowLeft'); return 1`);
       try { until(`window.__q.length > 0`, 20000) } catch (e) { /* no change: reported below */ }

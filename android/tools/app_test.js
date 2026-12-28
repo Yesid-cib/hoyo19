@@ -9,11 +9,14 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const TOOLS = __dirname, ANDROID = path.dirname(TOOLS), ASSETS = path.join(ANDROID, 'app', 'src', 'main', 'assets');
 const SESSION = 'hoyo19-apptest-' + process.pid, KEY = 'hoyo19-app-ronda';
 const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2'};
+const DOOR = 'const hot=window.claude?.hot;';   // where the game's own names are at hand: from there the tests learn where the ball is on the screen
 
 /* test-only, before app.js: the fake phone, page errors, the game's AudioContexts and its snapshot function */
 const PRELUDE = `<script>
 (() => {
   const q = new URLSearchParams(location.search);
+  /* the letter with the news has been read, but with ?carta */
+  if (!q.has('carta')) try { localStorage.setItem('hoyo19-novedades', 'ropero') } catch (e) { /* no storage */ }
   window.__errs = [];
   addEventListener('error', e => __errs.push(String(e.message)));
   addEventListener('unhandledrejection', e => __errs.push('rejection: ' + String(e.reason && e.reason.message || e.reason)));
@@ -43,8 +46,10 @@ const on = id => document.getElementById(id).classList.contains('on');
 const snap = () => window.__snapFn ? __snapFn() : undefined;
 const cv = document.getElementById('c');
 const ev = (t, x, y) => cv.dispatchEvent(new PointerEvent(t, {pointerId: 9, pointerType: 'mouse', isPrimary: true, button: 0, buttons: t === 'pointerup' ? 0 : 1, clientX: x, clientY: y, bubbles: true, cancelable: true}));
-const X0 = innerWidth * .45, Y0 = innerHeight * .6;
-async function backswing() { ev('pointerdown', X0, Y0); for (let i = 1; i <= 10; i++) { await sleep(20); ev('pointermove', X0 + i * 16, Y0) } }
+/* the swing starts on the ball, as a player does it */
+async function onBall() { for (let i = 0; i < 40; i++) { const b = window.__ball(); if (b) return b; await sleep(50) } throw new Error('the ball is out of the picture') }
+let X0, Y0;
+async function backswing() { ({x: X0, y: Y0} = await onBall()); ev('pointerdown', X0, Y0); for (let i = 1; i <= 10; i++) { await sleep(20); ev('pointermove', X0 + i * 16, Y0) } }
 async function downswing() { for (let i = 1; i <= 10; i++) { await sleep(16); ev('pointermove', X0 + 160 - i * 24, Y0) } ev('pointerup', X0 - 80, Y0) }
 `;
 
@@ -75,6 +80,8 @@ function until(cond, ms = 30000) {
     sleepSync(400);
   }
 }
+/* a page that is up, past its opening animation */
+function ready(cond, ms) { until(cond, ms); js(`if (window.__introSkip) __introSkip(); for (let i = 0; i < 100 && document.getElementById('intro'); i++) await sleep(50); return 1`) }
 const eq = (a, b, what) => { if (JSON.stringify(a) !== JSON.stringify(b)) throw new Error(`${what}: expected ${JSON.stringify(b)}, got ${JSON.stringify(a)}`) };
 const yes = (v, what) => { if (!v) throw new Error(what) };
 const noErrors = () => eq(js('return window.__errs'), [], 'page errors');
@@ -86,7 +93,11 @@ function serveForever() {
     const f = path.join(ASSETS, rel);
     if (!f.startsWith(ASSETS + path.sep) || !fs.existsSync(f) || !fs.statSync(f).isFile()) { rsp.writeHead(404); rsp.end(); return }
     let body = fs.readFileSync(f);
-    if (rel === path.join('www', 'index.html')) body = Buffer.from(body.toString('utf8').replace('<script src="js/three.min.js">', PRELUDE + '\n<script src="js/three.min.js">'));
+    if (rel === path.join('www', 'index.html')) {
+      const t = body.toString('utf8');
+      if (!t.includes(DOOR)) throw new Error('no place for the door in the game');
+      body = Buffer.from(t.replace('<script src="js/three.min.js">', PRELUDE + '\n<script src="js/three.min.js">').replace(DOOR, 'window.__ball=()=>ballScr();' + DOOR));
+    }
     rsp.writeHead(200, {'Content-Type': TYPES[path.extname(f)] || 'application/octet-stream', 'Cache-Control': 'no-store'});
     rsp.end(body);
   });
@@ -115,7 +126,7 @@ async function main() {
     for (let i = 0; ; i++) { try { ab('set', 'viewport', '844', '390'); break } catch (e) { if (i === 3) throw e; sleepSync(3000) } }
     ab('get', 'url');
     ab('open', URL0);
-    until(`document.querySelector('.modal.on')`);
+    ready(`document.querySelector('.modal.on')`);
 
     test('vibration goes to the phone', () => {
       eq(js(`__calls.length = 0; navigator.vibrate(18); navigator.vibrate([30, 40, 30]); return __calls.filter(c => c[0] === 'vibrate').map(c => c[1])`), ['18', '[30,40,30]'], 'bridge calls');
@@ -184,7 +195,7 @@ async function main() {
       saved = o.s;
       noErrors();
       ab('reload');
-      until(`window.__snapFn && __snapFn()`, 60000);
+      ready(`window.__snapFn && __snapFn()`, 60000);
       /* saved with the ball in the air, and saved again as the page unloads, with the ball further on: play goes on from where the
          restored ball lies, on foot, or in the cart when that is more than 30 yd (the game's WALK) from the cart of the group */
       const r = js(`const s = snap(), p = s.players[0]; return [s.hi, p.k, s.phase, !!document.querySelector('.modal.on'), Math.hypot(p.x - s.ct.x, p.y - s.ct.y) > 30]`);
@@ -201,28 +212,28 @@ async function main() {
       /* as at a real start after an update: the closing page must not save over it */
       js(`claude.hot.snapshot(null); localStorage.setItem('${KEY}', JSON.stringify({v: '0.9', s: ${JSON.stringify(saved)}}))`);
       ab('reload');
-      until(`window.__snapFn && document.querySelector('.modal.on')`, 60000);
+      ready(`window.__snapFn && document.querySelector('.modal.on')`, 60000);
       eq(js(`return [snap(), document.querySelector('.modal.on').id, localStorage.getItem('${KEY}')]`), [null, 'mHome', null], '[round, screen, saved]');
       noErrors();
     });
     test('a corrupt saved round opens the menu', () => {
       js(`claude.hot.snapshot(null); localStorage.setItem('${KEY}', '{oops')`);
       ab('reload');
-      until(`window.__snapFn && document.querySelector('.modal.on')`, 60000);
+      ready(`window.__snapFn && document.querySelector('.modal.on')`, 60000);
       eq(js(`return [snap(), document.querySelector('.modal.on').id, localStorage.getItem('${KEY}')]`), [null, 'mHome', null], '[round, screen, saved]');
       noErrors();
     });
     test('a saved round that cannot be played opens the menu, and is dropped', () => {
       js(`claude.hot.snapshot(null); localStorage.setItem('${KEY}', JSON.stringify({v: '1.0', s: {...${JSON.stringify(saved)}, players: [null]}}))`);
       ab('reload');
-      until(`window.__snapFn && document.querySelector('.modal.on')`, 60000);
+      ready(`window.__snapFn && document.querySelector('.modal.on')`, 60000);
       eq(js(`dispatchEvent(new Event('pagehide')); return [snap(), document.querySelector('.modal.on').id, localStorage.getItem('${KEY}')]`), [null, 'mHome', null], '[round, screen, saved]');
       noErrors();
     });
     /* the frame counter: only in a beta, over the game, never in the way of a touch */
     test('a beta shows the frame counter', () => {
       ab('open', URL0.replace('v=1.0', 'v=1.0-beta'));
-      until(`document.querySelector('.modal.on')`, 60000);
+      ready(`document.querySelector('.modal.on')`, 60000);
       sleepSync(2500);
       const r = js(`const e = document.getElementById('h19fps'); return e && [e.textContent, getComputedStyle(e).pointerEvents]`);
       yes(r, 'no #h19fps');
@@ -232,7 +243,7 @@ async function main() {
     });
     test('a release does not show it', () => {
       ab('open', URL0);
-      until(`document.querySelector('.modal.on')`, 60000);
+      ready(`document.querySelector('.modal.on')`, 60000);
       sleepSync(2500);
       eq(js(`return !!document.getElementById('h19fps')`), false, '#h19fps shown');
       noErrors();

@@ -395,6 +395,7 @@ public class MainActivity extends Activity {
         if (p.endsWith(".ogg")) return "audio/ogg";
         if (p.endsWith(".mp3")) return "audio/mpeg";
         if (p.endsWith(".png")) return "image/png";
+        if (p.endsWith(".webp")) return "image/webp";
         if (p.endsWith(".svg")) return "image/svg+xml";
         return "application/octet-stream";
     }

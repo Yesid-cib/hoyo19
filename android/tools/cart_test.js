@@ -2,7 +2,7 @@
 /* Tests for the golf cart that all the players share, in a real browser: who drives and who walks, who rides, the cart at each
    tee and none in practice, and a round saved with a cart for each player.
    It builds the bundle, serves it with a fake phone bridge, drives agent-browser and checks.
-   Run: node android/tools/cart_test.js   (ONLY=<regexp> runs the tests whose name matches) */
+   Run: node android/tools/cart_test.js   (ONLY=<regexp> runs the tests whose name matches; PART=1/3 the first of three shares) */
 'use strict';
 const {execFileSync, spawn} = require('child_process');
 const http = require('http'), fs = require('fs'), path = require('path');
@@ -10,6 +10,7 @@ const http = require('http'), fs = require('fs'), path = require('path');
 const TOOLS = __dirname, ANDROID = path.dirname(TOOLS), ASSETS = path.join(ANDROID, 'app', 'src', 'main', 'assets');
 const SESSION = 'hoyo19-carttest-' + process.pid;
 const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2'};
+const DOOR = 'const hot=window.claude?.hot;';   // where the game's own names are at hand: from there the tests learn where the ball is on the screen
 
 /* test-only, first thing in <head>: page errors, the phone bridge, with ?coarse a touch screen as the phone reports it,
    the game's snapshot function, and what the game draws: its renderer and scene, how many times it draws the screen,
@@ -17,6 +18,8 @@ const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 const PRELUDE = `<script>
 (() => {
   const q = new URLSearchParams(location.search);
+  /* the letter with the news has been read, but with ?carta */
+  if (!q.has('carta')) try { localStorage.setItem('hoyo19-novedades', 'ropero') } catch (e) { /* no storage */ }
   window.__errs = [];
   addEventListener('error', e => __errs.push(String(e.message)));
   addEventListener('unhandledrejection', e => __errs.push('rejection: ' + String(e.reason && e.reason.message || e.reason)));
@@ -75,9 +78,10 @@ const snap = () => window.__snapFn ? __snapFn() : null;
 const phase = () => { const s = snap(); return s ? s.phase : null };
 const cv = $('c');
 const ev = (t, x, y) => cv.dispatchEvent(new PointerEvent(t, {pointerId: 9, pointerType: 'mouse', isPrimary: true, button: 0, buttons: t === 'pointerup' ? 0 : 1, clientX: x, clientY: y, bubbles: true, cancelable: true}));
-const X0 = innerWidth * .45, Y0 = innerHeight * .6;
+/* the swing starts on the ball, as a player does it */
+async function onBall() { for (let i = 0; i < 40; i++) { const b = window.__ball(); if (b) return b; await sleep(50) } throw new Error('the ball is out of the picture') }
 /* the swing of a 640 px wide screen, on this one. Nothing is drawn in 3D meanwhile: on a busy computer the club would come back slowly, and that is a short shot */
-async function shot() { const k = innerWidth / 640, scene = __perf.scene; scene.visible = false; await sleep(200);
+async function shot() { const {x: X0, y: Y0} = await onBall(), k = innerWidth / 640, scene = __perf.scene; scene.visible = false; await sleep(200);
   ev('pointerdown', X0, Y0); for (let i = 1; i <= 10; i++) { await sleep(20); ev('pointermove', X0 + i * 16 * k, Y0) }
   for (let i = 1; i <= 10; i++) { await sleep(16); ev('pointermove', X0 + (160 - i * 24) * k, Y0) } ev('pointerup', X0 - 80 * k, Y0); scene.visible = true }
 const key = (type, k) => dispatchEvent(new KeyboardEvent(type, {key: k, code: k.length === 1 ? 'Key' + k.toUpperCase() : k, bubbles: true, cancelable: true}));
@@ -130,6 +134,8 @@ function serveForever() {
     let body = fs.readFileSync(f);
     if (rel === path.join('www', 'index.html')) {
       let t = body.toString('utf8').replace('<head>', '<head>\n' + PRELUDE);
+      if (!t.includes(DOOR)) throw new Error('no place for the door in the game');
+      t = t.replace(DOOR, 'window.__ball=()=>ballScr();' + DOOR);
       if (u.searchParams.has('coarse')) t = t.replace(/@media\s*\(pointer:\s*coarse\)/g, '@media all');
       body = Buffer.from(t);
     }
@@ -153,6 +159,7 @@ const BROWSER = /CDP|load state|Resource temporarily unavailable|(__raf|__perf) 
 const viewport = () => { for (let i = 0; ; i++) { try { ab('set', 'viewport', '914', '411', '1'); return } catch (e) { if (i === 3) throw e; sleepSync(3000) } } };
 function test(name, fn) {
   if (process.env.ONLY && !new RegExp(process.env.ONLY).test(name)) return;
+  if (process.env.PART) { const [k, n] = process.env.PART.split('/'); if (test.seen++ % n !== k - 1) return }
   for (let again = false; ; again = true) {
     try { fn(); results.push([true, name]); console.log('ok   - ' + name); return }
     catch (e) {
@@ -164,6 +171,7 @@ function test(name, fn) {
     }
   }
 }
+test.seen = 0;
 
 /* a new page with nothing saved */
 function fresh(url) {

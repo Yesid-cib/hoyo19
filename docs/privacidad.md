@@ -1,6 +1,6 @@
 # Política de privacidad de 19 Banderas
 
-Fecha: 23 de diciembre de 2026.
+Fecha: 28 de diciembre de 2026.
 
 Esta política vale para el juego **19 Banderas**, en su app para Android (`io.github.yesidcib.golf`), en el archivo para el ordenador (`19Banderas.html`) y en su versión web. El responsable es el desarrollador del proyecto [Yesid-cib/hoyo19](https://github.com/Yesid-cib/hoyo19).
 
@@ -12,8 +12,8 @@ Esta política vale para el juego **19 Banderas**, en su app para Android (`io.g
 
 El juego guarda esto en tu dispositivo, para que puedas seguir donde lo dejaste:
 
-- **Tus cuentas**: el nombre que elijas, que puede ser inventado, la fecha en que creaste cada una, tus estadísticas, tus últimas 30 vueltas, tus logros y tus retos del día.
-- **Tus ajustes**: cámara, recorrido del swing, calidad gráfica, sonido, vibración y las opciones de tu última vuelta.
+- **Tus cuentas**: el nombre que elijas, que puede ser inventado, la fecha en que creaste cada una, tus estadísticas, tus últimas 30 vueltas, tus logros, tus retos del día, el nivel de tus palos, tu premio y cómo vistes a tu jugador, con su carrito, su talega y su radio.
+- **Tus ajustes**: cámara, recorrido del swing y dónde empieza, posición de los botones del carrito, calidad gráfica, sonido, vibración, las opciones de tu última vuelta y si ya viste la carta de novedades.
 - **La vuelta que dejes a medias**: los nombres que escribiste para los jugadores y sus golpes.
 - **Tu mejor vuelta como invitado**, si juegas sin cuenta.
 
@@ -45,7 +45,7 @@ En «Mis estadísticas», el botón «Exportar» crea un archivo con los datos d
 
 Los datos se quedan en tu dispositivo hasta que los borras:
 
-- **Una cuenta**: en «Mis estadísticas», pulsa «Borrar cuenta» y confírmalo. Se borran su nombre, sus estadísticas, sus vueltas, sus logros y sus retos. Se quedan los ajustes y la mejor vuelta como invitado.
+- **Una cuenta**: en «Mis estadísticas», pulsa «Borrar cuenta» y confírmalo. Se borra entera: su nombre, sus estadísticas, sus vueltas, sus logros, sus retos, sus palos, su premio y su ropa. Se quedan los ajustes y la mejor vuelta como invitado.
 - **La vuelta a medias**: se borra sola al volver al menú, la hayas terminado o no.
 - **Todo, en Android**: borra los datos de la app en los ajustes del teléfono, o desinstálala.
 - **La copia de seguridad de Android**: si la tienes activada, los datos pueden volver al instalar la app otra vez. Para que una cuenta no vuelva, bórrala en el juego y espera a la copia siguiente antes de desinstalar. Android suele hacerla cada noche, y la nueva sustituye a la anterior. Google explica [cómo funciona la copia](https://support.google.com/android/answer/2819582?hl=es-419). **Cuidado:** la opción de Google para eliminar las copias borra las de todo el teléfono y la de WhatsApp, no solo la del juego.

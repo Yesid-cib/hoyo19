@@ -1,6 +1,6 @@
 """Builds the game for the Android app into android/app/src/main/assets/www/.
 
-It only reads the web index.html and the sounds in audio/ (make_audio.py makes them). Three.js r128 and the Google fonts are downloaded
+It only reads the web index.html, the sounds in audio/ (make_audio.py makes them) and the pictures in img/ (make_poster.js makes them). Three.js r128 and the Google fonts are downloaded
 once into android/vendor/ and bundled, so the app needs no internet. It injects
 www-src/app.js, the page side of the app, and the back-button hook into the game.
 
@@ -19,6 +19,7 @@ ANDROID = TOOLS.parent
 ROOT = ANDROID.parent
 SRC = ROOT / 'index.html'
 AUDIO = ROOT / 'audio'
+IMG = ROOT / 'img'
 VENDOR = ANDROID / 'vendor'
 APPJS = ANDROID / 'www-src' / 'app.js'
 LICENCES = ANDROID / 'www-src' / 'licencias.txt'
@@ -42,11 +43,14 @@ PANEL = re.compile(r'(<div class="modal" id="mIns">).*?(</div>\n<div class="moda
 HOOK_AFTER = '\n hudClubs();hudWind();hudStats()}\n'
 BACK_HOOK = r"""window.h19Back=()=>{
  if(window.__introSkip&&__introSkip())return true;
+ if($('mNews').classList.contains('on')){newsEnd();return true}
  if(VIS.on){if(VIS.up)visLower();return true}
  if(grip){gripCancel('Swing cancelado');return true}
+ if($('mOro').classList.contains('on')){hide('mOro');return true}
  if($('mCard').classList.contains('on')){closeNB();return true}
  if($('mZone').classList.contains('on')){hide('mZone');return true}
  const m=document.querySelector('.modal.on');if(!m||m.id==='mMenu')return false;
+ if(m.id==='mLay'){layClose();return true}
  if(m.id==='mHome'){if(HS&&HS.putt){toMenu();return true}if(homeMode==='list'||homeMode==='new'&&me()){homeMode=null;renderHome();return true}return false}
  const b=m.querySelector('.mhead .back');if(b){b.click();return true}
  toMenu();return true};"""
@@ -152,6 +156,11 @@ def main():
         if f.suffix not in ('.ogg', '.mp3'):
             fail(f'unexpected file in audio/: {f.name}')
         shutil.copyfile(f, WWW / 'audio' / f.name)
+    (WWW / 'img').mkdir()
+    for f in IMG.iterdir():
+        if f.suffix != '.webp':
+            fail(f'unexpected file in img/: {f.name}')
+        shutil.copyfile(f, WWW / 'img' / f.name)
     n = sum(f.stat().st_size for f in WWW.rglob('*') if f.is_file())
     print(f'build_www: {WWW.relative_to(ROOT)} ({n / 1e6:.2f} MB)')
 

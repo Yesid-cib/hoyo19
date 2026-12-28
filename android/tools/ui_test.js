@@ -17,6 +17,8 @@ const SIZES = [[914, 411], [800, 360], [740, 360], [1024, 480]];
 const PRELUDE = `<script>
 (() => {
   const q = new URLSearchParams(location.search);
+  /* the letter with the news has been read, but with ?carta */
+  if (!q.has('carta')) try { localStorage.setItem('hoyo19-novedades', 'ropero') } catch (e) { /* no storage */ }
   window.__errs = [];
   addEventListener('error', e => __errs.push(String(e.message)));
   addEventListener('unhandledrejection', e => __errs.push('rejection: ' + String(e.reason && e.reason.message || e.reason)));
@@ -256,13 +258,14 @@ async function main() {
       eq(js(`$('hName').value = 'Yesid'; $('hGo').click(); await waitFor(() => screen() === 'mMenu'); return screen()`), 'mMenu', 'screen');
       fitsEverywhere('menu');
     });
-    test('menu B: Jugar on the left as tall as the three rows on its right', () => {
-      const g = js(`const p = R($('mPlay')), t = ['tReto', 'mPrac', 'mStat'].map(id => R($(id))), ic = ['tReto', 'mPrac', 'mStat'].map(id => [R($(id).querySelector('svg')), R($(id).querySelector('b'))]);
-        return {p, t, ic}`);
+    test('menu B: Jugar on the left as tall as two of the three rows on its right, and Personalización under it, in the third', () => {
+      const g = js(`const p = R($('mPlay')), q = R($('mRopaB')), t = ['tReto', 'mPrac', 'mStat'].map(id => R($(id))), ic = ['tReto', 'mPrac', 'mStat'].map(id => [R($(id).querySelector('svg')), R($(id).querySelector('b'))]);
+        return {p, q, t, ic}`);
       const [a, b, c] = g.t;
       yes(g.p.r <= a.l && Math.abs(a.l - b.l) < 1 && Math.abs(b.l - c.l) < 1, 'Jugar should be left of the other three, which share a column');
       yes(a.b <= b.t && b.b <= c.t, 'Reto, Práctica and Estadísticas should be stacked in that order');
-      yes(Math.abs(g.p.t - a.t) < 2 && Math.abs(g.p.b - c.b) < 2, `Jugar should span the three rows (${Math.round(g.p.t)}-${Math.round(g.p.b)} vs ${Math.round(a.t)}-${Math.round(c.b)})`);
+      yes(Math.abs(g.p.t - a.t) < 2 && Math.abs(g.p.b - b.b) < 2, `Jugar should span the first two rows (${Math.round(g.p.t)}-${Math.round(g.p.b)} vs ${Math.round(a.t)}-${Math.round(b.b)})`);
+      yes(Math.abs(g.q.t - c.t) < 2 && Math.abs(g.q.b - c.b) < 2 && Math.abs(g.q.l - g.p.l) < 1 && Math.abs(g.q.r - g.p.r) < 1, 'Personalización should be under Jugar, as wide, in the third row');
       yes(g.ic.every(([s, t]) => s.r <= t.l && t.t < s.b && s.t < t.b), 'each row should have its icon beside its title');
     });
     test('new round, one player, fits sideways', () => {
