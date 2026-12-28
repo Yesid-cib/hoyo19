@@ -12,7 +12,7 @@ Golf en 3D en primera persona, para el móvil y el ordenador: ves el campo desde
 
 ## Lo nuevo: Update Ropero (versión 1.2)
 
-https://github.com/user-attachments/assets/4fd25011-a819-44b0-bea9-8162e1a75c06
+https://github.com/user-attachments/assets/c56b4b1e-de5d-4985-ae0e-71b657cb2420
 
 - **Personalización.** Entra en el ropero y viste a tu jugador: camisa, buso, pantalón, cinturón, zapatos, gorra o sombrero, gafas, guante y tono de piel. También el carrito, la talega y las canciones de la radio.
 - **Amigos con su cuenta.** Cada uno sale con su ropa y su talega, y suma en sus estadísticas y sus logros.
