@@ -57,6 +57,17 @@ function controls() {
     .filter(({e, r}) => r.width > 1 && r.height > 1 && r.right > 0 && r.bottom > 0 && r.left < innerWidth && r.top < innerHeight && getComputedStyle(e).visibility !== 'hidden' && e.checkVisibility({checkOpacity: true}))
     .filter(({e, r}) => { const x = Math.min(innerWidth - 1, Math.max(0, r.x + r.width / 2)), y = Math.min(innerHeight - 1, Math.max(0, r.y + r.height / 2)), t = document.elementsFromPoint(x, y).filter(k => k.id !== 'nl-badge-frame')[0]; return t && (e.contains(t) || t.contains(e)) });
 }
+/* every element that is seen on the stage: where, and the size of its letters. The same whether the stage is turned or not */
+function shape() {
+  const rot = document.body.classList.contains('rot'), out = {};
+  const name = e => { const p = []; for (; e && e.id !== 'stage'; e = e.parentElement) { if (e.id) { p.unshift('#' + e.id); break } p.unshift(e.tagName.toLowerCase() + [...e.parentElement.children].indexOf(e)) } return p.join('>') };
+  for (const e of $('stage').querySelectorAll('*')) {
+    if (e.parentElement.closest('svg') || !e.checkVisibility({checkOpacity: true, checkVisibilityCSS: true})) continue;
+    const r = e.getBoundingClientRect(); if (r.width < 1 || r.height < 1) continue;
+    out[name(e)] = [...(rot ? [r.top, innerWidth - r.right, r.height, r.width] : [r.left, r.top, r.width, r.height]).map(v => +v.toFixed(1)), parseFloat(getComputedStyle(e).fontSize)];
+  }
+  return out;
+}
 /* what Netlify's badge covers: controls, with the 5 px around it that take the taps, and words */
 function covered() {
   const l = innerWidth - 213, t = innerHeight - 63, out = controls().filter(({r}) => r.right > l + .5 && r.bottom > t + .5).map(({e}) => e.id || e.textContent.trim().slice(0, 20) || e.className);
@@ -101,7 +112,7 @@ function serveForever() {
       if (mode === 'new' || mode === 'sounds') t = t.replace(/web-[0-9a-f]{10}/g, 'web-0000000000');
       if (mode === 'sounds') t = t.replace(/SOUNDS_VERSION = "\w+"/, 'SOUNDS_VERSION = "otros"');
       if (rel === 'index.html') t = t.replace('<head>', () => '<head>\n' + PRELUDE);
-      if (u.searchParams.has('coarse')) t = t.replace(/@media\s*\(pointer:\s*coarse\)/g, '@media all');
+      if (u.searchParams.has('coarse')) t = t.replace(/@media\s*\(pointer:\s*coarse\)/g, '@media all').replace(/<style media="[^"]*">/g, m => m.replace('(pointer:coarse)', '(min-width:0)'));
       body = Buffer.from(t);
     }
     if (mode === 'new' && rel === 'js/app.js') body = Buffer.concat([body, Buffer.from('\nwindow.__new = 1;')]);
@@ -320,6 +331,78 @@ async function main() {
       size(740, 360);
       eq(bad, [], 'hidden for');
     });
+    test('a phone held upright opens the game on its side: the opening, the letter, the title and the menu, each with its buttons at hand', () => {
+      const press = sel => { const p = js(`const e = document.querySelector('${sel}'), r = e.getBoundingClientRect(), x = r.x + r.width / 2, y = r.y + r.height / 2, t = document.elementFromPoint(x, y); return [x, y, !!t && (t === e || e.contains(t)), r.height > r.width]`); eq(p.slice(2), [true, true], sel + ' [it is on top, it is drawn on its side]'); tap(p[0], p[1]) };
+      for (const [w, h] of [[390, 844], [375, 553], [440, 956]]) {
+        wipe(); size(w, h); ab('open', HOME + '?still&coarse&carta');
+        eq(js(`const at = (e, p) => getComputedStyle(e, p).transform; await waitFor(() => window.claude && document.body.classList.contains('rot'), 30000); const i = document.querySelector('#intro .iwrap'), l = $('load') || document.body.appendChild(Object.assign(document.createElement('div'), {id: 'load', textContent: 'x'})), s = $('stage'), was = s.getAttribute('style'), box = e => { const r = e.getBoundingClientRect(); return [r.x, r.y, r.width, r.height].map(Math.round) }, turned = e => at(e).startsWith('matrix(0, 1, -1, 0');
+          s.removeAttribute('style'); const o = [i ? turned(i) : 'no intro', turned(l), box(l), turned(s), box(s)]; s.setAttribute('style', was); l.remove(); return o`), [true, true, [0, 0, w, h], true, [0, 0, w, h]], `${w}x${h} [the opening is turned; the word of the loading, and it fills the screen; the stage before the game takes it, and it fills the screen]`);
+        js(`if (window.__introSkip) __introSkip(); await waitFor(() => $('mNews').classList.contains('on') && $('newsImg').complete); await sleep(700); return 1`);
+        press('#newsOk'); js(`await waitFor(() => !$('mNews').classList.contains('on')); return 1`);
+        press('#hName'); press('#hGuest'); js(`await waitFor(() => screen() === 'mMenu'); return 1`);
+        press('#mPlay'); js(`await waitFor(() => screen() === 'mStart'); return 1`); eq(js(`return __errs`), [], 'errors');
+      }
+      wipe(); size(740, 360);
+    });
+    /* each screen in the two ways of holding the phone: it stays open, and only the size of the window changes */
+    const ana = {name: 'Ana', made: '2026-12-20', look: {}, st: {rounds: 4, holes: 36, strokes: 160, toPar: 16, res: [1, 5, 14, 12, 3, 1], hio: 0, fw: [14, 28], gir: [12, 36], putts: [66, 36], drive: 231, longPutt: 7.4, chipIn: 1, best: {9: {tp: 2, t: 38, d: '2026-12-23'}}},
+      hist: [{d: '2026-12-23', n: 9, t: 38, tp: 2, df: 'mix', tee: 'n', adj: .3}], logros: {vuelta: '2026-12-20', h19q: '2026-12-26', h19: '2026-12-27'}, oro: 'gua', caja: true, retos: {}, pal: []};
+    const ALL = [[844, 390], [667, 375], [553, 375], [932, 430], [1180, 820]];
+    const both = f => {
+      const bad = [], look = (what, go, sizes = [[844, 390]]) => {
+        js(`${go}; await sleep(350); return 1`);
+        for (const [w, h] of sizes) {
+          size(w, h); const a = js(`await sleep(300); return [document.body.classList.contains('rot'), shape()]`); size(h, w); const b = js(`await sleep(300); return [document.body.classList.contains('rot'), shape()]`);
+          if (a[0] || !b[0]) bad.push(`${what} ${w}x${h}: turned on its side ${a[0]}, upright ${b[0]}`);
+          const keys = [...new Set([...Object.keys(a[1]), ...Object.keys(b[1])])], off = keys.filter(k => !a[1][k] || !b[1][k] || a[1][k].some((v, i) => Math.abs(v - b[1][k][i]) > 1.01));
+          if (keys.length < 5) bad.push(`${what} ${w}x${h}: only ${keys.length} things are seen`);
+          if (off.length) bad.push(`${what} ${w}x${h}: ${off.length} of ${keys.length}, as ${off[0]} ${JSON.stringify(a[1][off[0]])} -> ${JSON.stringify(b[1][off[0]])}`);
+        }
+        size(844, 390);
+      };
+      open('?still&coarse'); wipe(); js(`localStorage.setItem('hoyo19-cuenta', ${JSON.stringify(JSON.stringify({v: 1, act: 'u1', users: {u1: ana}, prefs: {}, su: null}))}); return 1`); size(844, 390); open('?still&coarse&carta');
+      f(look); eq(js(`return __errs`), [], 'errors'); wipe(); size(740, 360); eq(bad, [], 'not the same');
+    };
+    const back = `document.querySelector('.modal.on .back').click(); await waitFor(() => screen() === 'mMenu')`, pastNews = `if (window.__introSkip) __introSkip(); await waitFor(() => $('mNews').classList.contains('on')); $('newsOk').click(); await toMenu()`;
+    test('held upright, every menu is the one it is on its side, turned a quarter', () => both(look => {
+      look('the letter', `if (window.__introSkip) __introSkip(); await waitFor(() => $('mNews').classList.contains('on') && $('newsImg').complete); await sleep(600)`, ALL);
+      look('the title', `$('newsOk').click(); await waitFor(() => screen() === 'mHome')`, ALL);
+      look('the menu', `await toMenu()`, ALL);
+      look('a new round', `$('mPlay').click(); await waitFor(() => screen() === 'mStart'); $('addP').click(); await sleep(60); $('addP').click()`, ALL.filter(v => v[0] > 600));
+      look('its rules', `document.querySelector('#mStart .rules').open = true`);
+      /* the smallest iPhone in Safari, between its bars, has its own (turned.css): there every choice is read whole and in one line */
+      size(375, 553); eq(js(`await sleep(300); return [...document.querySelectorAll('#mStart .seg button')].filter(e => { if (!e.getClientRects().length) return false; const g = document.createRange(); g.selectNodeContents(e); const a = g.getBoundingClientRect(), b = e.getBoundingClientRect(); return g.getClientRects().length > 1 || a.left < b.left - 1 || a.top < b.top - 1 || a.right > b.right + 1 || a.bottom > b.bottom + 1 }).map(e => e.textContent)`), [], 'choices of a new round that are not read whole'); size(844, 390);
+      look('the challenge', `${back}; $('tReto').click(); await waitFor(() => screen() === 'mReto')`);
+      look('the wardrobe', `${back}; $('mRopaB').click(); await waitFor(() => screen() === 'mRopa')`, ALL);
+      look('the settings', `${back}; $('mSetB').click(); await waitFor(() => screen() === 'mSet')`, ALL);
+      look('moving the buttons', `$('layB').click(); await waitFor(() => document.body.classList.contains('lay'))`);
+      look('how to play', `$('layOk').click(); await waitFor(() => screen() === 'mSet'); $('setX').click(); await waitFor(() => screen() === 'mMenu'); $('mHowB').click(); await waitFor(() => screen() === 'mHow')`);
+      look('how to install it', `${back}; $('mInsB').click(); await waitFor(() => screen() === 'mIns')`);
+    }));
+    test('held upright, the statistics and the prize are the ones on its side, turned a quarter', () => both(look => {
+      look('the statistics', `${pastNews}; $('mStat').click(); await waitFor(() => screen() === 'mStats')`, ALL);
+      look('the end of the statistics', `$('statBox').scrollTop = 1e6`);
+      look('the prize, closed', `document.querySelector('[data-h19=gift]').click(); await waitFor(() => screen() === 'mGift' && !$('gHint').hidden); await sleep(400)`);
+      look('the prize, open', `for (let i = 0; i < 6; i++) { $('mGift').dispatchEvent(new PointerEvent('pointerdown', {bubbles: true})); await sleep(60) } await waitFor(() => !$('gBox').hidden); await sleep(700)`, ALL);
+      eq(js(`const r = $('gBox').getBoundingClientRect(); return [document.body.classList.contains('rot'), r.left > innerWidth * .5]`), [false, true], '[on its side, the words are beside the prize]');
+    }));
+    test('held upright, the round and the practice are the ones on its side, turned a quarter', () => both(look => {
+      look('the practice', `${pastNews}; $('mPrac').click(); await waitFor(() => snap() && snap().practice && snap().phase === 'aim' && !screen(), 40000); await sleep(1500)`);
+      look('the places to practise', `$('bCard').click(); await waitFor(() => screen() === 'mZone')`, ALL);
+      look('a round', `$('zMenu').click(); await waitFor(() => screen() === 'mMenu'); $('mPlay').click(); await waitFor(() => screen() === 'mStart'); $('go').click(); await waitFor(() => snap() && snap().phase === 'aim' && !screen(), 40000); await sleep(1500)`, ALL);
+      look('the card', `$('bCard').click(); await waitFor(() => screen() === 'mCard'); await sleep(1300)`, ALL);
+      look('the rangefinder', `$('cClose').click(); await waitFor(() => !screen()); await sleep(500); $('bVisor').click(); await sleep(900)`);
+      look('the green', `$('bVisor').click(); await sleep(900); $('bGreen').click(); await sleep(1500)`);
+    }));
+    test('held upright, the cart and the end of a hole are the ones on its side, turned a quarter', () => both(look => {
+      /* the round as it was saved after some change, found by the game when it opens */
+      const saved = (change, ready) => { js(`const s = snap(); ${change}; claude.hot.snapshot(null); localStorage.setItem('hoyo19-app-ronda', JSON.stringify({v: version(), s})); return 1`); ab('open', HOME + '?still&coarse'); js(`await waitFor(() => window.__errs && document.body && !$('load') && ${ready}, 60000); if (window.__introSkip) __introSkip(); await waitFor(() => !$('intro')); return 1`) };
+      js(`${pastNews}; $('mPlay').click(); await waitFor(() => screen() === 'mStart'); $('go').click(); await waitFor(() => snap() && snap().phase === 'aim' && !screen(), 40000); return 1`);
+      saved(`const c = s.ct; Object.assign(s.players[0], {x: c.x + Math.cos(c.a) * 40, y: c.y + Math.sin(c.a) * 40, k: 1}); s.phase = 'wait'`, `!$('cartw').hidden`); look('the cart', `await sleep(900)`, ALL);
+      const END = `s.honor = s.players.map((p, i) => i); s.hi = n - 1; s.players.forEach(p => { p.scores = Array(n).fill(4); p.done = true })`;
+      saved(`const n = 1; s.phase = 'hole'; ${END}`, `screen() === 'mEnd'`); look('the end of the hole', `await sleep(300)`);
+      saved(`const n = s.n; s.phase = 'final'; ${END}`, `screen() === 'mEnd'`); look('the end of the round', `await sleep(300)`, ALL);
+    }));
     /* a stand-in of the same size and place: the badge is 190x40 with 18 px to the edges, and takes the taps 5 px around it.
        Only with BADGE=1: the version with these screens is not served from Netlify, and other hosts have no badge */
     if (process.env.BADGE) for (const [w, h, q] of [[914, 411, '&coarse'], [844, 331, '&coarse'], [740, 360, '&coarse'], [667, 331, '&coarse'], [390, 844, '&coarse'], [1366, 768, '']]) {

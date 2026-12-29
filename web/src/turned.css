@@ -1,0 +1,14 @@
+/* A phone held upright: after the rules of the game, turned by build_web.py. The width of the stage is the height of the screen */
+:root{--tw:1vh}
+@supports (height:1dvh){:root{--tw:1dvh}}
+/* the stage until the game takes it (fit), and what is outside it: the word of the loading and the opening animation */
+#stage,#load{inset:0 auto auto 0;width:calc(100*var(--tw));height:100vw;transform-origin:0 0;transform:translateX(100vw) rotate(90deg)}
+#intro .iwrap{transform:rotate(90deg)}
+/* what is stuck to the bottom of a card, where the engine puts it wrong (web.js) */
+#go,#mEnd .acts{bottom:var(--stick,0px)}
+/* the smallest iPhone in Safari itself, with its bars: 553 px for the width of the stage. Who plays takes less of it, and the choices more */
+@media (max-height:600px){
+ #mStart .card{grid-template-columns:212px minmax(0,1fr);column-gap:14px}
+ #mStart .rules[open] .lsrb{left:246px}
+ #mStart .seg button{flex:auto}
+}

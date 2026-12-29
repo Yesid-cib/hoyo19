@@ -3,6 +3,7 @@
 Run: python3 -I web/tools/test_build_web.py
 """
 import hashlib
+import importlib.util
 import json
 import re
 import shutil
@@ -23,6 +24,9 @@ REMOTE = ('fonts.googleapis.com', 'fonts.gstatic.com', 'cdnjs')
 GAME = re.compile(r'<script>\n\{\n.*?\n</script>', re.S)
 
 src_before = out = sw = None
+spec = importlib.util.spec_from_file_location('build_web', BUILD)
+bw = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(bw)
 
 
 def build(root=ROOT):
@@ -46,8 +50,11 @@ class Page(unittest.TestCase):
         self.assertEqual(hashlib.sha256(SRC.read_bytes()).hexdigest(), src_before)
 
     def test_the_game_is_the_same(self):
-        self.assertEqual(GAME.findall(out), GAME.findall(SRC.read_text(encoding='utf8')))
-        self.assertEqual(len(GAME.findall(out)), 1)
+        """But for one condition: which phones held upright see it turned."""
+        was, now = GAME.findall(SRC.read_text(encoding='utf8')), GAME.findall(out)
+        self.assertEqual((len(was), len(now)), (1, 1))
+        self.assertEqual((was[0].count(bw.UPRIGHT[0]), now[0].count(bw.UPRIGHT[1])), (1, 1))
+        self.assertEqual(now[0], was[0].replace(*bw.UPRIGHT))
 
     def test_nothing_from_other_hosts(self):
         for f in SITE.rglob('*'):
@@ -84,6 +91,60 @@ class Page(unittest.TestCase):
         for f in SITE.rglob('*'):
             if f.is_file() and f.suffix in ('.html', '.css', '.js', '.webmanifest'):
                 self.assertIsNone(re.search(r'/home/|@gmail', f.read_text(encoding='utf8')), f.name)
+
+
+class Upright(unittest.TestCase):
+    """A phone held upright sees the whole game on its side, from the moment it opens: the stage is drawn turned a quarter, with a second copy of the
+    rules in which the height of the screen is the width of the stage."""
+
+    def test_what_looks_at_the_screen_looks_at_its_other_side(self):
+        for a, b in (('@media (orientation:landscape) and (max-height:500px){#a{color:red}}', '@media (orientation:portrait) and (max-width:500px){#a{color:red}}'),
+                     ('@media(max-width:600px),(min-height:501px){#a{top:0}}', '@media(max-height:600px),(min-width:501px){#a{top:0}}'),
+                     ('@media (max-aspect-ratio:1/1){#a{top:0}}', '@media (min-aspect-ratio:1/1){#a{top:0}}'),
+                     ('@media(pointer:coarse){#a{top:0}}', '@media(pointer:coarse){#a{top:0}}'),
+                     ('#a{max-height:calc(100svh - 24px)}', '#a{max-height:calc(100vw - 24px)}'),
+                     ('#a{max-height:40vh}', '#a{max-height:40vw}'),
+                     ('#a{font-size:clamp(28px,5.2vw,46px)}', '#a{font-size:clamp(28px,calc(5.2*var(--tw)),46px)}'),
+                     ('#a{width:88vmin;height:50%;max-width:9px}', '#a{width:88vmin;height:50%;max-width:9px}'),
+                     ('#a{left:env(safe-area-inset-left,0px);right:env(safe-area-inset-right)}', '#a{left:env(safe-area-inset-top,0px);right:env(safe-area-inset-bottom)}'),
+                     ('#a{top:env(safe-area-inset-top);bottom:env(safe-area-inset-bottom,0px)}', '#a{top:env(safe-area-inset-right);bottom:env(safe-area-inset-left,0px)}'),
+                     ('@supports not (height:100svh){#a{height:100vh}}', '@supports not (height:100svh){#a{height:100vw}}')):
+            self.assertEqual(bw.turned(a), b)
+
+    def test_between_the_bars_of_safari_it_is_a_small_phone(self):
+        """There the screen is 550 to 740 px tall: the stage is no wider than on the smallest phones, whatever its height, and takes their layout."""
+        small, smaller = '@media (orientation:landscape) and (max-height:380px)', ' and (max-width:700px)'
+        self.assertEqual(bw.turned(small + '{#a{top:0}}'), '@media (orientation:portrait) and (max-width:380px),(orientation:portrait) and (max-height:760px){#a{top:0}}')
+        self.assertEqual(bw.turned(small + smaller + '{#a{top:0}}'), '@media (orientation:portrait) and (max-height:700px){#a{top:0}}')
+        src = SRC.read_text(encoding='utf8')
+        self.assertEqual([src.count(small), src.count(small + smaller)], [2, 1], 'the layouts of the small phones in the game')
+
+    def test_the_rules_made_for_the_turned_stage_stay(self):
+        r = 'body.rot #a{left:env(safe-area-inset-top);max-height:var(--sh,100svh)}'
+        self.assertEqual(bw.turned(r), r)
+        self.assertEqual(bw.turned('body:not(.rot) #a{width:9vh}'), 'body:not(.rot) #a{width:9vw}')
+
+    def test_no_rule_is_lost(self):
+        css = ''.join(re.findall(r'<style[^>]*>\n(.*?)</style>', out, re.S)[:2])
+        flat = re.sub(r'/\*.*?\*/', '', css, flags=re.S)
+        t = bw.turned(css)
+        self.assertEqual((t.count('{'), t.count('}'), t.count(';')), (flat.count('{'), flat.count('}'), flat.count(';')))
+        self.assertGreater(flat.count('{'), 500)
+        self.assertEqual(re.findall(r'[\d.]+s?vh\b', re.sub(r'body\.rot[^}]*\}|@supports[^{]*\{', '', t)), [], 'heights of the screen left in the turned copy')
+
+    def test_one_sheet_or_the_other(self):
+        media = re.findall(r'<style( media="[^"]*")?>', out)
+        self.assertEqual(media, [' media="not all and (orientation:portrait) and (pointer:coarse)"'] * 2 + [' media="(orientation:portrait) and (pointer:coarse)"'])
+        first, second, third = re.findall(r'<style[^>]*>\n(.*?)</style>', out, re.S)
+        src = SRC.read_text(encoding='utf8')
+        self.assertEqual(first, src[src.index('<style>\n') + 8:src.index('</style>\n</head>')], 'on its side and on a computer the rules are those of the game')
+        self.assertIn(bw.turned(first), third)
+        self.assertIn(bw.turned(second), third)
+
+    def test_what_is_outside_the_stage_turns_too(self):
+        third = re.findall(r'<style[^>]*>\n(.*?)</style>', out, re.S)[2]
+        for what in ('#stage,#load', '#intro .iwrap'):  # the stage, until the game takes it
+            self.assertRegex(third, re.escape(what) + r'\{[^}]*rotate\(90deg\)')
 
 
 class Install(unittest.TestCase):

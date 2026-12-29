@@ -4,6 +4,9 @@ It is the same index.html, with Three.js, the fonts and the sounds beside it (as
 needs to install it from the browser, and a service worker that keeps it for playing without internet. Every address is relative, so that
 it works at the root of a site and in a folder of one.
 
+The app is always on its side, and an iPhone cannot be told to do that. So on a phone held upright the whole game is drawn turned a quarter from
+the moment it opens, as the game does by itself during a round.
+
 Run: python3 -I web/build_web.py
 """
 import hashlib
@@ -24,6 +27,14 @@ ADDRESS = 'https://yesid-cib.github.io/hoyo19/'  # where it is published: only t
 TITLE = '<title>19 Banderas: golf en 3D</title>\n'
 # the privacy policy inside the game speaks of the host of the first web version
 HOST = ('se sirve desde Netlify, que puede registrar datos', 'se sirve desde GitHub Pages, que registra datos')
+# the one change to the game's code: which phones held upright see its stage turned. During a round; here, always
+UPRIGHT = ("const r=TOUCH&&innerHeight>innerWidth&&!!S&&(S.phase!=='start'||LAY.on),", 'const r=TOUCH&&innerHeight>innerWidth,')
+HELD = '(orientation:portrait) and (pointer:coarse)'  # the same, for the rules
+SIDES = {'left': 'top', 'top': 'right', 'right': 'bottom', 'bottom': 'left'}  # where on the screen each side of the turned stage falls
+OTHER = {'width': 'height', 'height': 'width', 'landscape': 'portrait', 'portrait': 'landscape', 'min-aspect-ratio:1/1': 'max-aspect-ratio:1/1', 'max-aspect-ratio:1/1': 'min-aspect-ratio:1/1'}
+# the layout of the smallest phones. Safari's bars leave a phone held upright as little to the width of the stage, though not to its height, so there it is that one too
+SMALL = '(orientation:portrait) and (max-width:380px)'
+SMALLER = SMALL + ' and (max-height:700px)'
 SEARCH = re.compile(r'<meta name="claude:search" content="[^"]*">\n')
 ABOUT = 'Golf en 3D en primera persona. Agarra el palo con el dedo o el ratón, haz tu swing y emboca, solo o con hasta tres amigos.'
 HEAD = f"""<meta name="description" content="{ABOUT}">
@@ -51,6 +62,23 @@ MANIFEST = {
 }
 
 
+def turned(css):
+    """The rules for the turned stage: what they ask of the screen, they ask of its other side (--tw, a hundredth of the width of the stage, is in turned.css).
+    The ones with .rot were written for it already."""
+    out, rule = [], ''
+    for text, brace in re.findall(r'([^{}]*)([{}]?)', re.sub(r'/\*.*?\*/', '', css, flags=re.S)):
+        if brace == '{':
+            rule = text
+            if '@media' in text:
+                text = re.sub(r'\b(m(?:in|ax)-aspect-ratio:1/1|width|height|landscape|portrait)\b', lambda m: OTHER[m[1]], text)
+                text = text.replace(SMALLER, '(orientation:portrait) and (max-height:700px)').replace(SMALL, SMALL + ',(orientation:portrait) and (max-height:760px)')
+        elif not re.search(r'(?<!:not\()\.rot\b', rule):
+            text = re.sub(r'([\d.]+)(vw|s?vh)\b', lambda m: f'calc({m[1]}*var(--tw))' if m[2] == 'vw' else m[1] + 'vw', text)
+            text = re.sub(r'(?<=safe-area-inset-)(left|right|top|bottom)\b', lambda m: SIDES[m[1]], text)
+        out.append(text + brace)
+    return ''.join(out)
+
+
 def page(s):
     """The game's page for a browser. VERSION stands for the version, which is only known when everything else is ready; its scripts carry it in
     their address, so that a new page never runs with the ones kept from the version before."""
@@ -64,7 +92,10 @@ def page(s):
     s = app.rep(s, *HOST)
     s = app.rep(s, app.PRECONNECT, '')
     s = app.rep(s, f'<link href="{urls[0]}" rel="stylesheet">', '<link href="fonts/fonts.css?v=VERSION" rel="stylesheet">')
-    s = app.rep(s, '</style>\n</head>', '</style>\n<style>\n' + (SRC / 'web.css').read_text(encoding='utf8') + '</style>\n</head>')
+    s = app.rep(s, *UPRIGHT)
+    game, own = s[s.index('<style>\n') + 8:s.index('</style>\n</head>')], (SRC / 'web.css').read_text(encoding='utf8')
+    held = turned(game) + turned(own) + (SRC / 'turned.css').read_text(encoding='utf8')
+    s = app.rep(s, f'<style>\n{game}</style>\n', ''.join(f'<style media="{when}">\n{css}</style>\n' for when, css in (('not all and ' + HELD, game), ('not all and ' + HELD, own), (HELD, held))))
     s = app.rep(s, app.THREE_TAG, '<script src="js/three.min.js?v=VERSION"></script>\n<script src="js/app.js?v=VERSION" data-v="VERSION"></script>\n<script src="js/web.js?v=VERSION"></script>')
     return s, urls[0]
 

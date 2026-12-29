@@ -45,3 +45,39 @@ body.nfb.rot #mCard .nbw{left:calc(50% - var(--nfh)/2)}
 @supports not (height:100svh){
  .card,#mHome .hcard,#mMenu .card,#mStart .card,#retoBox,#mSet .card,#mZone .card,#mIns .card{max-height:calc(100vh - 24px)}
 }
+/* ---------- an iPhone ---------- */
+/* What an iPhone covers: the notch or the island, 47 to 62 px at each side of a phone on its side, and the bar at the bottom. The dialogs stay clear of them. When the stage is
+   turned a quarter (.rot) its left is the top of the phone */
+.modal{--mt:env(safe-area-inset-top,0px);--mr:env(safe-area-inset-right,0px);--mb:env(safe-area-inset-bottom,0px);--ml:env(safe-area-inset-left,0px);
+ padding:max(16px,var(--mt)) max(16px,var(--mr)) max(16px,var(--mb)) max(16px,var(--ml))}
+body.rot .modal{--mt:env(safe-area-inset-right,0px);--mr:env(safe-area-inset-bottom,0px);--mb:env(safe-area-inset-left,0px);--ml:env(safe-area-inset-top,0px)}
+.card{max-height:calc(var(--sh,100svh) - max(16px,var(--mt)) - max(16px,var(--mb)))}
+#ropaTip{left:max(14px,var(--ml))}
+/* the card is in the middle, but its tabs come out of its right side (346 = a page of 322 and a tab of 24): it goes to the left what they need */
+#mCard .nbw{left:calc(50% - max(0px,346px*var(--nk) - 50% + var(--mr)))}
+@media (orientation:landscape) and (max-height:500px){
+ #mMenu,#mStart,#mReto,#mSet,#mZone,#mIns{padding-left:max(12px,var(--ml));padding-right:max(12px,var(--mr))}
+}
+/* until 18.3 its buttons have 1em at each side: a sign alone in a small one was not in its middle, and a long word went out */
+.x,.back{padding:0}.seg button{padding:0 3px}
+/* the letter with the news. Safari makes the column of the poster as wide as the picture itself, 640 px, and not as its height allows: on a small phone that left no letter and
+   no button to close it. So its width is given */
+#newsBox:not(.solo){grid-template-columns:min(400px,(var(--sh,100svh) - 24px)*2/3) minmax(0,1fr)}
+#newsPic{width:100%;aspect-ratio:auto}
+/* the height of most iPhones, 390 to 402 px, is between the ones these two were fitted for: a few pixels were left out at the bottom, and with them part of a button */
+@media (orientation:landscape) and (min-height:381px) and (max-height:410px){
+ #mStart .seg button{height:32px}#mStart .rules[open] .lsrb{gap:4px}
+ #mSet .seg{margin-bottom:5px}#mSet .seg button{height:32px}
+}
+/* in Safari itself, with its bars, an iPhone on its side leaves 325 to 340 px of height: less than any phone these were fitted for */
+@media (orientation:landscape) and (max-height:350px){
+ #mMenu #mPlay{min-height:0}
+ #mStart #modR{margin-bottom:4px}#mStart .lsB{gap:4px}#mStart .pl{margin-bottom:3px}#mStart .pl input,#mStart .pme,#mStart .pl .x,#mStart .hat{height:34px}#mStart .pme{line-height:34px}
+ #mStart .rules[open] .lsrb{gap:3px}#mStart .lsrb .seg button{height:26px}#mStart .lsrb .note{margin:0;font-size:11px;line-height:1.2}
+ #mSet .card{padding:10px 20px}#mSet .mhead{margin-bottom:4px}#mSet .mhead .back{width:34px;height:34px}#mSet .seg{margin-bottom:3px}
+ #mZone .card{padding:8px 20px 4px}#mZone .zhead{margin-bottom:5px}#mZone .zl svg{height:32px}
+ #mZone .zl button{padding:4px 12px 6px}#mZone .zl button[aria-pressed=true]{padding:3px 11px 5px}
+ /* the panel of the practice came down to the arrows */
+ body.sm .info{padding:5px 12px}#tClub,#pl{margin-top:2px}#tre{margin-top:3px}.trs{padding:2px}.trs button{height:26px}.trb{margin:4px 0 1px}
+}
+@media (orientation:landscape) and (max-height:350px) and (max-width:700px){#mStart .rules[open] .lsrb{gap:2px}#mStart .lsrb .seg button{height:25px}#mStart .lsrb .note{font-size:10.5px}}

@@ -91,6 +91,8 @@ Apple lo explica en [su guía del iPhone](https://support.apple.com/es-lamr/guid
 
 Ten en cuenta:
 
+- **El juego sale siempre en horizontal**, desde que se abre, también si sujetas el iPhone de pie: ponlo tumbado. Da igual que tengas bloqueado el giro de la pantalla.
+- **Si queda una franja vacía abajo**, pon el iPhone de pie un momento y vuelve a tumbarlo. Es [un fallo de iOS 27](https://bugs.webkit.org/show_bug.cgi?id=336512) al abrir una app web con el teléfono ya tumbado.
 - **La app instalada no comparte los datos con Safari.** Por eso la cuenta se crea dentro. Si ya tenías una en Safari, pásala con «Exportar» e «Importar», en «Mis estadísticas».
 - **Si juegas en Safari sin instalar**, iOS borra los datos de una web tras siete días de uso de Safari sin entrar en ella.
 - **El iPhone no vibra** al golpear: Safari no lo permite.
