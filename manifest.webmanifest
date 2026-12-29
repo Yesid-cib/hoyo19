@@ -1,0 +1,35 @@
+{
+ "name": "19 Banderas",
+ "short_name": "19 Banderas",
+ "description": "Golf en 3D en primera persona. Agarra el palo con el dedo o el ratón, haz tu swing y emboca, solo o con hasta tres amigos.",
+ "lang": "es",
+ "id": "./",
+ "start_url": "./",
+ "scope": "./",
+ "display": "fullscreen",
+ "orientation": "landscape",
+ "background_color": "#2F7A3B",
+ "theme_color": "#2F7A3B",
+ "categories": [
+  "games",
+  "sports"
+ ],
+ "icons": [
+  {
+   "src": "icons/icon-192.png",
+   "sizes": "192x192",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/icon-512.png",
+   "sizes": "512x512",
+   "type": "image/png"
+  },
+  {
+   "src": "icons/maskable-512.png",
+   "sizes": "512x512",
+   "type": "image/png",
+   "purpose": "maskable"
+  }
+ ]
+}
