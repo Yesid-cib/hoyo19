@@ -1,6 +1,6 @@
 /* 19 Banderas web: the service worker, which keeps the game in the device. build_web.py fills in the four constants.
    The page comes from the network, so that a new version arrives by itself, and from here when the network does not answer or answers badly.
-   Its scripts and fonts come from here, unless the page is of another version (?v=). A sound is kept the first time it is heard; the installed game asks for all of them. */
+   Its scripts and fonts come from here, unless the page is of another version (?v=); its pictures, as the page, from the network first. A sound is kept the first time it is heard; the installed game asks for all of them. */
 'use strict';
 const VERSION = null;
 const CORE = null;
@@ -46,7 +46,8 @@ self.addEventListener('fetch', e => {
   const name = q.url.slice(home.length).split(/[?#]/)[0];
   if (q.mode === 'navigate') {
     if (name === '' || name === 'index.html') e.respondWith(soon(q, 4000).catch(async () => await kept(GAME, './') || fetch(q)));
-  } else if (SOUNDS.includes(name.replace('audio/', ''))) e.respondWith(sound(e, name));
+  } else if (name.startsWith('img/')) e.respondWith(soon(q, 4000).catch(async () => await kept(GAME, name) || fetch(q)));
+  else if (SOUNDS.includes(name.replace('audio/', ''))) e.respondWith(sound(e, name));
   else if (CORE.includes(name)) e.respondWith(script(q, name));
 });
 

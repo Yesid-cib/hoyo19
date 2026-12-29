@@ -70,6 +70,16 @@ class Page(unittest.TestCase):
     def test_licences_travel_with_the_fonts_and_three(self):
         self.assertEqual((SITE / 'licencias.txt').read_bytes(), (ROOT / 'android' / 'www-src' / 'licencias.txt').read_bytes())
 
+    def test_it_says_who_serves_it(self):
+        """The privacy policy inside the game names the host that sees the visits: the one it is published in."""
+        host = re.search(r'<meta property="og:url" content="https://([^/"]+)', out).group(1)
+        self.assertEqual(host, 'yesid-cib.github.io')
+        self.assertIn('La versión web se sirve desde GitHub Pages, que registra datos técnicos de la visita, como la dirección IP.', out)
+        self.assertNotIn('Netlify', GAME.sub('', out.split('</head>')[1]))
+
+    def test_github_publishes_it_as_it_is(self):
+        self.assertTrue((SITE / '.nojekyll').is_file())
+
     def test_no_private_paths(self):
         for f in SITE.rglob('*'):
             if f.is_file() and f.suffix in ('.html', '.css', '.js', '.webmanifest'):
@@ -114,7 +124,9 @@ class Name(unittest.TestCase):
         old = re.compile(r'''H(?:oyo|OYO)[\s\u00a0\u202f]?19|hoyo[\s\u00a0\u202f]19|(?<=[>'"])H19(?=[<'"])''')
         for f in SITE.rglob('*'):
             if f.is_file() and f.suffix in ('.html', '.css', '.js', '.webmanifest', '.txt'):
-                self.assertEqual(old.findall(f.read_text(encoding='utf8')), [], f.name)
+                # the extra hole and its achievement are called so because the user asked for it; as the name of the game it is still caught
+                text = re.sub(r"\bel hoyo 19\b|«HOYO 19»|'HOYO 19'|'Hoyo 19: '", '', f.read_text(encoding='utf8'), flags=re.I)
+                self.assertEqual(old.findall(text), [], f.name)
 
     def test_page_title(self):
         self.assertEqual(re.findall(r'<title>([^<]*)</title>', out), ['19 Banderas: golf en 3D'])
@@ -132,6 +144,14 @@ class Offline(unittest.TestCase):
         latin = set(re.findall(r'/\* latin \*/\s*@font-face \{[^}]*?url\(([^)]+)\)', css))
         self.assertTrue(latin)
         self.assertEqual({f for f in core if f.endswith('.woff2')}, {'fonts/' + f for f in latin})
+
+    def test_the_pictures_of_the_game_come_too(self):
+        """The poster of the letter with the news, also without internet."""
+        named = set(re.findall(r"'(img/[^'?]+)'", GAME.findall(out)[0]))
+        self.assertEqual(named, {'img/' + f.name for f in (ROOT / 'img').iterdir()})
+        for n in named:
+            self.assertEqual((SITE / n).read_bytes(), (ROOT / n).read_bytes(), n)
+            self.assertIn(n, const('CORE'))
 
     def test_the_round_and_the_worker_share_the_version(self):
         v = re.search(r'<script src="js/app\.js\?v=[^"]+" data-v="(web-[0-9a-f]{10})"></script>', out).group(1)
@@ -164,7 +184,7 @@ class Version(unittest.TestCase):
         """In a copy: nothing here writes in the project."""
         with tempfile.TemporaryDirectory() as d:
             r = Path(d)
-            for p in ('index.html', 'audio', 'web', 'android/tools', 'android/www-src', 'android/vendor'):
+            for p in ('index.html', 'audio', 'img', 'web', 'android/tools', 'android/www-src', 'android/vendor'):
                 a, b = ROOT / p, r / p
                 b.parent.mkdir(parents=True, exist_ok=True)
                 shutil.copytree(a, b, ignore=shutil.ignore_patterns('site', '__pycache__')) if a.is_dir() else shutil.copyfile(a, b)

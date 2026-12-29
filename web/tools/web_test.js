@@ -1,25 +1,29 @@
 #!/usr/bin/env node
 /* Tests for the web version in a real browser: opened from a site, kept for playing without internet, installed, updated, and with
    Netlify's badge on it. It serves web/site from a folder of a site, with a server that can go down, be paused or get a new version.
-   Run: node web/tools/web_test.js   (ONLY=<regexp> runs the tests whose name matches; NOBUILD=1 takes web/site as it is, and SITE=<folder> another one) */
+   Run: node web/tools/web_test.js   (ONLY=<regexp> runs the tests whose name matches; NOBUILD=1 takes web/site as it is, and SITE=<folder> another one;
+   GPU_ARGS=<flags> draws with the graphics card; BADGE=1 adds the tests of Netlify's badge) */
 'use strict';
 const {execFileSync, spawn} = require('child_process');
-const http = require('http'), fs = require('fs'), path = require('path');
+const http = require('http'), fs = require('fs'), os = require('os'), path = require('path');
 
 const WEB = path.dirname(__dirname), SITE = process.env.SITE || path.join(WEB, 'site'), SESSION = 'hoyo19-webtest-' + process.pid;
 /* a browser as a visitor has it: no sound before a tap */
-process.env.AGENT_BROWSER_ARGS = '--mute-audio,--autoplay-policy=document-user-activation-required';
+process.env.AGENT_BROWSER_ARGS = '--mute-audio,--autoplay-policy=document-user-activation-required' + (process.env.GPU_ARGS ? ',' + process.env.GPU_ARGS : '');
 const TYPES = {'.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.woff2': 'font/woff2', '.ogg': 'audio/ogg', '.mp3': 'audio/mpeg',
-  '.m4a': 'audio/mp4', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json'};
+  '.m4a': 'audio/mp4', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json'};
 
 /* test-only, first thing in <head>: the page's errors, every <audio>, the round as the game hands it over, with ?coarse a touch screen,
-   with ?app the page opened from its own icon, and with ?still a game that draws nothing in 3D until __draw is true: without a graphics card that is what takes the time */
+   with ?app the page opened from its own icon, with ?carta the letter with the news unread, with ?iphone the browser of one, whose share sheet
+   keeps what it is given in __shared, and with ?still a game that draws nothing in 3D until __draw is true: without a graphics card that is what takes the time */
 const PRELUDE = `<script>
 (() => {
   const q = new URLSearchParams(location.search), mm = matchMedia.bind(window);
   window.__errs = [];
+  if (!q.has('carta')) try { localStorage.setItem('hoyo19-novedades', 'ropero') } catch (e) { /* no storage */ }
   addEventListener('error', e => __errs.push(String(e.message)));
   addEventListener('unhandledrejection', e => __errs.push('rejection: ' + String(e.reason && e.reason.message || e.reason)));
+  if (q.has('iphone')) for (const [k, value] of Object.entries({vendor: 'Apple Computer, Inc.', maxTouchPoints: 5, canShare: () => true, share: async d => { window.__shared = d.files }})) Object.defineProperty(navigator, k, {configurable: true, value});
   const say = (m, matches) => ({matches, media: m, onchange: null, addEventListener() {}, removeEventListener() {}, addListener() {}, removeListener() {}});
   window.matchMedia = m => q.has('coarse') && /pointer:\\s*coarse/.test(m) || q.has('app') && /display-mode: standalone/.test(m) || q.has('full') && /display-mode: fullscreen/.test(m) ? say(m, true) : mm(m);
   window.__loads = 0; const load = HTMLMediaElement.prototype.load; HTMLMediaElement.prototype.load = function () { __loads++; return load.call(this) };
@@ -158,6 +162,35 @@ async function main() {
         const got = [], c = HTMLAnchorElement.prototype.click; HTMLAnchorElement.prototype.click = function () { got.push(this.download) };
         $('mStat').click(); await sleep(200); const label = $('stExp').textContent; $('stExp').click(); HTMLAnchorElement.prototype.click = c; return [label, got]`), ['Exportar', ['19banderas-ana.json']], '[button, file]');
     });
+    test('an account taken out goes in again on a clean browser, with its name, its clothes and its statistics', () => {
+      const was = {name: 'Ana María', made: '2026-12-20', look: {cam: 5, bus: 3, pan: 3, cin: 2, zap: 2, cab: 6, gaf: 1, piel: 3, gua: 1, car: 6, tal: 6, tap: 2, sin: ['vieja-escuela.ogg']},
+        st: {rounds: 4, holes: 36, strokes: 160, toPar: 16, res: [1, 5, 14, 12, 3, 1], hio: 0, fw: [14, 28], gir: [12, 36], putts: [66, 36], drive: 231, longPutt: 7.4, chipIn: 1, best: {9: {tp: 2, t: 38, d: '2026-12-23'}}},
+        hist: [{d: '2026-12-23', n: 9, t: 38, tp: 2, df: 'mix', tee: 'n', adj: .3}], logros: {vuelta: '2026-12-20', birdie: '2026-12-21'}, retos: {'2026-12-22': {n: 2, best: 3, ok: true, par: 4, goal: -1}}, pal: [[7, 2], [3, 0]]};
+      const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'webtest-')), users = `Object.values((JSON.parse(localStorage.getItem('hoyo19-cuenta')) || {users: {}}).users)`;
+      try {
+        /* a download, and the share sheet of an iPhone */
+        for (const q of ['', '&iphone']) {
+          open('?still'); wipe(); js(`localStorage.setItem('hoyo19-cuenta', ${JSON.stringify(JSON.stringify({v: 1, act: 'u1', users: {u1: was}, prefs: {}, su: null}))}); return 1`); open('?still' + q);
+          const [name, text] = js(`await toMenu(); $('mStat').click(); await waitFor(() => screen() === 'mStats'); let blob, name; const U = URL.createObjectURL, c = HTMLAnchorElement.prototype.click;
+            URL.createObjectURL = b => { if (/json/.test(b.type)) blob = b; return U.call(URL, b) }; HTMLAnchorElement.prototype.click = function () { name = this.download }; $('stExp').click(); await sleep(200); URL.createObjectURL = U; HTMLAnchorElement.prototype.click = c;
+            if (${!!q}) { blob = (window.__shared || [])[0]; name = blob && blob.name } return [name || '', blob ? await blob.text() : '']`);
+          yes(/^19banderas-ana[a-z-]*\.json$/.test(name), `no file comes out${q}: «${name}»`);
+          const {user} = JSON.parse(text); eq([user.name, user.look, user.st], [was.name, was.look, was.st], 'what comes out' + q); fs.writeFileSync(path.join(dir, name), text);
+          wipe(); open('?still' + q);
+          eq(js(`await toMenu(); $('mStat').click(); await waitFor(() => screen() === 'mStats'); let n = 0; $('impF').addEventListener('click', e => { n++; e.preventDefault() }, {once: true}); $('stImp').click(); return [${users}.length, $('stImp').textContent, n]`), [0, 'Importar cuenta', 1], '[accounts before, button, it asks for the file]');
+          ab('upload', '#impF', path.join(dir, name));
+          const r = js(`await waitFor(() => ${users}.length); return [${users}, screen(), $('statBox').textContent, __errs]`);
+          eq(r[0], [user], 'what goes in' + q); eq([r[1], r[2].includes('Ana María'), r[3]], ['mStats', true, []], '[screen, its name there, errors]' + q);
+        }
+      } finally { fs.rmSync(dir, {recursive: true, force: true}) }
+    });
+    test('the first time the letter with the news opens with its poster, and without internet too once the game is kept', () => {
+      const letter = () => js(`if (window.__introSkip) __introSkip(); await waitFor(() => $('mNews').classList.contains('on')); const i = $('newsImg'); await waitFor(() => i.complete); await i.decode().catch(() => {}); const r = i.getBoundingClientRect();
+        return [i.naturalWidth > 0, r.width > 100 && r.height > 150, $('newsBox').classList.contains('solo'), __errs]`), whole = [true, true, false, []];
+      wipe(); open('?still&carta'); eq(letter(), whole, 'with internet [the poster is drawn, its size, the letter alone, errors]');
+      kept(); mode('down');
+      try { open('?still&carta'); eq(letter(), whole, 'without it') } finally { mode('ok'); wipe() }
+    });
     test('without internet the game opens, with its fonts and the music already heard', () => {
       open('?still'); kept(); open('?still'); tap(300, 40);
       js(`await waitFor(() => songs() === 1, 15000); await sleep(500); return 1`);
@@ -287,8 +320,9 @@ async function main() {
       size(740, 360);
       eq(bad, [], 'hidden for');
     });
-    /* a stand-in of the same size and place: the badge is 190x40 with 18 px to the edges, and takes the taps 5 px around it */
-    for (const [w, h, q] of [[914, 411, '&coarse'], [844, 331, '&coarse'], [740, 360, '&coarse'], [667, 331, '&coarse'], [390, 844, '&coarse'], [1366, 768, '']]) {
+    /* a stand-in of the same size and place: the badge is 190x40 with 18 px to the edges, and takes the taps 5 px around it.
+       Only with BADGE=1: the version with these screens is not served from Netlify, and other hosts have no badge */
+    if (process.env.BADGE) for (const [w, h, q] of [[914, 411, '&coarse'], [844, 331, '&coarse'], [740, 360, '&coarse'], [667, 331, '&coarse'], [390, 844, '&coarse'], [1366, 768, '']]) {
       test(`with Netlify's badge at ${w}x${h}, nothing is under it on any screen`, () => {
         const bad = [];
         const look = (what, go) => { const r = js(`${go}; await sleep(250); return covered()`); if (r.length) bad.push(`${what}: ${r}`) };

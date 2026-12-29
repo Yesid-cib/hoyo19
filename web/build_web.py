@@ -20,8 +20,10 @@ import build_www as app  # noqa: E402
 
 SITE = WEB / 'site'
 SRC = WEB / 'src'
-ADDRESS = 'https://hoyo19-uern.netlify.app/'  # where it is published: only the picture of a shared link needs it
+ADDRESS = 'https://yesid-cib.github.io/hoyo19/'  # where it is published: only the picture of a shared link needs it
 TITLE = '<title>19 Banderas: golf en 3D</title>\n'
+# the privacy policy inside the game speaks of the host of the first web version
+HOST = ('se sirve desde Netlify, que puede registrar datos', 'se sirve desde GitHub Pages, que registra datos')
 SEARCH = re.compile(r'<meta name="claude:search" content="[^"]*">\n')
 ABOUT = 'Golf en 3D en primera persona. Agarra el palo con el dedo o el ratón, haz tu swing y emboca, solo o con hasta tres amigos.'
 HEAD = f"""<meta name="description" content="{ABOUT}">
@@ -59,6 +61,7 @@ def page(s):
         app.fail('expected 1 claude:search')
     s = SEARCH.sub('', s)
     s = app.rep(s, TITLE, TITLE + HEAD)
+    s = app.rep(s, *HOST)
     s = app.rep(s, app.PRECONNECT, '')
     s = app.rep(s, f'<link href="{urls[0]}" rel="stylesheet">', '<link href="fonts/fonts.css?v=VERSION" rel="stylesheet">')
     s = app.rep(s, '</style>\n</head>', '</style>\n<style>\n' + (SRC / 'web.css').read_text(encoding='utf8') + '</style>\n</head>')
@@ -80,7 +83,8 @@ def main():
     css = (fonts / 'fonts.css').read_text(encoding='utf8')
     latin = sorted(set(re.findall(r'/\* latin \*/\s*@font-face \{[^}]*?url\(([^)]+)\)', css)))
     core = {'js/three.min.js': app.three().read_bytes(), 'js/app.js': app.APPJS.read_bytes(), 'js/web.js': (SRC / 'web.js').read_bytes(),
-            'fonts/fonts.css': css.encode(), **{'fonts/' + f: (fonts / f).read_bytes() for f in latin}}
+            'fonts/fonts.css': css.encode(), **{'fonts/' + f: (fonts / f).read_bytes() for f in latin},
+            **{'img/' + f.name: f.read_bytes() for f in sorted(app.IMG.iterdir())}}
     sounds = {f.name: f.read_bytes() for d in (app.AUDIO, WEB / 'audio') for f in sorted(d.iterdir())}
     worker = (SRC / 'sw.js').read_text(encoding='utf8')
     version = 'web-' + digest([('index.html', html.encode()), ('sw.js', worker.encode()), *core.items()])
@@ -89,6 +93,7 @@ def main():
 
     shutil.rmtree(SITE, ignore_errors=True)
     files = {'index.html': app.rep(html, 'data-v="VERSION"', f'data-v="{version}"').replace('?v=VERSION"', f'?v={version}"').encode(), 'sw.js': worker.encode(),
+             '.nojekyll': b'',  # GitHub Pages: publish the folder as it is
              'manifest.webmanifest': json.dumps(MANIFEST, ensure_ascii=False, indent=1).encode(), 'portada.jpg': (WEB / 'portada.jpg').read_bytes(), 'licencias.txt': app.LICENCES.read_bytes(),
              **core, **{'fonts/' + f.name: f.read_bytes() for f in fonts.glob('*.woff2')},
              **{'icons/' + f.name: f.read_bytes() for f in (WEB / 'icons').glob('*.png')}, **{'audio/' + n: b for n, b in sounds.items()}}

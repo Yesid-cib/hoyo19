@@ -73,6 +73,11 @@ test('a new page gets its own scripts, and the kept ones if the site fails right
   eq([await s.page(), await s.get(S(NEXT))], [`./ ${NEXT}`, `js/three.min.js ${NEXT}`], '[page, script]');
   for (const a of [503, 404, 'down']) { w.site = () => a; eq(await s.get(S(NEXT)), `js/three.min.js ${VERSION}`, `script with ${a}`) }
 });
+test('the poster of a new version is its own from the first time, and the kept one comes out without internet', async () => {
+  const w = world(), s = w.worker(CODE), P = 'img/poster.webp'; await s.start(); w.version = NEXT;
+  eq(await s.get(P), `${P} ${NEXT}`, 'with internet');
+  for (const a of [503, 404, 'down', 'never']) { w.site = () => a; eq(await s.get(P), `${P} ${VERSION}`, `with ${a}`) }
+});
 test('a new version takes over and drops the old copies; one that cannot be brought whole changes nothing', async () => {
   const w = world(); await w.worker(CODE).start(); const kept = [...w.store.keys()].filter(k => !k.includes('audio'));
   w.version = NEXT; w.site = n => n === 'js/web.js' ? 503 : 200;
