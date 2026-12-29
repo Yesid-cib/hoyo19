@@ -2,7 +2,7 @@
    The page comes from the network, so that a new version arrives by itself, and from here when the network does not answer or answers badly.
    Its scripts and fonts come from here, unless the page is of another version (?v=); its pictures, as the page, from the network first. A sound is kept the first time it is heard; the installed game asks for all of them. */
 'use strict';
-const VERSION = "web-0e294c2a0e";
+const VERSION = "web-c6e7465257";
 const CORE = ["./", "js/three.min.js", "js/app.js", "js/web.js", "fonts/fonts.css", "fonts/barlowcondensed-v13-HTxwL3I-JCGChYJ8VI-L6OO_au7B4-Lwz3bWuYMBYro.woff2", "fonts/barlowcondensed-v13-HTxwL3I-JCGChYJ8VI-L6OO_au7B46r2z3bWuYMBYro.woff2", "fonts/barlowcondensed-v13-HTxwL3I-JCGChYJ8VI-L6OO_au7B47b1z3bWuYMBYro.woff2", "fonts/barlowcondensed-v13-HTxwL3I-JCGChYJ8VI-L6OO_au7B4873z3bWuYMBYro.woff2", "fonts/caveat-v23-Wnz6HAc5bAfYB2Q7ZjYYiAzcPA.woff2", "fonts/inter-v21-UcC73FwrK3iLTeHuS_nVMrMxCp50SjIa1ZL7W0Q5nw.woff2", "fonts/sora-v17-xMQ9uFFYT72X5wkB_18qmnndmSdSnh2BAfO5mnuyOo1lfiQwV6-xo6eeIw.woff2", "img/poster.webp"];
 const SOUNDS = ["fairway-breeze.mp3", "fuego-en-la-disco.m4a", "fuego-en-la-disco.ogg", "golfito-alegre.m4a", "golfito-alegre.ogg", "green-horizon.m4a", "green-horizon.ogg", "lluvia.m4a", "lluvia.ogg", "pajaros.m4a", "pajaros.ogg", "playa-y-rumba.m4a", "playa-y-rumba.ogg", "que-suba-la-marea.m4a", "que-suba-la-marea.ogg", "tormenta.m4a", "tormenta.ogg", "trueno-lejano.m4a", "trueno-lejano.ogg", "trueno.m4a", "trueno.ogg", "vieja-escuela.m4a", "vieja-escuela.ogg"];
 const SOUNDS_VERSION = "40bb182014";
