@@ -7,7 +7,7 @@ Golf en 3D en primera persona, para el móvil y el ordenador: ves el campo desde
 </p>
 
 <p align="center">
-  <b><a href="https://github.com/Yesid-cib/hoyo19/releases/latest/download/19Banderas.apk">Descargar para Android</a></b> · <b><a href="https://github.com/Yesid-cib/hoyo19/releases/latest/download/19Banderas.html">Descargar para el ordenador</a></b>
+  <b><a href="https://github.com/Yesid-cib/hoyo19/releases/latest/download/19Banderas.apk">Descargar para Android</a></b> · <b><a href="https://github.com/Yesid-cib/hoyo19/releases/latest/download/19Banderas.html">Descargar para el ordenador</a></b> · <b><a href="https://yesid-cib.github.io/hoyo19/">Abrir en iPhone</a></b>
 </p>
 
 ## Lo nuevo: Update Ropero (versión 1.2)
@@ -31,7 +31,7 @@ Si ya tenías el juego, mira antes [cómo actualizar](#actualizar-sin-perder-tu-
 |---|---|
 | Ordenador | [Descarga el juego](https://github.com/Yesid-cib/hoyo19/releases/latest/download/19Banderas.html): un solo archivo de 17 MB que se abre con doble clic. No hay que instalar nada y funciona sin internet. [Jugar en el ordenador](#ordenador). |
 | Android | [Descarga la app](https://github.com/Yesid-cib/hoyo19/releases/latest/download/19Banderas.apk): unos 13 MB, para Android 7 o más nuevo. [Instalar en Android](#android). |
-| iPhone y iPad | Se instala desde Safari, sin App Store. Es todavía la versión 1.0, sin lo nuevo. [Instalar en iPhone y iPad](#iphone-y-ipad). |
+| iPhone y iPad | [Abre el juego en Safari](https://yesid-cib.github.io/hoyo19/) y agrégalo a la pantalla de inicio, sin App Store. [Instalar en iPhone y iPad](#iphone-y-ipad). |
 
 En el móvil se juega con la pantalla en horizontal.
 
@@ -78,9 +78,9 @@ Si lo que tenías era «BETA 19 Banderas» o «HOYO19 BETA», la nueva es otra a
 
 ### iPhone y iPad
 
-Hace falta iOS 15 o más nuevo, con las actualizaciones al día. La web desde la que se instala tiene todavía la versión 1.0, con el nombre anterior, «Hoyo 19». Se juega igual.
+Hace falta iOS 15 o más nuevo, con las actualizaciones al día. Si ya lo tenías con el nombre «Hoyo 19», mira antes [cómo pasar tu cuenta](#si-ya-lo-tenías-en-el-iphone).
 
-1. Abre [hoyo19-uern.netlify.app](https://hoyo19-uern.netlify.app) en Safari. No crees tu cuenta todavía.
+1. Abre [yesid-cib.github.io/hoyo19](https://yesid-cib.github.io/hoyo19/) en Safari. No crees tu cuenta todavía.
 2. Toca Compartir, el cuadrado con una flecha hacia arriba. Desde iOS 26 puede estar dentro del botón de los tres puntos.
 3. Baja por la lista y toca «Agregar a Inicio». En España sale como «Añadir a pantalla de inicio».
 4. Si sale «Abrir como app web», déjalo activado.
@@ -96,6 +96,15 @@ Ten en cuenta:
 - **El iPhone no vibra** al golpear: Safari no lo permite.
 - **Si no suena**, quita el modo silencio y toca la pantalla una vez.
 - **Se actualiza sola** al abrirla con internet.
+
+#### Si ya lo tenías en el iPhone
+
+La versión 1.2 está en una dirección nueva, y el icono de «Hoyo 19» se queda en la 1.0. Para pasar tu cuenta:
+
+1. Abre el juego desde el icono que ya tienes, entra en «Mis estadísticas», baja hasta el final y toca «Exportar». Elige «Guardar en Archivos».
+2. Instala la nueva con los pasos de arriba y ábrela desde su icono.
+3. Toca «Jugar como invitado», entra en «Mis estadísticas», toca «Importar cuenta» y elige el archivo.
+4. Cuando veas tu cuenta, puedes borrar el icono antiguo.
 
 Todavía no se ha probado en un iPhone de verdad, solo en un ordenador con el motor de Safari. Si algo falla, cuéntalo con un [issue](https://github.com/Yesid-cib/hoyo19/issues), un mensaje público en este proyecto, y di tu modelo y tu versión de iOS. Se agradece.
 
@@ -187,13 +196,13 @@ El menú «Cómo se juega» lo explica con más detalle.
 - Si borras los datos del navegador o desinstalas la app, lo pierdes. Exporta antes la cuenta.
 - La app de Android no tiene permiso de internet. El único que usa es el de vibrar.
 - Si tienes activada la copia de seguridad de Android, el sistema puede incluir en ella los datos de la app.
-- La web para iPhone y iPad la sirve Netlify: tu navegador se conecta a sus servidores para cargar el juego.
+- La web para iPhone y iPad la sirve GitHub Pages: tu navegador se conecta a sus servidores para cargar el juego.
 
 Está todo en la [política de privacidad](docs/privacidad.md).
 
 ## Para desarrolladores
 
-`index.html` es la única fuente del juego, hecho con Three.js y sin más librerías. La web (`web/`) y la app (`android/`) salen de ese archivo y de los sonidos de `audio/`, con un poco de código propio de cada una. La app lleva además el póster de la carta de novedades, `img/poster.webp`, que dibuja el propio juego con `node android/tools/make_poster.js`.
+`index.html` es la única fuente del juego, hecho con Three.js y sin más librerías. La web (`web/`) y la app (`android/`) salen de ese archivo y de los sonidos de `audio/`, con un poco de código propio de cada una. Las dos llevan además el póster de la carta de novedades, `img/poster.webp`, que dibuja el propio juego con `node android/tools/make_poster.js`.
 
 Ese archivo también se abre tal cual en un navegador. Necesita internet, y así no suena la música.
 
@@ -203,7 +212,7 @@ Ese archivo también se abre tal cual en un navegador. Necesita internet, y así
 python3 -I web/build_web.py
 ```
 
-Arma la web en `web/site/`, que es la carpeta que se publica. La primera vez descarga Three.js y las fuentes en `android/vendor/`.
+Arma la web en `web/site/`, que es la carpeta que se publica en la rama `gh-pages`. La primera vez descarga Three.js y las fuentes en `android/vendor/`.
 
 Para verla en tu equipo, lanza `python3 -m http.server -d web/site` y abre `http://localhost:8000`.
 

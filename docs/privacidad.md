@@ -33,9 +33,11 @@ Quien use tu dispositivo. El desarrollador no los recibe, no puede verlos y no l
 
 ## La versión web
 
-La página se sirve desde Netlify. Como cualquier servidor, Netlify puede registrar datos técnicos de cada visita, como la dirección IP, la fecha, la página pedida y el tipo de navegador. También puede mostrar su propia insignia en la página. Netlify explica qué hace con esos datos en [su política de privacidad](https://www.netlify.com/privacy/).
+La página se sirve desde GitHub Pages. GitHub registra la dirección IP de cada visita, por seguridad, y como cualquier servidor puede registrar otros datos técnicos, como la fecha, la página pedida y el tipo de navegador. Explica qué hace con ellos en [su declaración de privacidad](https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement).
 
-El juego no usa cookies y no envía a Netlify tu cuenta, tus vueltas ni tus ajustes. Para poder jugar sin conexión, guarda una copia de sus propios archivos en tu navegador.
+La versión anterior, la 1.0, sigue en `hoyo19-uern.netlify.app` y la sirve Netlify, que también puede registrar esos datos y mostrar su propia insignia en la página: [su política de privacidad](https://www.netlify.com/privacy/).
+
+El juego no usa cookies y no envía a esos servidores tu cuenta, tus vueltas ni tus ajustes. Para poder jugar sin conexión, guarda una copia de sus propios archivos en tu navegador.
 
 ## Exportar e importar
 
